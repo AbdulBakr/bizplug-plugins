@@ -867,19 +867,19 @@ const TICKET_TAILOR: Addon = {
 
 export const GUIDED_ADDONS = { eventMeetings: EVENT_MEETINGS, passwordSignIn: PASSWORD_SIGN_IN, clerkSignIn: CLERK_SIGN_IN, stripeCheckout: STRIPE_CHECKOUT, checkoutCom: CHECKOUT_COM, skipcash: SKIPCASH, xendit: XENDIT, slack: SLACK, whatsapp: WHATSAPP, whatsappReady: WHATSAPP_READY, msg2aiAssistant: MSG2AI_ASSISTANT, googleCalendar: CALENDARS[0], teams: TEAMS, hubspot: HUBSPOT, twenty: TWENTY, notion: NOTION, trello: TRELLO, airtable: AIRTABLE, convex: CONVEX, supabase: SUPABASE, obsidian: OBSIDIAN, twilio: TWILIO, vonage: VONAGE, whatsappDirect: WHATSAPP_DIRECT, calendarLimit };
 
-// 0.122.0 (activities.ts): BizPlug's own activities in the card, from the open-source activities kit. The team turns
-// them on with the client's content (a team push keeps a profile's `activities`, published with the next publish).
-// Build mine is left out: it builds previews of BizPlug plug-ins, so it belongs to BizPlug's own.
+// 0.122.0 (activities.ts): BizPlug's own activities in the card, from the open-source activities kit. The business
+// sets each one up itself on the Look tab (card-activities.ts), with no publish; a team push may still keep a
+// profile's `activities`. Build mine is left out: it builds previews of BizPlug plug-ins, so it belongs to BizPlug's own.
 const ACTIVITIES_KIT = { label: "How activities work (ACTIVITIES.md)", href: "https://github.com/msg2ai/bizplug-plugins/blob/main/ACTIVITIES.md" };
 const activitySteps = (content: string, extra: string) => [
-  "Press Request, then request your deploy: your choice goes to BizPlug with it.",
-  `BizPlug asks you for its content (${content}) and sets it up with you. It is added to your card's menu with the next publish.`,
+  `Open the Look tab of your plug-in and, under 9. Activities, tick it, fill in ${content} and press Save.`,
+  "Within a minute it is an option in your card's menu in ChatGPT and Claude, on test and production, with no publish. Change or switch it off there at any time.",
   extra,
   "It shows from plug-in version 0.122.0. If your plug-in runs an older version, press Upgrade on its Overview tab.",
 ];
 const ACTIVITY_ADDONS: Addon[] = [
   {
-    id: "activity-quick-poll", name: "Quick poll", group: "card", status: "setup",
+    id: "activity-quick-poll", name: "Quick poll", group: "card", status: "included",
     what: "One question with a few answers in your card's menu. A customer answers and sees what everyone else said, as bars.",
     needs: ["Your question and two to six answers."],
     value: "Customers tell you what they think in one tap, and see they are not alone.",
@@ -887,7 +887,7 @@ const ACTIVITY_ADDONS: Addon[] = [
     link: ACTIVITIES_KIT,
   },
   {
-    id: "activity-readiness-check", name: "Readiness check", group: "card", status: "setup",
+    id: "activity-readiness-check", name: "Readiness check", group: "card", status: "included",
     what: "A few statements a customer rates, a score out of 100 with a band, and the three points to start with. They can share the score or send it to you.",
     needs: ["Three to twelve statements about your field, and how much each one counts."],
     value: "A customer sees where they stand in a few minutes, and you hear from the ones who want help.",
@@ -895,7 +895,7 @@ const ACTIVITY_ADDONS: Addon[] = [
     link: ACTIVITIES_KIT,
   },
   {
-    id: "activity-watch-and-listen", name: "Watch and listen", group: "card", status: "setup",
+    id: "activity-watch-and-listen", name: "Watch and listen", group: "card", status: "included",
     what: "Your own clips in your card: YouTube videos, or video and audio at your own https address, with chapters.",
     needs: ["Up to eight clips: YouTube links, or video or audio files at https addresses."],
     value: "Customers watch your how-tos and tours without leaving the chat.",
@@ -903,7 +903,7 @@ const ACTIVITY_ADDONS: Addon[] = [
     link: ACTIVITIES_KIT,
   },
   {
-    id: "activity-step-by-step", name: "Step by step", group: "card", status: "setup",
+    id: "activity-step-by-step", name: "Step by step", group: "card", status: "included",
     what: "Your steps, with a link and the minutes each takes, that a customer ticks off in your card.",
     needs: ["Up to twelve steps, each with an optional link and minutes."],
     value: "Customers get through your sign-up, first visit or setup without calling you.",
