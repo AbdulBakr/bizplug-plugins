@@ -1,0 +1,58 @@
+{
+  "id": "laguna",
+  "name": "Laguna",
+  "description": "Deep lagoon teal to sea blue on a pale aqua mist, with a water drop and waves. Calm and fresh: spas, clinics, schools, travel and marine.",
+  "author": "AbdulBakr",
+  "github": "AbdulBakr",
+  "colors": {
+    "a1": "#00645f",
+    "a2": "#1f5fbf",
+    "ink": "#ffffff",
+    "bg": "#e8fffe",
+    "glow": "rgba(180,227,227,.25)"
+  },
+  "decor": {
+    "header": {
+      "pattern": "lines",
+      "colors": [
+        "#00645f",
+        "#2aa5a8",
+        "#85ced1",
+        "#c4eae8"
+      ],
+      "motion": "shimmer"
+    },
+    "divider": {
+      "pattern": "dots",
+      "colors": [
+        "#85ced1"
+      ],
+      "motion": "twinkle"
+    },
+    "footer": {
+      "pattern": "lines",
+      "colors": [
+        "#c4eae8",
+        "#85ced1",
+        "#2aa5a8",
+        "#00645f"
+      ]
+    },
+    "stickers": [
+      {
+        "path": "M12 2.5c3.7 4.7 6.6 8.4 6.6 12a6.6 6.6 0 0 1-13.2 0c0-3.6 2.9-7.3 6.6-12z",
+        "color": "#2aa5a8",
+        "motion": "float"
+      },
+      {
+        "path": "M2 9.2c2.5 0 2.5-2.2 5-2.2s2.5 2.2 5 2.2 2.5-2.2 5-2.2 2.5 2.2 5 2.2v2.4c-2.5 0-2.5-2.2-5-2.2s-2.5 2.2-5 2.2-2.5-2.2-5-2.2-2.5 2.2-5 2.2zM2 15.2c2.5 0 2.5-2.2 5-2.2s2.5 2.2 5 2.2 2.5-2.2 5-2.2 2.5 2.2 5 2.2v2.4c-2.5 0-2.5-2.2-5-2.2s-2.5 2.2-5 2.2-2.5-2.2-5-2.2-2.5 2.2-5 2.2z",
+        "color": "#1f5fbf"
+      }
+    ],
+    "background": "mesh",
+    "surface": "outline",
+    "enter": "rise",
+    "hover": "lift",
+    "intro": "bloom"
+  }
+}
