@@ -4,7 +4,7 @@
 .lay-sports .lay-sports-logo{flex:0 0 auto;width:44px;height:44px;border-radius:8px;display:grid;place-items:center;overflow:hidden;background:rgba(255,255,255,.1);font-weight:800;font-style:italic}
 .lay-sports .lay-sports-logo.lay-sports-wide{width:auto;max-width:120px;padding:0 8px}
 .lay-sports .lay-sports-logo img{max-width:100%;max-height:100%;object-fit:contain}
-.lay-sports .lay-sports-kicker{color:var(--a1);font-size:11px;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.18em}
+.lay-sports .lay-sports-kicker{color:#fff;font-size:11px;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.18em}
 .lay-sports .lay-sports-title{font-size:26px;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.01em;line-height:1.12;margin-top:4px}
 .lay-sports .lay-sports-start{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:14px;border-radius:8px;color:var(--ink);background:linear-gradient(110deg,var(--a1),var(--a2))}
 .lay-sports .lay-sports-start b,.lay-sports .lay-sports-tile b{display:block;font-size:14px;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.03em}
