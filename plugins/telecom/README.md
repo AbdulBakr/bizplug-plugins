@@ -1,6 +1,6 @@
 # BizPlug Telecom & ISPs
 
-Version 0.132.0. Compare plans and request service for telecom & isps businesses.
+Version 0.133.0. Compare plans and request service for telecom & isps businesses.
 
 - Main function: Compare plans and request service
 - MCP server URL: `https://mcp.bizplug.ai/plugin/telecom` (streamable HTTP, no sign-in)
@@ -33,6 +33,7 @@ Version 0.132.0. Compare plans and request service for telecom & isps businesses
 
 ## Changes
 
+- **0.133.0** (13 December 2026): Real estate: the questions for the assistant are a highlighted panel on a home's page, above the showing times, with a box for the customer's own question.
 - **0.132.0** (13 December 2026): Real estate: a Leads page in the portal lists the people who sent a request, with what they looked at and asked.
 - **0.131.0** (13 December 2026): A request can carry what the customer asked and opened in the card, so the business knows what they care about.
 - **0.130.0** (13 December 2026): Each thing that can be booked has its own page in the card: its photos, its facts, a tour, its open times and questions for the assistant.

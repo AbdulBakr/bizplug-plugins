@@ -64,6 +64,7 @@
     "askHint": true,
     "askMoreHint": true,
     "askedNotes": true,
+    "askPanel": true,
     "menuAsk": true,
     "layoutAsk": true,
     "slug": "demo-cafe",

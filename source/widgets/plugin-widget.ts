@@ -477,6 +477,8 @@ label.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6p
 .sgaln{position:absolute;inset-inline-end:10px;bottom:10px;font-size:12px;font-weight:600;color:#fff;background:rgba(12,15,22,.65);padding:3px 10px;border-radius:999px}button.sgalb{all:unset;position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:999px;display:grid;place-items:center;cursor:pointer;font-size:20px;color:#fff;background:rgba(12,15,22,.6)}button.sgalb.pv{left:8px}button.sgalb.nx{right:8px}
 .spage h4{font-size:18px;line-height:1.3;margin:14px 0 2px;overflow-wrap:anywhere}.spage .sprice{color:var(--a2);font-weight:600}.spage .tbl{table-layout:fixed}.spage .tbl td{overflow-wrap:anywhere}.spage .tbl td:first-child{width:42%}.spage .tbl td:last-child{font-weight:600}.spage .about{overflow-wrap:anywhere;white-space:pre-line}
 .trail span{display:block;margin-top:4px;overflow-wrap:anywhere}.trail .link{display:inline-block;margin-top:8px}
+.askbox{margin-top:16px;padding:16px;border-radius:16px;border:1px solid var(--a2);background:color-mix(in srgb,var(--a2) 12%,var(--card));text-align:start}.askbox .askh{display:flex;align-items:center;gap:8px;color:var(--a2)}.askbox .askh svg{width:22px;height:22px;flex:none;fill:currentColor}.askbox .askh b{font-size:18px;line-height:1.25;color:var(--fg)}.askbox p{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
+.askgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}.askbox .askgrid .q{width:100%;box-sizing:border-box;padding:12px 14px;font-size:14.5px;font-weight:600;text-align:start;white-space:normal;border-color:var(--a2);border-radius:12px}.askbox .find{margin-top:10px}.askbox .note{text-align:start}
 button.tlink{all:unset;cursor:pointer;color:var(--a2);font-weight:600;text-decoration:underline;overflow-wrap:anywhere}
 .drow{display:flex;gap:14px;align-items:center}button.srow{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}button.srow.on{border-color:var(--a2);box-shadow:0 0 0 1px var(--a2) inset}.drow img{flex:none;width:96px;height:96px;object-fit:cover;border-radius:12px}.drow .dtx{flex:1;min-width:0}.drow .pr{color:var(--a2)}
 .gsec{position:relative;margin-top:16px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--line)}.gsec img{width:100%;height:110px;object-fit:cover;display:block}.gsec span{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-weight:700;font-size:15px;letter-spacing:.02em}
@@ -1629,12 +1631,19 @@ function servicePagesView(s, lookup, on) {
   const more = (x.tour ? '<button class="btn" data-href="' + esc(x.tour) + '">Video or virtual tour</button>' : "") + (x.link ? '<button class="btn" data-href="' + esc(x.link) + '">Full details</button>' : "");
   const contact = state.options.findIndex((o) => o.kind === "contact" && !o.hidden);
   const asks = p().askMore ? s.ask || [] : [];
-  const questions = contact < 0 && !asks.length ? "" : '<div class="qlabel" style="margin-top:14px">Questions about it?</div>' +
+  // 0.133.0 (askPanel): the questions for the assistant are a panel of their own right under the description, above
+  // the open times: a heading that names the assistant, a large button per question and a box for the customer's own.
+  const panel = p().askPanel && asks.length;
+  const askBox = !panel ? "" : '<div class="askbox"><div class="askh">' + icon("spark") + "<b>" + (AI() === "ChatGPT" ? "Ask ChatGPT about it" : AI() === "Claude" ? "Ask Claude about it" : "Ask the assistant about it") + '</b></div><p>Tap a question, or type your own. The answer appears in the chat.</p><div class="askgrid">' +
+    asks.map((a) => '<button class="q" data-own="1" data-asklabel="' + esc(a.label) + '" data-ask="' + esc("About " + x.name + ": " + a.question) + '">' + esc(a.label) + "</button>").join("") + "</div>" +
+    '<div class="find"><input type="text" data-f="aq" data-enter="askit" maxlength="200" value="' + esc(state.f.aq || "") + '" placeholder="Your own question"><button class="btn" data-act="askit" data-about="' + esc(x.name) + '">Ask</button></div>' +
+    '<div class="note">The assistant answers these in the chat from public sources, not from the business.</div>' + (p().askedNotes ? '<div class="note">Questions you ask here are sent to the business with your request, if you send one.</div>' : "") + "</div>";
+  const questions = panel ? (contact < 0 ? "" : '<div class="qlabel" style="margin-top:14px">Questions about it?</div><div class="actions"><button class="btn" data-open="' + contact + '">' + esc(state.options[contact].title) + "</button></div>") : contact < 0 && !asks.length ? "" : '<div class="qlabel" style="margin-top:14px">Questions about it?</div>' +
     (contact >= 0 ? '<div class="actions"><button class="btn" data-open="' + contact + '">' + esc(state.options[contact].title) + "</button></div>" : "") +
     (asks.length ? '<div class="qlabel" style="margin-top:12px">Ask the assistant</div><div class="qs">' + asks.map((a) => '<button class="q" data-own="1" data-asklabel="' + esc(a.label) + '" data-ask="' + esc("About " + x.name + ": " + a.question) + '">' + esc(a.label) + "</button>").join("") + '</div><div class="note">The assistant answers these in the chat from public sources, not from the business.</div>' + (p().askedNotes ? '<div class="note">Questions you ask here are sent to the business with your request, if you send one.</div>' : "") : "");
   return top(title) + '<div class="spage"><button class="link" data-act="allsvc">\u2190 Show all</button>' + gallery +
     "<h4>" + esc(x.name) + "</h4>" + (price ? '<div class="sprice">' + esc(price) + "</div>" : "") + facts +
-    (x.description ? '<p class="about">' + linked(x.description) + "</p>" : "") + (more ? '<div class="actions" style="margin-top:10px">' + more + "</div>" : "") +
+    (x.description ? '<p class="about">' + linked(x.description) + "</p>" : "") + (more ? '<div class="actions" style="margin-top:10px">' + more + "</div>" : "") + askBox +
     '<div class="qlabel" style="margin-top:14px">Open times on ' + esc(s.date) + "</div>" +
     (s.times.length ? '<div class="qs">' + s.times.map((t) => '<button class="q" data-time="' + esc(t) + '">' + esc(t) + "</button>").join("") + "</div>" : '<div class="empty">No open times that day.</div>') + errLine() +
     (nav() ? '<div class="qlabel" style="margin-top:12px">Day</div><div class="qs">' + dayChoices(6).map((c) => chip(esc(c.label), "data-sday", c.start, s.date === c.start)).join("") + "</div>" : "") +
@@ -3860,6 +3869,7 @@ function render() {
   on("[data-day]", (b) => { state.f.date = b.dataset.day; run(lookup && lookup.tool, clean({ service: v("what"), date: b.dataset.day }), "What times are open on " + b.dataset.day + (v("what") ? " for " + v("what") : "") + "?"); });
   on("[data-faq]", (b) => { const i = Number(b.dataset.faq); state.faq = state.faq === i ? -1 : i; render(); });
   on('[data-act="askq"]', () => guard(() => { need(v("question"), "Type your question."); logAsk(v("question")); ask(v("question")); }));
+  on('[data-act="askit"]', (b) => guard(() => { need(v("aq"), "Type your question."); const q = "About " + b.dataset.about + ": " + v("aq"); state.f.aq = ""; logAsk(q); askOwn(q, b); }));
   on('[data-act="notrail"]', () => { state.noTrail = true; save(); render(); });
   on("[data-biz]", (b) => chooseBiz(b.dataset.biz));
   on('[data-act="biz"]', () => chooseBiz(v("biz")));
