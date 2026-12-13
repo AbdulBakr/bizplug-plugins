@@ -352,9 +352,10 @@ label.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6p
 .sum{display:flex;gap:16px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin:10px 0 12px}
 .sum b{font-size:18px;display:block}
 .sum span{color:var(--muted);font-size:13px}
-.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
-.tbl td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top}
+.tbl{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+.tbl td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
 .tbl td:first-child{color:var(--muted);width:90px}
+.tbl td .link{white-space:normal;overflow-wrap:anywhere;font-size:inherit;letter-spacing:0;text-transform:none}
 .sent ol{padding-left:18px;display:grid;gap:4px;font-size:13px;margin-top:6px}
 .sent strong{color:var(--fg)}
 .pay{margin-top:12px;padding:14px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(135deg,var(--glow),transparent)}
@@ -3514,6 +3515,9 @@ function render() {
   // 0.25.0: a logo that does not load gives way to the store icon (the header) or the initials (a member).
   app.querySelectorAll("img[data-fit]").forEach(fitLogo);
   app.querySelectorAll("img[data-ev-img]").forEach((img) => img.addEventListener("error", () => img.remove(), { once: true }));
+  // A picture of a menu layout or of a picture card that does not load leaves its frame empty, never a broken-picture mark.
+  app.querySelectorAll(".scard img").forEach((img) => img.addEventListener("error", () => img.remove(), { once: true }));
+  app.querySelectorAll('[class*="lay-"] img:not([data-fallback]):not([data-ev-img]):not([data-room-img]):not([data-fit]):not(.banner)').forEach((img) => { if (!img.closest(".scard")) img.addEventListener("error", () => { img.style.visibility = "hidden"; }, { once: true }); });
   app.querySelectorAll("img[data-room-img]").forEach((img) => img.addEventListener("error", () => { const c = img.closest(".room"); img.remove(); if (c) c.classList.remove("pic"); }, { once: true }));
   app.querySelectorAll("img[data-fallback]").forEach((img) => img.addEventListener("error", () => {
     const box = img.parentElement, f = img.dataset.fallback;
