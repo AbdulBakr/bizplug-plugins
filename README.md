@@ -164,10 +164,11 @@ By opening a pull request you agree that your contribution is published under th
 
 Not on GitHub? Use the forms instead: [Propose a card theme](https://github.com/msg2ai/bizplug-plugins/issues/new?template=card-theme.yml), [Propose a menu layout](https://github.com/msg2ai/bizplug-plugins/issues/new?template=menu-layout.yml), or https://www.bizplug.ai/marketplace#submit for a plug-in. Questions: info@bizplug.ai.
 
-## Version 0.128.0
+## Version 0.129.0
 
 All 94 plug-ins share one version. What changed in each:
 
+- **0.129.0** (12 December 2026): What can be booked shows as picture cards: the photo on top, the details under it.
 - **0.128.0** (12 December 2026): A real estate plug-in names its menu for homes: Homes and showing times, and Connect with the Realtor.
 - **0.127.0** (11 December 2026): Games in the card: a maze chase, a falling-crates puzzle and a space shooter, from the open-source activities kit.
 - **0.126.0** (11 December 2026): The 3-minute challenge: your website read, your plug-in started on its test address with your services and questions, and checked in ChatGPT, against the clock.

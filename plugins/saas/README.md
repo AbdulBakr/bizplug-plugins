@@ -1,6 +1,6 @@
 # BizPlug SaaS & Software
 
-Version 0.128.0. Book a product demo for saas & software businesses.
+Version 0.129.0. Book a product demo for saas & software businesses.
 
 - Main function: Book a product demo
 - MCP server URL: `https://mcp.bizplug.ai/plugin/saas` (streamable HTTP, no sign-in)
@@ -37,6 +37,7 @@ Version 0.128.0. Book a product demo for saas & software businesses.
 
 ## Changes
 
+- **0.129.0** (12 December 2026): What can be booked shows as picture cards: the photo on top, the details under it.
 - **0.128.0** (12 December 2026): A real estate plug-in names its menu for homes: Homes and showing times, and Connect with the Realtor.
 - **0.127.0** (11 December 2026): Games in the card: a maze chase, a falling-crates puzzle and a space shooter, from the open-source activities kit.
 - **0.126.0** (11 December 2026): The 3-minute challenge: your website read, your plug-in started on its test address with your services and questions, and checked in ChatGPT, against the clock.

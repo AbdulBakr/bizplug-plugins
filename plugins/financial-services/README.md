@@ -1,6 +1,6 @@
 # BizPlug Financial Services & Banking
 
-Version 0.128.0. Book a banker or advisor meeting for financial services & banking businesses.
+Version 0.129.0. Book a banker or advisor meeting for financial services & banking businesses.
 
 - Main function: Book a banker or advisor meeting
 - MCP server URL: `https://mcp.bizplug.ai/plugin/financial-services` (streamable HTTP, no sign-in)
@@ -33,6 +33,7 @@ Version 0.128.0. Book a banker or advisor meeting for financial services & banki
 
 ## Changes
 
+- **0.129.0** (12 December 2026): What can be booked shows as picture cards: the photo on top, the details under it.
 - **0.128.0** (12 December 2026): A real estate plug-in names its menu for homes: Homes and showing times, and Connect with the Realtor.
 - **0.127.0** (11 December 2026): Games in the card: a maze chase, a falling-crates puzzle and a space shooter, from the open-source activities kit.
 - **0.126.0** (11 December 2026): The 3-minute challenge: your website read, your plug-in started on its test address with your services and questions, and checked in ChatGPT, against the clock.
