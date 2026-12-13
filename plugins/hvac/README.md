@@ -1,6 +1,6 @@
 # BizPlug HVAC & Heating/Cooling
 
-Version 0.127.0. Instant estimate and service visit request for hvac & heating/cooling businesses.
+Version 0.128.0. Instant estimate and service visit request for hvac & heating/cooling businesses.
 
 - Main function: Instant estimate and service visit request
 - MCP server URL: `https://mcp.bizplug.ai/plugin/hvac` (streamable HTTP, no sign-in)
@@ -33,6 +33,7 @@ Version 0.127.0. Instant estimate and service visit request for hvac & heating/c
 
 ## Changes
 
+- **0.128.0** (12 December 2026): A real estate plug-in names its menu for homes: Homes and showing times, and Connect with the Realtor.
 - **0.127.0** (11 December 2026): Games in the card: a maze chase, a falling-crates puzzle and a space shooter, from the open-source activities kit.
 - **0.126.0** (11 December 2026): The 3-minute challenge: your website read, your plug-in started on its test address with your services and questions, and checked in ChatGPT, against the clock.
 - **0.125.0** (11 December 2026): The challenges run by themselves: Build mine saves a finished build under its code, and Step by step starts its timer and ticks the steps done in the portal.

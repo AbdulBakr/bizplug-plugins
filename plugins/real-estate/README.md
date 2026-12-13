@@ -1,6 +1,6 @@
 # BizPlug Real Estate
 
-Version 0.127.0. Request property showings for real estate businesses.
+Version 0.128.0. Request property showings for real estate businesses.
 
 - Main function: Request property showings
 - MCP server URL: `https://mcp.bizplug.ai/plugin/real-estate` (streamable HTTP, no sign-in)
@@ -9,13 +9,13 @@ Version 0.127.0. Request property showings for real estate businesses.
 
 ## What a customer can do
 
-- **Showing times**: See the open showing times on a day.
+- **Homes and showing times**: See the homes and the open showing times on a day.
 - **Request a showing**: Ask to see a property. The agent confirms the showing.
 - **Ask a question**: Answers from the business's own information: listings, neighborhoods and showing requests.
 - **Showing status**: Check a showing request with its reference.
 - **Forms**: The business's own forms, such as an application, a registration or a survey, opened with what you already said filled in.
 - **Social media**: The latest posts from the business's social media, with their pictures, and where to follow it.
-- **Contact the business**: Phone, email, website and opening hours.
+- **Connect with the Realtor**: Phone, email, website and opening hours.
 
 ## Tools
 
@@ -33,6 +33,7 @@ Version 0.127.0. Request property showings for real estate businesses.
 
 ## Changes
 
+- **0.128.0** (12 December 2026): A real estate plug-in names its menu for homes: Homes and showing times, and Connect with the Realtor.
 - **0.127.0** (11 December 2026): Games in the card: a maze chase, a falling-crates puzzle and a space shooter, from the open-source activities kit.
 - **0.126.0** (11 December 2026): The 3-minute challenge: your website read, your plug-in started on its test address with your services and questions, and checked in ChatGPT, against the clock.
 - **0.125.0** (11 December 2026): The challenges run by themselves: Build mine saves a finished build under its code, and Step by step starts its timer and ticks the steps done in the portal.

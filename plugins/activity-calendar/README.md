@@ -1,6 +1,6 @@
 # BizPlug Activity Calendar
 
-Version 0.127.0. Activities by date, with places per person for activity calendar businesses.
+Version 0.128.0. Activities by date, with places per person for activity calendar businesses.
 
 - Main function: Activities by date, with places per person
 - MCP server URL: `https://mcp.bizplug.ai/plugin/activity-calendar` (streamable HTTP, no sign-in)
@@ -33,6 +33,7 @@ Version 0.127.0. Activities by date, with places per person for activity calenda
 
 ## Changes
 
+- **0.128.0** (12 December 2026): A real estate plug-in names its menu for homes: Homes and showing times, and Connect with the Realtor.
 - **0.127.0** (11 December 2026): Games in the card: a maze chase, a falling-crates puzzle and a space shooter, from the open-source activities kit.
 - **0.126.0** (11 December 2026): The 3-minute challenge: your website read, your plug-in started on its test address with your services and questions, and checked in ChatGPT, against the clock.
 - **0.125.0** (11 December 2026): The challenges run by themselves: Build mine saves a finished build under its code, and Step by step starts its timer and ticks the steps done in the portal.
