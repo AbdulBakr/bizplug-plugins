@@ -43,6 +43,10 @@ Columns (first row of the file, exactly these names):
 - `price`: Price, number. Leave empty if not published. Example: 0
 - `description`: Description, text.  Example: Student-led walking tour
 - `image`: Photo, url. Optional: the https address of a PNG, JPEG or WebP picture of it. From plug-in version 0.89.0 your card shows what can be booked as a list with these photos. Example: 
+- `facts`: Facts, text. Optional, from plug-in version 0.130.0: short facts shown as a table on its own page, as Label: value with | between them, e.g. Price: $450,000 | Bedrooms: 3 | Bathrooms: 2. The first three also show on its card in the list. Example: 
+- `photos`: More photos, text. Optional, from plug-in version 0.130.0: the https addresses of more photos of it, with a space between them (up to 24). They show as a gallery on its own page. Example: 
+- `tour`: Video or virtual tour, url. Optional, from plug-in version 0.130.0: the https address of a video or virtual tour of it. Example: 
+- `link`: Its own page, url. Optional, from plug-in version 0.130.0: the https address of its page on your website. Example: 
 
 How to collect it:
 1. List each appointment, class, tour or call type from the booking page or price list, with its length and published price.

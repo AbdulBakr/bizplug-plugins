@@ -187,6 +187,38 @@
           "type": "url",
           "example": "",
           "help": "Optional: the https address of a PNG, JPEG or WebP picture of it. From plug-in version 0.89.0 your card shows what can be booked as a list with these photos."
+        },
+        {
+          "key": "facts",
+          "label": "Facts",
+          "required": false,
+          "type": "text",
+          "example": "",
+          "help": "Optional, from plug-in version 0.130.0: short facts shown as a table on its own page, as Label: value with | between them, e.g. Price: $450,000 | Bedrooms: 3 | Bathrooms: 2. The first three also show on its card in the list."
+        },
+        {
+          "key": "photos",
+          "label": "More photos",
+          "required": false,
+          "type": "text",
+          "example": "",
+          "help": "Optional, from plug-in version 0.130.0: the https addresses of more photos of it, with a space between them (up to 24). They show as a gallery on its own page."
+        },
+        {
+          "key": "tour",
+          "label": "Video or virtual tour",
+          "required": false,
+          "type": "url",
+          "example": "",
+          "help": "Optional, from plug-in version 0.130.0: the https address of a video or virtual tour of it."
+        },
+        {
+          "key": "link",
+          "label": "Its own page",
+          "required": false,
+          "type": "url",
+          "example": "",
+          "help": "Optional, from plug-in version 0.130.0: the https address of its page on your website."
         }
       ],
       "collect": [

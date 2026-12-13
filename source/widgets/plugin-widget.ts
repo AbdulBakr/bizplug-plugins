@@ -471,6 +471,13 @@ label.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6p
 .gcard{border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column}.gcard img{width:100%;height:150px;object-fit:cover;display:block;background:var(--line)}.gcard .gbody{padding:10px 12px 12px}.gcard b{display:block;font-size:15px}.gcard small{display:block;color:var(--muted);margin-top:2px}.gcard p{margin:6px 0 0;line-height:1.45;color:var(--muted)}
 .mptot{display:flex;gap:10px;margin-top:14px}.mptot div{flex:1;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}.mptot span{display:block;color:var(--muted);font-size:12.5px}.mptot b{display:block;font-size:18px;margin-top:2px}.mpq{color:var(--muted);font-weight:600;white-space:nowrap}.mpwarn{font-style:italic}.mphead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:14px}.mphead .qlabel{margin-top:0}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}button.scard{display:flex;flex-direction:column;width:100%;box-sizing:border-box;padding:0;overflow:hidden;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:16px;background:var(--card);border:1px solid var(--line)}button.scard.on{border-color:var(--a2);box-shadow:0 0 0 1px var(--a2) inset}.scard img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--line)}.scard .sbody{display:block;padding:11px 13px 13px;min-width:0}.scard b{display:block;font-size:15px;overflow-wrap:anywhere}.scard em{display:block;font-style:normal;color:var(--a2);margin-top:2px}.scard small{display:block;font-size:13px;line-height:1.45;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+.scard .sclamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.scard .smore{display:block;margin-top:9px;font-size:12.5px;font-weight:600;color:var(--a2)}
+.stiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}button.stile{display:flex;flex-direction:column;width:100%;box-sizing:border-box;padding:0;overflow:hidden;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:12px;background:var(--card);border:1px solid var(--line)}.stile img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--line)}.stile span{display:block;padding:8px 10px 10px;font-size:13px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.sgalw{position:relative;margin-top:10px}.sgal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:16px}.sgal::-webkit-scrollbar{display:none}.sgal img{flex:0 0 100%;width:100%;min-width:0;aspect-ratio:16/10;object-fit:cover;scroll-snap-align:center;border-radius:16px;background:var(--line)}
+.sgaln{position:absolute;inset-inline-end:10px;bottom:10px;font-size:12px;font-weight:600;color:#fff;background:rgba(12,15,22,.65);padding:3px 10px;border-radius:999px}button.sgalb{all:unset;position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:999px;display:grid;place-items:center;cursor:pointer;font-size:20px;color:#fff;background:rgba(12,15,22,.6)}button.sgalb.pv{left:8px}button.sgalb.nx{right:8px}
+.spage h4{font-size:18px;line-height:1.3;margin:14px 0 2px;overflow-wrap:anywhere}.spage .sprice{color:var(--a2);font-weight:600}.spage .tbl{table-layout:fixed}.spage .tbl td{overflow-wrap:anywhere}.spage .tbl td:first-child{width:42%}.spage .tbl td:last-child{font-weight:600}.spage .about{overflow-wrap:anywhere;white-space:pre-line}
+.trail span{display:block;margin-top:4px;overflow-wrap:anywhere}.trail .link{display:inline-block;margin-top:8px}
+button.tlink{all:unset;cursor:pointer;color:var(--a2);font-weight:600;text-decoration:underline;overflow-wrap:anywhere}
 .drow{display:flex;gap:14px;align-items:center}button.srow{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}button.srow.on{border-color:var(--a2);box-shadow:0 0 0 1px var(--a2) inset}.drow img{flex:none;width:96px;height:96px;object-fit:cover;border-radius:12px}.drow .dtx{flex:1;min-width:0}.drow .pr{color:var(--a2)}
 .gsec{position:relative;margin-top:16px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--line)}.gsec img{width:100%;height:110px;object-fit:cover;display:block}.gsec span{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-weight:700;font-size:15px;letter-spacing:.02em}
 .chouse{margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}.chouse summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px}.chouse summary small{color:var(--muted)}.chouse p{margin:8px 0 0;line-height:1.45}
@@ -613,9 +620,15 @@ const state = { closed: [], plugin: null, options: [], view: "loading", open: nu
   // 0.38.0: the language the customer chose on the card, and whether the menu was already asked for in the host's.
   lang: "", langAsked: false };
 const p = () => state.plugin || {};
-function save() { try { oa() && oa().setWidgetState && oa().setWidgetState({ f: state.f, business: state.business, bizName: state.bizName, lang: state.lang, trip: state.trip || [], closed: state.closed || [] }); } catch (e) {} }
-function load() { const ws = oa() && oa().widgetState; if (ws && ws.f) state.f = Object.assign(state.f, ws.f); if (ws && ws.business) state.business = ws.business; if (ws && ws.bizName) state.bizName = ws.bizName; if (ws && ws.lang) state.lang = ws.lang; if (ws && Array.isArray(ws.trip)) state.trip = ws.trip.filter((x) => typeof x === "string").slice(0, 30); if (ws && Array.isArray(ws.closed)) state.closed = ws.closed.filter((x) => typeof x === "string").slice(0, 30); }
+function save() { try { oa() && oa().setWidgetState && oa().setWidgetState({ f: state.f, business: state.business, bizName: state.bizName, lang: state.lang, trip: state.trip || [], closed: state.closed || [], qlog: state.qlog || [], seen: state.seen || [], noTrail: Boolean(state.noTrail) }); } catch (e) {} }
+function load() { const ws = oa() && oa().widgetState; if (ws && Array.isArray(ws.qlog)) state.qlog = ws.qlog.filter((x) => typeof x === "string").slice(-10); if (ws && Array.isArray(ws.seen)) state.seen = ws.seen.filter((x) => typeof x === "string").slice(-10); if (ws && ws.noTrail) state.noTrail = true; if (ws && ws.f) state.f = Object.assign(state.f, ws.f); if (ws && ws.business) state.business = ws.business; if (ws && ws.bizName) state.bizName = ws.bizName; if (ws && ws.lang) state.lang = ws.lang; if (ws && Array.isArray(ws.trip)) state.trip = ws.trip.filter((x) => typeof x === "string").slice(0, 30); if (ws && Array.isArray(ws.closed)) state.closed = ws.closed.filter((x) => typeof x === "string").slice(0, 30); }
 const opt = (kind) => state.options.find((o) => o.kind === kind) || null;
+// 0.131.0 (askedNotes): what the customer asked from this card and which items they opened, kept in the card only.
+// The request form lists them and sends them with the request as part of its notes, unless the customer leaves them
+// out. Nothing is sent or stored anywhere before that.
+function logAsk(q) { if (!p().askedNotes || !q) return; const t = String(q).replace(/\s+/g, " ").trim().slice(0, 160); if (!t) return; state.qlog = (state.qlog || []).filter((x) => x !== t).concat(t).slice(-10); save(); }
+function logSeen(n) { if (!p().askedNotes || !n || (state.seen || []).indexOf(n) >= 0) return; state.seen = (state.seen || []).concat(String(n).slice(0, 120)).slice(-10); save(); }
+const trailLines = () => (!p().askedNotes || state.noTrail ? [] : [(state.seen || []).length ? "Looked at: " + state.seen.join("; ") : "", (state.qlog || []).length ? "Asked in the card: " + state.qlog.join(" | ") : ""].filter(Boolean));
 // The card runs tools itself from version 0.3.0, once it knows which business it is working for.
 const inCard = () => Boolean(p().inCard && oa() && oa().callTool && (p().bound || state.business));
 // Always named when known, also on a business's own plug-in (which ignores it): ChatGPT checks a card's calls against the tool list it
@@ -996,7 +1009,9 @@ function quickFor(o) {
     }
     case "appt": {
       const list = k.services || [];
-      return (list.length ? '<div class="qlabel">Or choose</div><div class="qs">' + list.map((x) => chip(esc(x.name), "data-service", x.id)).join("") + "</div>" : "") +
+      // 0.130.0 (servicePages): with photos, each is a picture button that opens its own page.
+      const tiles = list.some((x) => x.image);
+      return (list.length ? '<div class="qlabel">Or choose</div>' + (tiles ? '<div class="stiles">' + list.map((x) => '<button class="stile" data-service="' + esc(x.id) + '">' + (x.image ? '<img src="' + esc(x.image) + '" alt="" loading="lazy">' : "") + "<span>" + esc(x.name) + "</span></button>").join("") + "</div>" : '<div class="qs">' + list.map((x) => chip(esc(x.name), "data-service", x.id)).join("") + "</div>") : "") +
         '<div class="qlabel">Or pick the day</div><div class="qs">' + dayChips(v("date")) + "</div>";
     }
     case "quote": {
@@ -1593,10 +1608,43 @@ function optionView() {
     '<div class="actions" style="margin-top:14px">' + (request ? '<button class="primary" data-pick-stay="' + esc(x.id) + '" data-name="' + esc(x.name) + '" data-total="' + esc(x.total) + '">' + esc(request.title) + "</button>" : "") +
     '<button class="btn" data-act="again">Change dates</button></div>';
 }
+// 0.130.0 (servicePages): a text with its https addresses as links the customer can open. Everything stays text:
+// the address is escaped, shown without its scheme and opened through data-href like every other link of the card.
+const linked = (t) => esc(t).replace(/https:\/\/[^\s<]*[^\s<.,;:)]/g, (u) => { const l = u.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, ""); return '<button class="tlink" data-href="' + u + '">' + (l.length > 44 ? l.slice(0, 43) + "\u2026" : l) + "</button>"; });
+// 0.130.0 (servicePages): the list is short picture cards, and a chosen item has its own page: its photos to swipe
+// through, its facts, its description, a tour and its own page as links, the open times, and questions about it.
+function servicePagesView(s, lookup, on) {
+  const title = lookup ? lookup.title : "Open times";
+  const x = on ? s.services.find((i) => i.id === on) : null;
+  if (!x) return top(title) + '<div class="sgrid" style="margin-top:12px">' + s.services.map((i) => {
+    const line = (i.facts || []).slice(0, 3).map((f) => f.value).join(" \u00b7 ") || [i.duration ? i.duration + " min" : "", i.price || ""].filter(Boolean).join(" \u00b7 ");
+    return '<button class="scard" data-service="' + esc(i.id) + '">' + (i.image ? '<img src="' + esc(i.image) + '" alt="" loading="lazy">' : "") + '<span class="sbody"><b>' + esc(i.name) + "</b>" + (line ? "<em>" + esc(line) + "</em>" : "") + (i.description ? '<small class="sclamp">' + esc(i.description) + "</small>" : "") + '<span class="smore">Details and open times</span></span></button>';
+  }).join("") + "</div>" + errLine() + links("lookup");
+  logSeen(x.name);
+  const photos = x.photos && x.photos.length ? x.photos : x.image ? [x.image] : [];
+  const gallery = photos.length ? '<div class="sgalw"><div class="sgal">' + photos.map((u, n) => '<img src="' + esc(u) + '" alt=""' + (n ? ' loading="lazy"' : "") + ">").join("") + "</div>" +
+    (photos.length > 1 ? '<button class="sgalb pv" data-gal="-1" aria-label="Previous">\u2039</button><button class="sgalb nx" data-gal="1" aria-label="Next">\u203a</button><span class="sgaln">1 / ' + photos.length + "</span>" : "") + "</div>" : "";
+  const price = [x.duration ? x.duration + " min" : "", x.price || ""].filter(Boolean).join(" \u00b7 ");
+  const facts = (x.facts || []).length ? '<table class="tbl">' + x.facts.map((f) => "<tr><td>" + esc(f.label) + "</td><td>" + esc(f.value) + "</td></tr>").join("") + "</table>" : "";
+  const more = (x.tour ? '<button class="btn" data-href="' + esc(x.tour) + '">Video or virtual tour</button>' : "") + (x.link ? '<button class="btn" data-href="' + esc(x.link) + '">Full details</button>' : "");
+  const contact = state.options.findIndex((o) => o.kind === "contact" && !o.hidden);
+  const asks = p().askMore ? s.ask || [] : [];
+  const questions = contact < 0 && !asks.length ? "" : '<div class="qlabel" style="margin-top:14px">Questions about it?</div>' +
+    (contact >= 0 ? '<div class="actions"><button class="btn" data-open="' + contact + '">' + esc(state.options[contact].title) + "</button></div>" : "") +
+    (asks.length ? '<div class="qlabel" style="margin-top:12px">Ask the assistant</div><div class="qs">' + asks.map((a) => '<button class="q" data-own="1" data-asklabel="' + esc(a.label) + '" data-ask="' + esc("About " + x.name + ": " + a.question) + '">' + esc(a.label) + "</button>").join("") + '</div><div class="note">The assistant answers these in the chat from public sources, not from the business.</div>' + (p().askedNotes ? '<div class="note">Questions you ask here are sent to the business with your request, if you send one.</div>' : "") : "");
+  return top(title) + '<div class="spage"><button class="link" data-act="allsvc">\u2190 Show all</button>' + gallery +
+    "<h4>" + esc(x.name) + "</h4>" + (price ? '<div class="sprice">' + esc(price) + "</div>" : "") + facts +
+    (x.description ? '<p class="about">' + linked(x.description) + "</p>" : "") + (more ? '<div class="actions" style="margin-top:10px">' + more + "</div>" : "") +
+    '<div class="qlabel" style="margin-top:14px">Open times on ' + esc(s.date) + "</div>" +
+    (s.times.length ? '<div class="qs">' + s.times.map((t) => '<button class="q" data-time="' + esc(t) + '">' + esc(t) + "</button>").join("") + "</div>" : '<div class="empty">No open times that day.</div>') + errLine() +
+    (nav() ? '<div class="qlabel" style="margin-top:12px">Day</div><div class="qs">' + dayChoices(6).map((c) => chip(esc(c.label), "data-sday", c.start, s.date === c.start)).join("") + "</div>" : "") +
+    questions + "</div>" + links("lookup");
+}
 function slotsView() {
   const s = state.data.slots || { times: [], services: [] };
   const lookup = opt("lookup");
   const on = s.service ? s.service.id : "";
+  if (s.pages && s.cards) return servicePagesView(s, lookup, on);
   return top(lookup ? lookup.title : "Open times") +
     '<div class="qlabel">What for?</div>' +
     // 0.89.0: with photos, what can be booked is a list of rows with its picture, length, price and description.
@@ -1666,7 +1714,7 @@ function infoView() {
       (state.faq === i ? '<div class="bl">' + esc(f.a) + "</div>" : "") + "</div>").join("") + "</div>";
   return top(d.name ? "About " + d.name : q ? q.title : "Questions") + about + list +
     '<div class="form" style="margin-top:14px">' + field("question", faqs.length ? "Something else?" : "Your question", { type: "textarea", placeholder: (q && q.example) || "" }) + errLine() +
-    '<div class="actions">' + primary("Ask in the chat", "askq") + '</div><div class="note" style="margin-top:0">What you see here is the information the business has published. Other questions are answered in the chat from the same information.</div></div>' + links("question");
+    '<div class="actions">' + primary("Ask in the chat", "askq") + '</div><div class="note" style="margin-top:0">What you see here is the information the business has published. Other questions are answered in the chat from the same information.</div>' + (p().askedNotes ? '<div class="note" style="margin-top:0">Questions you ask here are sent to the business with your request, if you send one.</div>' : "") + "</div>" + links("question");
 }
 // ---- Collections (version 0.62.0): a list the industry defines (collections.ts) ----
 // A search, the business's own values as filter chips, rows or tiles, and an entry on its own screen with its columns.
@@ -3027,7 +3075,8 @@ function requestView() {
   else if (k.type === "quote") { summary = k.name + (k.size ? " · " + k.size : ""); extra = field("location", "Address or ZIP code", { optional: true }); }
   else extra = field("topic", "Subject", { placeholder: "A short title" }) + field("message", "Details", { type: "textarea", placeholder: "What you need, in your own words" });
   return '<div class="form">' + top(title) + (summary ? '<div class="sum"><div><span>' + esc(summary) + "</span></div></div>" : "") + extra + whoFields() +
-    (k.type === "track" ? "" : field("notes", "Anything else?", { optional: true })) + errLine() +
+    (k.type === "track" ? "" : field("notes", "Anything else?", { optional: true })) +
+    (k.type !== "track" && trailLines().length ? '<div class="sum trail"><div><b>Sent with your request</b>' + trailLines().map((l) => "<span>" + esc(l) + "</span>").join("") + '<button class="link" data-act="notrail">Leave these out</button></div></div>' : "") + errLine() +
     '<div class="actions">' + primary("Send request", "request") + '<button class="btn" data-act="unpick">Back</button></div>' +
     '<div class="note">The business confirms every request itself. Nothing is booked, held or charged here.</div></div>';
 }
@@ -3082,7 +3131,7 @@ function whatsappView() {
 
 function requestArgs() {
   const k = state.pick || {};
-  const base = Object.assign({}, who(), clean({ notes: v("notes") }));
+  const base = Object.assign({}, who(), clean({ notes: [v("notes")].concat((state.pick || {}).type === "track" ? [] : trailLines()).filter(Boolean).join("\n").slice(0, 1800) }));
   if (k.type === "order") { need(cartCount() > 0, "Choose at least one item."); return Object.assign(base, { items: Object.keys(state.cart).filter((id) => state.cart[id]).map((id) => ({ id, quantity: state.cart[id] })), fulfilment: "pickup" }, clean({ when: v("when") })); }
   if (k.type === "stay") return Object.assign(base, clean({ option: k.id, start: v("start"), end: v("end"), guests: num("guests") }));
   if (k.type === "appt") return Object.assign(base, { service: k.id, date: k.date, time: k.time });
@@ -3617,6 +3666,8 @@ function render() {
   itineraryHandlers(on);
   on("[data-ask]", (b) => {
     if (!b.dataset.ask) return;
+    if (b.dataset.asklabel) tap("ask", b.dataset.asklabel);
+    if (b.dataset.own || b.dataset.asklabel) logAsk(b.dataset.ask);
     // 0.49.0: a question for the assistant itself stays on this screen, and on a computer the card floats.
     if (b.dataset.own && p().askMore) { askOwn(b.dataset.ask, b); return; }
     ask(b.dataset.ask);
@@ -3754,6 +3805,12 @@ function render() {
     if (fk && inCard() && cform(fk.key)) { state.cf = fk.key; state.rf = state.open; state.view = "cform"; render(); return; }
     run(lookup && lookup.tool, clean({ service: b.dataset.service, date: v("date") }), "What times are open for " + b.dataset.service + "?");
   });
+  // 0.130.0 (servicePages): back to everything that can be booked, another day for the chosen one, and the gallery's arrows.
+  on('[data-act="allsvc"]', () => run(lookup && lookup.tool, clean({ date: (state.data.slots && state.data.slots.date) || "" }), "What can I book?"));
+  on("[data-sday]", (b) => { const s = state.data.slots || {}; run(lookup && lookup.tool, clean({ service: (s.service && s.service.id) || "", date: b.dataset.sday }), "What times are open on " + b.dataset.sday + "?"); });
+  on("[data-gal]", (b) => { const g = b.parentElement && b.parentElement.querySelector(".sgal"); if (g) g.scrollBy({ left: Number(b.dataset.gal) * g.clientWidth, behavior: "smooth" }); });
+  app.querySelectorAll(".sgal").forEach((g) => { const n = g.parentElement && g.parentElement.querySelector(".sgaln"); if (n) g.addEventListener("scroll", () => { n.textContent = Math.min(g.children.length, Math.round(g.scrollLeft / Math.max(1, g.clientWidth)) + 1) + " / " + g.children.length; }, { passive: true }); });
+  app.querySelectorAll(".sgal img, .stile img").forEach((img) => img.addEventListener("error", () => img.remove(), { once: true }));
   on('[data-act="slots"]', () => run(lookup && lookup.tool, clean({ service: (state.data.slots && state.data.slots.service && state.data.slots.service.id) || "", date: v("date") }), "What times are open on " + v("date") + "?"));
   on("[data-time]", (b) => {
     const s = state.data.slots || {};
@@ -3802,7 +3859,8 @@ function render() {
   on("[data-when]", (b) => guard(() => { const w = b.dataset.when.split("|"); state.f.start = w[0]; state.f.end = w[1]; const f = formFor(lookup); run(lookup.tool, f.args(), f.prompt()); }));
   on("[data-day]", (b) => { state.f.date = b.dataset.day; run(lookup && lookup.tool, clean({ service: v("what"), date: b.dataset.day }), "What times are open on " + b.dataset.day + (v("what") ? " for " + v("what") : "") + "?"); });
   on("[data-faq]", (b) => { const i = Number(b.dataset.faq); state.faq = state.faq === i ? -1 : i; render(); });
-  on('[data-act="askq"]', () => guard(() => { need(v("question"), "Type your question."); ask(v("question")); }));
+  on('[data-act="askq"]', () => guard(() => { need(v("question"), "Type your question."); logAsk(v("question")); ask(v("question")); }));
+  on('[data-act="notrail"]', () => { state.noTrail = true; save(); render(); });
   on("[data-biz]", (b) => chooseBiz(b.dataset.biz));
   on('[data-act="biz"]', () => chooseBiz(v("biz")));
   on('[data-act="unbiz"]', () => { state.business = ""; state.bizName = ""; state.data = {}; state.cart = {}; state.items = {}; state.mem = {}; state.spk = {}; state.exh = {}; state.options = state.options.filter((o) => o.kind !== "members" && o.kind !== "tour" && o.kind !== "daypass"); state.hist = []; state.error = ""; save(); render(); });

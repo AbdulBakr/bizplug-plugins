@@ -1,6 +1,6 @@
 # BizPlug Real Estate
 
-Version 0.129.0. Request property showings for real estate businesses.
+Version 0.131.0. Request property showings for real estate businesses.
 
 - Main function: Request property showings
 - MCP server URL: `https://mcp.bizplug.ai/plugin/real-estate` (streamable HTTP, no sign-in)
@@ -33,6 +33,8 @@ Version 0.129.0. Request property showings for real estate businesses.
 
 ## Changes
 
+- **0.131.0** (13 December 2026): A request can carry what the customer asked and opened in the card, so the business knows what they care about.
+- **0.130.0** (13 December 2026): Each thing that can be booked has its own page in the card: its photos, its facts, a tour, its open times and questions for the assistant.
 - **0.129.0** (12 December 2026): What can be booked shows as picture cards: the photo on top, the details under it.
 - **0.128.0** (12 December 2026): A real estate plug-in names its menu for homes: Homes and showing times, and Connect with the Realtor.
 - **0.127.0** (11 December 2026): Games in the card: a maze chase, a falling-crates puzzle and a space shooter, from the open-source activities kit.
