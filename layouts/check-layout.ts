@@ -19,7 +19,14 @@
  * the attributes the card handles (data-open, data-ask, data-href, data-aday, data-lay, data-lay-filter and friends), and the
  * card removes scripts and inline event handlers from what it returns.
  */
-export type LayoutMeta = { id: string; name: string; author: { name: string; url?: string; github?: string }; license?: string; summary: string; suits: string; ownHeader?: boolean; ownFooter?: boolean; inner?: boolean; sample?: string };
+/** The version a layout has when its layout.json states none. */
+export const FIRST_LAYOUT_VERSION = "1.0.0";
+const VERSION = /^(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})$/;
+/**
+ * `version` is the layout's own, "1.0.0" style: raised when the layout changes (the last number for a fix, the middle
+ * one for an addition, the first for a redesign). A label only: every card gets the current layout.
+ */
+export type LayoutMeta = { id: string; name: string; version?: string; author: { name: string; url?: string; github?: string }; license?: string; summary: string; suits: string; ownHeader?: boolean; ownFooter?: boolean; inner?: boolean; sample?: string };
 /** The sample businesses a layout can be shown with (card-layouts.ts PREVIEW_SAMPLES; no imports here). */
 const SAMPLES = ["hospitality/demo-hotel", "coffee-shops/demo-cafe", "retail/demo-shop"];
 
@@ -71,6 +78,7 @@ export function layoutProblems(dir: string, metaText: string, css: string, js: s
   if (!meta.author || typeof meta.author.name !== "string" || !meta.author.name.trim()) out.push("layout.json: author.name is required.");
   if (meta.author?.url && !/^https:\/\//.test(meta.author.url)) out.push("layout.json: author.url must be an https address.");
   if (meta.author?.github !== undefined && !/^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/.test(String(meta.author.github))) out.push("layout.json: author.github must be a GitHub username, without @ or a link.");
+  if (meta.version !== undefined && !VERSION.test(String(meta.version))) out.push("layout.json: version must be three numbers with dots, such as 1.0.0.");
   if (meta.license !== undefined && !/^[A-Za-z0-9.+-]{2,40}$/.test(String(meta.license))) out.push("layout.json: license must be an SPDX identifier, such as MIT.");
   if (meta.sample !== undefined && !SAMPLES.includes(String(meta.sample))) out.push(`layout.json: sample must be one of ${SAMPLES.join(", ")}.`);
   if (js.length > LIMITS.js) out.push(`layout.js is ${js.length} characters; at most ${LIMITS.js}.`);

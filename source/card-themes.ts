@@ -75,6 +75,12 @@ export type CardTheme = {
   /** Lower-case letters and hyphens. Stored on the client's plug-in, so never rename one. */
   id: string;
   name: string;
+  /**
+   * The theme's own version, "1.0.0" style. Raise it when the theme changes: the last number for a fix, the middle
+   * one for an addition (a decoration), the first for a new look. A theme file without one reads as 1.0.0. It is a
+   * label only: a business always gets the current theme, and it has nothing to do with the plug-in's version.
+   */
+  version?: string;
   /** One sentence: the look, and the kind of business it suits. */
   description: string;
   /** Who made it: "BizPlug", or the person or company that proposed it in the public repository. */
@@ -97,11 +103,18 @@ export const DEFAULT_CARD_THEME = "business";
 /** The neutral palette a business's card uses when it has no colours of its own (the card's CSS defaults). */
 export const NEUTRAL_COLORS: CardThemeColors = { a1: "#e8ebf3", a2: "#b9c2d8", ink: "#0f1320", bg: "#0f1320", glow: "rgba(185,194,216,.12)" };
 
+/** The version a theme has when its file states none. */
+export const FIRST_THEME_VERSION = "1.0.0";
+/** Three numbers with dots, each up to 9999, no leading zeros. */
+export const THEME_VERSION = /^(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})$/;
+export const themeVersion = (t: { version?: string }): string => t.version ?? FIRST_THEME_VERSION;
+
 export const CARD_THEMES: CardTheme[] = [
   {
     id: "ocean",
     name: "Ocean",
     description: "Cyan to blue on deep navy. Calm and clear: travel, wellness, marine and professional services.",
+    version: "1.0.0",
     author: "BizPlug",
     colors: { a1: "#67e8f9", a2: "#60a5fa", ink: "#06121f", bg: "#071a2b", glow: "rgba(103,232,249,.14)" },
   },
@@ -109,6 +122,7 @@ export const CARD_THEMES: CardTheme[] = [
     id: "sunset",
     name: "Sunset",
     description: "Amber to coral on a warm dark plum. Friendly and lively: restaurants, cafés, bakeries and events.",
+    version: "1.0.0",
     author: "BizPlug",
     colors: { a1: "#fcd34d", a2: "#fb7185", ink: "#1f0f14", bg: "#1c1016", glow: "rgba(251,113,133,.14)" },
   },
@@ -116,6 +130,7 @@ export const CARD_THEMES: CardTheme[] = [
     id: "forest",
     name: "Forest",
     description: "Leaf green to teal on dark pine. Fresh and natural: gardens, outdoor, health and sustainable brands.",
+    version: "1.0.0",
     author: "BizPlug",
     colors: { a1: "#86efac", a2: "#2dd4bf", ink: "#052e1f", bg: "#0b1a14", glow: "rgba(134,239,172,.12)" },
   },
@@ -123,6 +138,7 @@ export const CARD_THEMES: CardTheme[] = [
     id: "orchid",
     name: "Orchid",
     description: "Pink to violet on deep indigo. Bold and stylish: beauty, fashion, nightlife and creative studios.",
+    version: "1.0.0",
     author: "BizPlug",
     colors: { a1: "#f0abfc", a2: "#a78bfa", ink: "#1a1030", bg: "#140f24", glow: "rgba(240,171,252,.14)" },
   },
@@ -130,6 +146,7 @@ export const CARD_THEMES: CardTheme[] = [
     id: "cream",
     name: "Cream",
     description: "Burgundy and slate blue on warm cream. Light and editorial: event calendars, tourism, culture and venues.",
+    version: "1.0.0",
     author: "BizPlug",
     colors: { a1: "#8a1538", a2: "#3f6b88", ink: "#ffffff", bg: "#f8f6f1", glow: "rgba(138,21,56,.08)" },
   },
@@ -310,6 +327,7 @@ export function cardThemeListProblems(list: CardTheme[] = CARD_THEMES): string[]
     if (!t.name.trim() || t.name.length > 24) out.push(`${t.id}: the name must be 1 to 24 characters.`);
     if (!t.description.trim() || t.description.length > 160) out.push(`${t.id}: the description must be 1 to 160 characters.`);
     if (!t.author.trim() || t.author.length > 80) out.push(`${t.id}: the author must be 1 to 80 characters.`);
+    if (t.version !== undefined && !THEME_VERSION.test(String(t.version))) out.push(`${t.id}: version must be three numbers with dots, such as 1.0.0.`);
     if (t.authorUrl !== undefined && !/^https:\/\/[^\s"'<>]{3,200}$/.test(String(t.authorUrl))) out.push(`${t.id}: authorUrl must be an https address (your site or profile).`);
     if (t.github !== undefined && !/^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/.test(String(t.github))) out.push(`${t.id}: github must be your GitHub username, without @ or a link.`);
     for (const p of themeProblems(t.colors)) out.push(`${t.id}: ${p}`);

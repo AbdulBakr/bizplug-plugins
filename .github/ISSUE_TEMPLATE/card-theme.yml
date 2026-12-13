@@ -17,6 +17,7 @@ body:
         {
           "id": "harbour",
           "name": "Harbour",
+          "version": "1.0.0",
           "description": "Sea blue to sand on dark slate. Calm and clear: marinas, seafood restaurants and coastal stays.",
           "author": "Your name or company",
           "authorUrl": "https://www.example.com",

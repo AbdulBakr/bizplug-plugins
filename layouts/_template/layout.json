@@ -1,6 +1,7 @@
 {
   "id": "your-layout",
   "name": "Your layout",
+  "version": "1.0.0",
   "author": {
     "name": "Your name",
     "url": "https://example.com",

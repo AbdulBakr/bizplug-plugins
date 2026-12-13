@@ -1,6 +1,7 @@
 {
   "id": "event",
   "name": "Event",
+  "version": "1.0.0",
   "author": {
     "name": "msg2ai",
     "url": "https://www.msg2.ai"

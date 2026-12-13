@@ -4,28 +4,28 @@ A card theme is five colours for a plug-in's card in ChatGPT. A business picks o
 
 ## What is in this folder
 
-| File | Theme | By |
-| --- | --- | --- |
-| [`ocean.json`](ocean.json) | Ocean | BizPlug |
-| [`sunset.json`](sunset.json) | Sunset | BizPlug |
-| [`forest.json`](forest.json) | Forest | BizPlug |
-| [`orchid.json`](orchid.json) | Orchid | BizPlug |
-| [`cream.json`](cream.json) | Cream | BizPlug |
-| [`bakery.json`](bakery.json) | Bakery | Bart Cant - Rethink Labs |
-| [`belgium.json`](belgium.json) | Belgium | Bart Cant - Rethink Labs |
-| [`christmas.json`](christmas.json) | Christmas | Bart Cant - Rethink Labs |
-| [`eighties-computer.json`](eighties-computer.json) | 80's Computer | BizPlug |
-| [`italy.json`](italy.json) | Italy | Bart Cant - Rethink Labs |
-| [`jamaica.json`](jamaica.json) | Jamaica | Bart Cant - Rethink Labs |
-| [`mexico.json`](mexico.json) | Mexico | Bart Cant - Rethink Labs |
-| [`nc-tech.json`](nc-tech.json) | NC Tech | Bart Cant - Rethink Labs |
-| [`neon-arcade.json`](neon-arcade.json) | Neon Arcade | Simran Duggal |
-| [`noir-gold.json`](noir-gold.json) | Noir Gold | Bart Cant |
-| [`qatar-sports.json`](qatar-sports.json) | Qatar Sports | Bart Cant - Rethink Labs |
-| [`qatar.json`](qatar.json) | Qatar | Bart Cant - Rethink Labs |
-| [`south-carolina-beaches.json`](south-carolina-beaches.json) | South Carolina Beaches | Bart Cant - Rethink Labs |
-| [`symphonys.json`](symphonys.json) | Symphonys | Bart Cant - Rethink Labs |
-| [`usa.json`](usa.json) | USA | Bart Cant - Rethink Labs |
+| File | Theme | Version | By |
+| --- | --- | --- | --- |
+| [`ocean.json`](ocean.json) | Ocean | 1.0.0 | BizPlug |
+| [`sunset.json`](sunset.json) | Sunset | 1.0.0 | BizPlug |
+| [`forest.json`](forest.json) | Forest | 1.0.0 | BizPlug |
+| [`orchid.json`](orchid.json) | Orchid | 1.0.0 | BizPlug |
+| [`cream.json`](cream.json) | Cream | 1.0.0 | BizPlug |
+| [`bakery.json`](bakery.json) | Bakery | 1.0.0 | Bart Cant - Rethink Labs |
+| [`belgium.json`](belgium.json) | Belgium | 1.0.0 | Bart Cant - Rethink Labs |
+| [`christmas.json`](christmas.json) | Christmas | 1.0.0 | Bart Cant - Rethink Labs |
+| [`eighties-computer.json`](eighties-computer.json) | 80's Computer | 1.0.0 | BizPlug |
+| [`italy.json`](italy.json) | Italy | 1.0.0 | Bart Cant - Rethink Labs |
+| [`jamaica.json`](jamaica.json) | Jamaica | 1.0.0 | Bart Cant - Rethink Labs |
+| [`mexico.json`](mexico.json) | Mexico | 1.0.0 | Bart Cant - Rethink Labs |
+| [`nc-tech.json`](nc-tech.json) | NC Tech | 1.0.0 | Bart Cant - Rethink Labs |
+| [`neon-arcade.json`](neon-arcade.json) | Neon Arcade | 1.0.0 | Simran Duggal |
+| [`noir-gold.json`](noir-gold.json) | Noir Gold | 1.0.0 | Bart Cant |
+| [`qatar-sports.json`](qatar-sports.json) | Qatar Sports | 1.0.0 | Bart Cant - Rethink Labs |
+| [`qatar.json`](qatar.json) | Qatar | 1.0.0 | Bart Cant - Rethink Labs |
+| [`south-carolina-beaches.json`](south-carolina-beaches.json) | South Carolina Beaches | 1.0.0 | Bart Cant - Rethink Labs |
+| [`symphonys.json`](symphonys.json) | Symphonys | 1.0.0 | Bart Cant - Rethink Labs |
+| [`usa.json`](usa.json) | USA | 1.0.0 | Bart Cant - Rethink Labs |
 
 `check-theme.ts` checks a theme the way BizPlug does: valid colours, a unique id, and readable contrast. `preview.ts` draws it on the real card with the sample businesses.
 
@@ -33,6 +33,7 @@ A card theme is five colours for a plug-in's card in ChatGPT. A business picks o
 {
   "id": "harbour",
   "name": "Harbour",
+  "version": "1.0.0",
   "description": "Sea blue to sand on dark slate. Calm and clear: marinas, seafood restaurants and coastal stays.",
   "author": "Your name or company",
   "colors": { "a1": "#7dd3fc", "a2": "#fcd9a8", "ink": "#0b1620", "bg": "#0d1a24", "glow": "rgba(125,211,252,.14)" }

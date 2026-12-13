@@ -1,6 +1,7 @@
 {
   "id": "showcase",
   "name": "Showcase",
+  "version": "1.0.0",
   "author": {
     "name": "BizPlug",
     "url": "https://www.bizplug.ai"
