@@ -267,6 +267,7 @@ body:has(:is(.player iframe,.act-stage iframe,.act-stage video)) [class*="lay-"]
 /* With a layout that draws its own header nothing sits above the link, so it keeps its full height at the top. */
 #app>.fsbar:first-child,.pane.l>.fsbar:first-child{margin-top:0}.fsbar .link{font-size:12.5px}
 #app.is-split{height:100vh;box-sizing:border-box;display:flex;flex-direction:column}
+.faq .bl[hidden]{display:none}
 .split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 .split .pane{min-height:0;overflow:auto;padding-bottom:18px}.split .pane.r{border-left:1px solid var(--line);padding-left:20px}
 .split .pane.l .grid{grid-template-columns:1fr 1fr}.split .banner{width:100%;margin:0 0 14px;border-radius:14px;max-height:160px;aspect-ratio:auto;object-fit:cover}
@@ -381,6 +382,14 @@ label.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6p
 .soc .follow::-webkit-scrollbar,.soc .rail::-webkit-scrollbar{display:none}
 .soc .fl{all:unset;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:650;padding:6px 12px 6px 6px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
 .soc .fl:hover,.soc .fl:focus-visible{border-color:var(--a2)}
+/* 0.135.0 (followCards): each network to follow is a large button: a tile in the network's colour, its name and its address. */
+.soc .follow.big{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;overflow:visible;padding:4px 0 12px}
+.soc .flc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.soc .flc:hover,.soc .flc:focus-visible{border-color:var(--a2)}
+.soc .flc .flg{display:grid;place-items:center;height:84px;font-size:34px;font-weight:800;letter-spacing:-.02em;color:#fff;background:linear-gradient(135deg,var(--nc,#666),color-mix(in srgb,var(--nc,#666) 55%,#000))}
+.soc .flc .flt{display:flex;flex-direction:column;gap:2px;padding:10px 12px;min-width:0}
+.soc .flc .flt b{font-size:14px}
+.soc .flc .flt em{font-style:normal;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nb{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:999px;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:-.02em;background:var(--nc,#666)}
 .soc .feat{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--card);margin:6px 0 12px}
 .soc .feat .pic{aspect-ratio:16/9}
@@ -1792,8 +1801,10 @@ function infoView() {
   const list = !faqs.length ? "" : '<div class="qlabel" style="margin-top:14px">Questions and answers</div>' +
     (faqs.length > 4 ? '<div class="find"><input type="search" data-f="filter" data-filter data-enter="none" value="' + esc(state.f.filter || "") + '" placeholder="Filter the questions"></div>' : "") +
     '<div class="list" style="margin-top:8px">' + faqs.map((f, i) =>
-      '<div class="it faq" data-text="' + esc((f.q + " " + f.a).toLowerCase()) + '"><button class="rowb" data-faq="' + i + '"><div class="nm"><b>' + esc(f.q) + '</b><span class="pr">' + (state.faq === i ? "−" : "+") + "</span></div></button>" +
-      (state.faq === i ? '<div class="bl">' + esc(f.a) + "</div>" : "") + "</div>").join("") + "</div>";
+      '<div class="it faq" data-text="' + esc((f.q + " " + f.a).toLowerCase()) + '"><button class="rowb" data-faq="' + i + '" aria-expanded="' + (state.faq === i) + '"><div class="nm"><b>' + esc(f.q) + '</b><span class="pr">' + (state.faq === i ? "−" : "+") + "</span></div></button>" +
+      // Every answer is in the page, hidden until its question is tapped: the tap then only shows it (data-faq),
+      // without drawing the card again, so the customer stays where they were reading.
+      '<div class="bl"' + (state.faq === i ? "" : " hidden") + ">" + esc(f.a) + "</div></div>").join("") + "</div>";
   return top(d.name ? "About " + d.name : q ? q.title : "Questions") + about + list +
     '<div class="form" style="margin-top:14px">' + field("question", faqs.length ? "Something else?" : "Your question", { type: "textarea", placeholder: (q && q.example) || "" }) + errLine() +
     '<div class="actions">' + primary("Ask in the chat", "askq") + '</div><div class="note" style="margin-top:0">What you see here is the information the business has published. Other questions are answered in the chat from the same information.</div>' + (p().askedNotes ? '<div class="note" style="margin-top:0">Questions you ask here are sent to the business with your request, if you send one.</div>' : "") + "</div>" + links("question");
@@ -2011,7 +2022,11 @@ function socialView() {
   // 0.35.0: a YouTube video opens on its own screen in the card (data-vid); every other post opens on its network.
   const tap = (x) => (videoOf(x) ? 'data-vid="' + all.indexOf(x) + '" aria-label="Play ' + esc(x.title || "the video") + '"' : 'data-href="' + esc(x.url) + '"');
   const short = (x) => (videoOf(x) && x.video.short ? " short" : "");
-  const follow = (d.follow || []).length ? '<div class="qlabel">Follow ' + esc(d.business || "") + '</div><div class="follow">' + d.follow.map((f) => '<button class="fl" data-href="' + esc(f.url) + '">' + netBadge(f.network) + esc(f.name) + "</button>").join("") + "</div>" : "";
+  // 0.135.0 (followCards): each network is a large button with its colour, its name and its address; before, a small chip.
+  const where = (u) => String(u || "").replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/$/, "");
+  const follow = !(d.follow || []).length ? "" : '<div class="qlabel">Follow ' + esc(d.business || "") + "</div>" + (p().followCards
+    ? '<div class="follow big">' + d.follow.map((f) => '<button class="flc" data-href="' + esc(f.url) + '" style="--nc:' + netColor(f.network) + '"><span class="flg">' + esc((NET[f.network] || ["\u2022"])[0]) + '</span><span class="flt"><b>' + esc(f.name) + "</b><em>" + esc(where(f.url)) + "</em></span></button>").join("") + "</div>"
+    : '<div class="follow">' + d.follow.map((f) => '<button class="fl" data-href="' + esc(f.url) + '">' + netBadge(f.network) + esc(f.name) + "</button>").join("") + "</div>");
   const filters = (d.networks || []).length > 1 ? '<div class="qs" style="margin:2px 0 6px">' + chip("All", "data-soc", "", !on) + d.networks.map((n) => chip(esc(n.name) + " <small>" + n.count + "</small>", "data-soc", n.network, on === n.network)).join("") + "</div>" : "";
   const first = posts[0];
   const feat = first ? '<button class="feat' + short(first) + '" ' + tap(first) + ">" + pic(first, true) + socBody(first) + "</button>" : '<div class="empty">No recent posts to show right now.</div>';
@@ -3943,7 +3958,16 @@ function render() {
   on("[data-guests]", (b) => { state.f.guests = b.dataset.guests; render(); });
   on("[data-when]", (b) => guard(() => { const w = b.dataset.when.split("|"); state.f.start = w[0]; state.f.end = w[1]; const f = formFor(lookup); run(lookup.tool, f.args(), f.prompt()); }));
   on("[data-day]", (b) => { state.f.date = b.dataset.day; run(lookup && lookup.tool, clean({ service: v("what"), date: b.dataset.day }), "What times are open on " + b.dataset.day + (v("what") ? " for " + v("what") : "") + "?"); });
-  on("[data-faq]", (b) => { const i = Number(b.dataset.faq); state.faq = state.faq === i ? -1 : i; render(); });
+  // Only the answer opens or closes. Drawing the whole card again put a scrolling pane back at its top.
+  on("[data-faq]", (b) => {
+    const i = Number(b.dataset.faq); state.faq = state.faq === i ? -1 : i;
+    app.querySelectorAll("[data-faq]").forEach((x) => {
+      const open = Number(x.dataset.faq) === state.faq, a = x.parentElement && x.parentElement.querySelector(".bl"), mark = x.querySelector(".pr");
+      if (a) a.hidden = !open;
+      if (mark) mark.textContent = open ? "\u2212" : "+";
+      x.setAttribute("aria-expanded", String(open));
+    });
+  });
   on('[data-act="askq"]', () => guard(() => { need(v("question"), "Type your question."); logAsk(v("question")); ask(v("question")); }));
   on('[data-act="askit"]', (b) => guard(() => { need(v("aq"), "Type your question."); const q = "About " + b.dataset.about + ": " + v("aq"); state.f.aq = ""; logAsk(q); askOwn(q, b); }));
   on('[data-act="notrail"]', () => { state.noTrail = true; save(); render(); });

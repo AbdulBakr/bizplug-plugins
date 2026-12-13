@@ -1,6 +1,6 @@
 # BizPlug Automotive & Dealerships
 
-Version 0.134.0. Book service and test drives for automotive & dealerships businesses.
+Version 0.135.0. Book service and test drives for automotive & dealerships businesses.
 
 - Main function: Book service and test drives
 - MCP server URL: `https://mcp.bizplug.ai/plugin/automotive` (streamable HTTP, no sign-in)
@@ -33,6 +33,7 @@ Version 0.134.0. Book service and test drives for automotive & dealerships busin
 
 ## Changes
 
+- **0.135.0** (13 December 2026): Social media: each network to follow is a large button with its colour, its name and its address.
 - **0.134.0** (13 December 2026): A video or virtual tour of a bookable item opens in a popup inside the card, instead of in the browser.
 - **0.133.0** (13 December 2026): Real estate: the questions for the assistant are a highlighted panel on a home's page, above the showing times, with a box for the customer's own question.
 - **0.132.0** (13 December 2026): Real estate: a Leads page in the portal lists the people who sent a request, with what they looked at and asked.
