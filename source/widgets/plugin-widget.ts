@@ -412,6 +412,21 @@ label.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6p
 .soc .sc.short{width:150px}
 .soc .sc.short .pic{aspect-ratio:9/16}
 .soc .player{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;margin:10px 0 2px}
+/* 0.134.0 (tourPopup): a tour in a popup over the card. Inline it sits near the button that opened it; full screen it fills the screen. */
+.tourpop{position:absolute;inset:0;min-height:100%;z-index:60;background:rgba(0,0,0,.62)}
+.tourpop .tbox{position:absolute;left:8px;right:8px;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.tourpop.full{position:fixed}
+.tourpop.full .tbox{top:8px!important;bottom:8px;height:auto!important}
+.tourpop .tbar{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-bottom:1px solid var(--line)}
+.tourpop .tt{flex:1;min-width:0;display:flex;flex-direction:column}
+.tourpop .tt b,.tourpop .tt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tourpop .tt span{font-size:12px;color:var(--muted)}
+.tourpop .tx{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:20px;line-height:1;cursor:pointer}
+.tourpop .tframe{flex:1;min-height:0;position:relative;background:#000}
+.tourpop .tframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.tourpop .tframe .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;color:#fff}
+.tourpop .note{margin:0;padding:8px 12px}
+[data-style=terminal] body:has(.tourpop iframe)::after{display:none}
 .soc .player.short{aspect-ratio:9/16;width:min(100%,290px);margin-left:auto;margin-right:auto}
 .soc .player img,.soc .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .soc .player img{object-fit:cover}
@@ -1613,6 +1628,63 @@ function optionView() {
 // 0.130.0 (servicePages): a text with its https addresses as links the customer can open. Everything stays text:
 // the address is escaped, shown without its scheme and opened through data-href like every other link of the card.
 const linked = (t) => esc(t).replace(/https:\/\/[^\s<]*[^\s<.,;:)]/g, (u) => { const l = u.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, ""); return '<button class="tlink" data-href="' + u + '">' + (l.length > 44 ? l.slice(0, 43) + "\u2026" : l) + "</button>"; });
+// ---- 0.134.0 (tourPopup): a video or virtual tour in a popup over the card ----
+// The card frames a tour only from the origins its resource was allowed (plugin.tourFrames, the origins of the
+// business's own tour addresses); every other tour stays a link. The frame is built only after the customer tapped
+// the button, is sandboxed (scripts and its own storage, new tabs; no forms, no navigating the card or the chat) and
+// sends no referrer. Open in browser is always next to it, and where the host refuses the frame the popup says so.
+const tourUrl = (u) => { try { const a = new URL(String(u || "")); return a.protocol === "https:" ? a : null; } catch (e) { return null; } };
+const tourFrame = (u) => { const a = tourUrl(u); return Boolean(a && ((p() && p().tourFrames) || []).indexOf(a.origin) >= 0); };
+let tourEl = null;
+const tourFull = () => Boolean(window.openai && window.openai.displayMode === "fullscreen");
+function placeTour() {
+  if (!tourEl) return;
+  const full = tourFull(), box = tourEl.querySelector(".tbox");
+  tourEl.classList.toggle("full", full);
+  if (full) { box.style.top = ""; box.style.height = ""; return; }
+  const doc = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, 200);
+  const h = Math.min(580, doc - 16);
+  box.style.height = h + "px";
+  box.style.top = Math.max(8, Math.min(tourEl.anchor - h / 2, doc - h - 8)) + "px";
+}
+function tourBlocked() {
+  if (!tourEl || tourEl.blocked) return;
+  tourEl.blocked = true;
+  tourEl.querySelector(".tframe").innerHTML = '<div class="empty">' + esc(tr("This tour cannot show inside the card here. Open it in your browser.")) + "</div>";
+  const n = tourEl.querySelector(".note"); if (n) n.remove();
+}
+function closeTour() {
+  if (!tourEl) return;
+  const back = tourEl.mode;
+  tourEl.remove(); tourEl = null;
+  if (back && back !== "fullscreen" && tourFull()) displayMode(back);
+}
+function openTour(u, name, b) {
+  const a = tourUrl(u);
+  if (!a || !tourFrame(u)) { openLink(u); return; }
+  closeTour();
+  const el = document.createElement("div");
+  el.className = "tourpop"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", name || tr("Video or virtual tour"));
+  el.innerHTML = '<div class="tbox"><div class="tbar"><div class="tt"><b>' + esc(name || tr("Video or virtual tour")) + "</b><span>" + esc(a.host) + '</span></div><button class="btn" data-tour-out>' + esc(tr("Open in browser")) + '</button><button class="tx" data-tour-x aria-label="' + esc(tr("Close")) + '">×</button></div><div class="tframe"></div>' +
+    '<div class="note">' + esc(tr("The tour is another site’s own page and loads from there. If it does not show here, open it in your browser.")) + "</div></div>";
+  el.anchor = (b ? b.getBoundingClientRect().top : 0) + (window.scrollY || 0);
+  // In ChatGPT the popup asks for the full screen and gives it back when closed; the host decides.
+  el.mode = window.openai && window.openai.requestDisplayMode ? curMode() : "";
+  el.addEventListener("click", (e) => { if (e.target === el || e.target.closest("[data-tour-x]")) closeTour(); else if (e.target.closest("[data-tour-out]")) openLink(a.href); });
+  const f = document.createElement("iframe");
+  f.title = name || "Virtual tour";
+  f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
+  f.setAttribute("referrerpolicy", "no-referrer");
+  f.allow = "fullscreen; accelerometer; gyroscope; autoplay";
+  f.allowFullscreen = true;
+  f.src = a.href;
+  el.querySelector(".tframe").appendChild(f);
+  document.body.appendChild(el);
+  tourEl = el;
+  placeTour();
+  if (el.mode && el.mode !== "fullscreen") displayMode("fullscreen");
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeTour(); });
 // 0.130.0 (servicePages): the list is short picture cards, and a chosen item has its own page: its photos to swipe
 // through, its facts, its description, a tour and its own page as links, the open times, and questions about it.
 function servicePagesView(s, lookup, on) {
@@ -1628,7 +1700,8 @@ function servicePagesView(s, lookup, on) {
     (photos.length > 1 ? '<button class="sgalb pv" data-gal="-1" aria-label="Previous">\u2039</button><button class="sgalb nx" data-gal="1" aria-label="Next">\u203a</button><span class="sgaln">1 / ' + photos.length + "</span>" : "") + "</div>" : "";
   const price = [x.duration ? x.duration + " min" : "", x.price || ""].filter(Boolean).join(" \u00b7 ");
   const facts = (x.facts || []).length ? '<table class="tbl">' + x.facts.map((f) => "<tr><td>" + esc(f.label) + "</td><td>" + esc(f.value) + "</td></tr>").join("") + "</table>" : "";
-  const more = (x.tour ? '<button class="btn" data-href="' + esc(x.tour) + '">Video or virtual tour</button>' : "") + (x.link ? '<button class="btn" data-href="' + esc(x.link) + '">Full details</button>' : "");
+  // 0.134.0 (tourPopup): a tour on a site this card may frame opens in a popup over the card; any other is a link.
+  const more = (x.tour ? '<button class="btn" ' + (tourFrame(x.tour) ? 'data-tour="' + esc(x.tour) + '" data-name="' + esc(x.name) + '"' : 'data-href="' + esc(x.tour) + '"') + ">Video or virtual tour</button>" : "") + (x.link ? '<button class="btn" data-href="' + esc(x.link) + '">Full details</button>' : "");
   const contact = state.options.findIndex((o) => o.kind === "contact" && !o.hidden);
   const asks = p().askMore ? s.ask || [] : [];
   // 0.133.0 (askPanel): the questions for the assistant are a panel of their own right under the description, above
@@ -3693,6 +3766,9 @@ function render() {
   const layFilter = app.querySelector(".lay input[data-lay-filter]");
   if (layFilter) wireLayoutFilter(layFilter.closest(".lay"), layFilter);
   on("[data-href]", (b) => openLink(b.dataset.href));
+  // 0.134.0 (tourPopup): the tour opens over the card, and follows the card when the host changes its size.
+  on("[data-tour]", (b) => openTour(b.dataset.tour, b.dataset.name || "", b));
+  placeTour();
   // 0.75.0: a notice the customer closes stays closed in this chat (the card's own state).
   on("[data-nx]", (b) => { if (state.closed.indexOf(b.dataset.nx) < 0) state.closed.push(b.dataset.nx); state.closed = state.closed.slice(-30); save(); render(); });
   const fpic = app.querySelector(".cfimg");
@@ -4125,6 +4201,11 @@ document.addEventListener("securitypolicyviolation", (e) => {
   if (state.view !== "video" || state.vidBlocked || !/youtube-nocookie\.com/.test(String(e.blockedURI || ""))) return;
   state.vidBlocked = true; render();
 });
+// 0.134.0: a host that does not allow the tour's frame says so with the same event; the popup keeps its link.
+document.addEventListener("securitypolicyviolation", (e) => {
+  if (!tourEl || !/^frame-src|^child-src/.test(String(e.effectiveDirective || e.violatedDirective || ""))) return;
+  tourBlocked();
+});
 render();
 // An MCP Apps host sends the tool's result only after this handshake. ChatGPT serves the card with window.openai.
 if (!window.openai && window.parent !== window) {
@@ -4212,10 +4293,23 @@ export const VIDEO_FRAME_ORIGIN = "https://www.youtube-nocookie.com";
  * The card's address. A plug-in that may play videos (`frames`) reads the same card under its own address, because
  * a host keeps a card's permissions with its address: a plug-in that starts to play videos must be read again.
  */
-export const pluginCardUri = (app = false, frames = false) => (app ? PLUGIN_APP_URI : PLUGIN_WIDGET_URI).replace(/^(ui:\/\/bizplug\/plugin-[0-9a-f]+)/, frames ? "$1yt" : "$1");
+/**
+ * 0.134.0: what a card may frame. `true` is YouTube's player alone (0.35.0); a list is every origin, which may hold
+ * YouTube's and the origins of the business's own tours (`tourPopup`). `false` or an empty list frames nothing.
+ */
+export type Frames = boolean | readonly string[];
+export const frameOrigins = (frames: Frames = false): string[] => (frames === true ? [VIDEO_FRAME_ORIGIN] : frames ? [...new Set(frames)] : []);
+/** The part of the card's address that names what it may frame: "yt" for YouTube's player, "t" and a hash for tours. */
+function frameTag(frames: Frames): string {
+  const all = frameOrigins(frames), rest = all.filter((o) => o !== VIDEO_FRAME_ORIGIN).sort();
+  let h = 0x811c9dc5;
+  for (const c of rest.join(" ")) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
+  return (all.includes(VIDEO_FRAME_ORIGIN) ? "yt" : "") + (rest.length ? "t" + h.toString(16).padStart(8, "0") : "");
+}
+export const pluginCardUri = (app = false, frames: Frames = false) => (app ? PLUGIN_APP_URI : PLUGIN_WIDGET_URI).replace(/^(ui:\/\/bizplug\/plugin-[0-9a-f]+)/, "$1" + frameTag(frames));
 
 /** tools/list _meta for show_menu: the card it renders in. With `app`, the card for an MCP Apps host. */
-export const pluginCardToolMeta = (app = false, frames = false) => ({
+export const pluginCardToolMeta = (app = false, frames: Frames = false) => ({
   ui: { resourceUri: pluginCardUri(app, frames) },
   "openai/outputTemplate": pluginCardUri(app, frames),
   "openai/widgetAccessible": true,
@@ -4224,7 +4318,7 @@ export const pluginCardToolMeta = (app = false, frames = false) => ({
 });
 
 /** tools/list _meta for a tool whose result the card draws (plug-in version 0.3.0 and later). */
-export const pluginResultToolMeta = (invoking: string, invoked: string, app = false, frames = false) => ({ ...pluginCardToolMeta(app, frames), "openai/toolInvocation/invoking": invoking, "openai/toolInvocation/invoked": invoked });
+export const pluginResultToolMeta = (invoking: string, invoked: string, app = false, frames: Frames = false) => ({ ...pluginCardToolMeta(app, frames), "openai/toolInvocation/invoking": invoking, "openai/toolInvocation/invoked": invoked });
 /** tools/list _meta for a tool the card may call but whose result stays in the chat. */
 export const pluginCallableToolMeta = { "openai/widgetAccessible": true };
 
@@ -4236,16 +4330,17 @@ const IMAGE_ORIGINS = [...CARD_IMAGE_ORIGINS, ...siteOrigins()];
 /**
  * resources/read _meta: no network (images load from IMAGE_ORIGINS), links open outside; the description ChatGPT's
  * model sees with the card. With `frames` (0.35.0, a business whose social media has YouTube videos) the card may
- * also frame YouTube's player, and nothing else; without it the host allows no frame at all.
+ * also frame YouTube's player; from 0.134.0 the list may also hold the origins of the business's own tours
+ * (`tourPopup`). It frames nothing else, and without `frames` the host allows no frame at all.
  */
-export const pluginWidgetMeta = (frames = false) => ({
-  ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: IMAGE_ORIGINS, ...(frames ? { frameDomains: [VIDEO_FRAME_ORIGIN] } : {}) } },
+export const pluginWidgetMeta = (frames: Frames = false) => ({
+  ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: IMAGE_ORIGINS, ...(frameOrigins(frames).length ? { frameDomains: frameOrigins(frames) } : {}) } },
   "openai/widgetPrefersBorder": true,
   // 0.49.0: the card may float (picture-in-picture) while the assistant answers, or open full screen.
   "openai/ui": { availableDisplayModes: ["inline", "pip", "fullscreen"] },
   "openai/widgetDescription":
     "An interactive card for a business plug-in: a menu with one button per thing the customer can do, short forms for their input, and the results (a price list, availability, open times, an estimate, a status, a sent request). The card already shows the menu or the result: do not repeat it in full; add one short next step at most.",
-  "openai/widgetCSP": { connect_domains: [], resource_domains: IMAGE_ORIGINS, ...(frames ? { frame_domains: [VIDEO_FRAME_ORIGIN] } : {}), redirect_domains: ["https://wa.me", "https://api.whatsapp.com", new URL(siteConfig.url).origin, "https://checkout.stripe.com"] },
+  "openai/widgetCSP": { connect_domains: [], resource_domains: IMAGE_ORIGINS, ...(frameOrigins(frames).length ? { frame_domains: frameOrigins(frames) } : {}), redirect_domains: ["https://wa.me", "https://api.whatsapp.com", new URL(siteConfig.url).origin, "https://checkout.stripe.com"] },
 });
 /** resources/read _meta for an MCP Apps host: a border, no network, images from IMAGE_ORIGINS only, as in ChatGPT. */
-export const pluginAppMeta = (frames = false) => ({ ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: IMAGE_ORIGINS, ...(frames ? { frameDomains: [VIDEO_FRAME_ORIGIN] } : {}) } } });
+export const pluginAppMeta = (frames: Frames = false) => ({ ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: IMAGE_ORIGINS, ...(frameOrigins(frames).length ? { frameDomains: frameOrigins(frames) } : {}) } } });

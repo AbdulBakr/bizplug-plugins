@@ -809,7 +809,7 @@ function engineDatasets(engine: Engine, noun: string, ex?: IndustryExample): Dat
             col("image", "Photo", false, "url", "", "Optional: the https address of a PNG, JPEG or WebP picture of it. From plug-in version 0.89.0 your card shows what can be booked as a list with these photos."),
             col("facts", "Facts", false, "text", "", "Optional, from plug-in version 0.130.0: short facts shown as a table on its own page, as Label: value with | between them, e.g. Price: $450,000 | Bedrooms: 3 | Bathrooms: 2. The first three also show on its card in the list."),
             col("photos", "More photos", false, "text", "", "Optional, from plug-in version 0.130.0: the https addresses of more photos of it, with a space between them (up to 24). They show as a gallery on its own page."),
-            col("tour", "Video or virtual tour", false, "url", "", "Optional, from plug-in version 0.130.0: the https address of a video or virtual tour of it."),
+            col("tour", "Video or virtual tour", false, "url", "", "Optional, from plug-in version 0.130.0: the https address of a video or virtual tour of it. From 0.134.0 it opens in a popup inside the card, where the tour\u2019s site allows that."),
             col("link", "Its own page", false, "url", "", "Optional, from plug-in version 0.130.0: the https address of its page on your website."),
           ],
           collect: ["List each appointment, class, tour or call type from the booking page or price list, with its length and published price."],
