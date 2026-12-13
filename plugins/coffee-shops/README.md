@@ -1,6 +1,6 @@
 # BizPlug Coffee Shops & Cafes
 
-Version 0.131.0. Mobile order-ahead for pickup for coffee shops & cafes businesses.
+Version 0.132.0. Mobile order-ahead for pickup for coffee shops & cafes businesses.
 
 - Main function: Mobile order-ahead for pickup
 - MCP server URL: `https://mcp.bizplug.ai/plugin/coffee-shops` (streamable HTTP, no sign-in)
@@ -35,6 +35,7 @@ Version 0.131.0. Mobile order-ahead for pickup for coffee shops & cafes business
 
 ## Changes
 
+- **0.132.0** (13 December 2026): Real estate: a Leads page in the portal lists the people who sent a request, with what they looked at and asked.
 - **0.131.0** (13 December 2026): A request can carry what the customer asked and opened in the card, so the business knows what they care about.
 - **0.130.0** (13 December 2026): Each thing that can be booked has its own page in the card: its photos, its facts, a tour, its open times and questions for the assistant.
 - **0.129.0** (12 December 2026): What can be booked shows as picture cards: the photo on top, the details under it.
