@@ -42,7 +42,7 @@ Browse a catalog with prices, send a pickup or delivery order, check its status.
 Check what is free for dates and party size with the total price, send a booking request, check its status.
 
 - Tools, as Hospitality & Hotels names them: `check_room_availability` (Rooms and rates), `request_booking` (Request a room), `get_booking_status` (Booking status). The tool names differ from industry to industry.
-- Data the engine adds: `inventory.csv` (required), `blocked-dates.csv`, `rates.csv`.
+- Data the engine adds: `blocked-dates.csv`, `rates.csv`.
 - A stay industry is booked one of 3 ways:
   - Booked by the night: Hospitality & Hotels, Casinos & Gaming, Vacation Rentals, Marinas & Boat Slips, Tourism Bureaus & Destinations.
   - Booked by the day, first and last day both counted: Events & Conferences, Car Rental, Coworking & Offices.

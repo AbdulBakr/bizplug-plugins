@@ -136,7 +136,7 @@
       "id": "inventory",
       "file": "inventory.csv",
       "title": "What can be booked (packages)",
-      "why": "The options and published rates the plug-in prices from.",
+      "why": "One row per package customers can ask about or book (a room, a space, a dated event and the like), with the rate the business publishes: the plug-in checks dates and quotes prices from this list. It is not a shop's product list, and nothing is sold from it.",
       "required": true,
       "maxRows": 500,
       "columns": [

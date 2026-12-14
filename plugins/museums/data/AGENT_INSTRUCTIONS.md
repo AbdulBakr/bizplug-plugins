@@ -34,7 +34,7 @@ How to collect it:
 3. Ask the owner which inbox should receive requests from ChatGPT and put it in notify_email.
 
 ### inventory.csv (required, up to 500 rows)
-The options and published rates the plug-in prices from.
+One row per ticket customers can ask about or book (a room, a space, a dated event and the like), with the rate the business publishes: the plug-in checks dates and quotes prices from this list. It is not a shop's product list, and nothing is sold from it.
 
 Columns (first row of the file, exactly these names):
 - `id` (required): Id, text. Short, unique, lowercase with hyphens. Example: general-admission

@@ -731,7 +731,7 @@ function engineDatasets(engine: Engine, noun: string, ex?: IndustryExample): Dat
           id: "inventory",
           file: "inventory.csv",
           title: `What can be booked (${noun}s)`,
-          why: "The options and published rates the plug-in prices from.",
+          why: `One row per ${noun} customers can ask about or book (a room, a space, a dated event and the like), with the rate the business publishes: the plug-in checks dates and quotes prices from this list. It is not a shop's product list, and nothing is sold from it.`,
           required: true,
           maxRows: 500,
           columns: [
@@ -910,11 +910,35 @@ export function collectionDataset(c: CollectionDef): Dataset {
   };
 }
 
+/**
+ * The engine's files of a member list on a calendar industry (a school's clubs). Its inventory (id `inventory`, as
+ * stored and published) is the optional calendar of dated events, named calendar.csv, so no one reads it as a shop's
+ * stock. Without it the plug-in shows no calendar (plugin-mcp.ts leaves it out of the menu) until the members'
+ * editors add events (member-edits.ts). The other engine files say calendar.csv where they point to it.
+ */
+function asMemberCalendar(d: Dataset, noun: string, many: string): Dataset {
+  const renamed = (t: string) => t.replaceAll("inventory.csv", "calendar.csv");
+  if (d.id !== "inventory") return { ...d, why: renamed(d.why), columns: d.columns.map((c) => ({ ...c, help: renamed(c.help) })), collect: d.collect.map(renamed) };
+  return {
+    ...d,
+    file: "calendar.csv",
+    title: `Calendar of ${noun}s (optional)`,
+    why: `Only if there is a calendar of ${noun}s: one row per dated ${noun}, with its first day (start), its name and its price (rate; 0 when it is free). It is the calendar customers look up, not a shop or a product list: nothing is sold from it. Leave it out when there is no calendar: the plug-in then shows none, and once named editors of the ${many} add ${noun}s the calendar shows them.`,
+    required: false,
+    collect: [
+      `Only if there is a calendar of ${noun}s: copy each dated ${noun} from where it is published (the school's website, a newsletter, a shared calendar).`,
+      "One row per event: an id, its name, its first day in start (YYYY-MM-DD) and its price in rate, 0 when it is free. Add the place and a category if you have them.",
+      "No calendar? Leave the file out. It is not a list of things for sale.",
+    ],
+  };
+}
+
 export function dataSpec(industry: string): PluginDataSpec | null {
   const ind = getIndustry(industry);
   const fn = getFunction(industry);
   if (!ind || !fn) return null;
   const ex = exampleFor(industry, fn.engine);
+  const memberCalendar = Boolean(fn.members && fn.engine === "stay" && fn.span === "single");
   return {
     industry,
     name: ind.name,
@@ -924,7 +948,8 @@ export function dataSpec(industry: string): PluginDataSpec | null {
       businessDataset(ind.name, ex, Boolean(fn.software), fn.engine === "order", Boolean(fn.itinerary), Boolean(fn.concierge), Boolean(fn.show)),
       // 0.18.0: a show or conference publishes its programme instead of a venue's spaces.
       // A member list on a calendar industry needs no inventory.csv: its members' editors add the events (member-editors.ts).
-      ...engineDatasets(fn.engine, fn.noun, ex).map((d) => ({ ...(fn.show && d.id === "inventory" ? { ...d, unless: SHOW_FILES } : fn.members && fn.engine === "stay" && fn.span === "single" && d.id === "inventory" ? { ...d, unless: ["members"] } : d), engine: true })),
+      // A member list on a calendar industry (a school's clubs) may have no calendar at all: its list is the optional calendar.csv.
+      ...engineDatasets(fn.engine, fn.noun, ex).map((d) => ({ ...(fn.show && d.id === "inventory" ? { ...d, unless: SHOW_FILES } : memberCalendar ? asMemberCalendar(d, fn.noun, fn.memberWords?.many ?? "members") : d), engine: true })),
       servicesDataset(ex),
       faqDataset(ex),
       // A member list is spread over a city or region, except in one building of a coworking business (as membersSchemaFor in plugin-mcp.ts).

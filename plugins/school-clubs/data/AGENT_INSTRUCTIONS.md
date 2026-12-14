@@ -34,8 +34,8 @@ How to collect it:
 2. Write the summary in the business's own words (one or two sentences). Do not add claims the business does not make.
 3. Ask the owner which inbox should receive requests from ChatGPT and put it in notify_email.
 
-### inventory.csv (required, up to 500 rows)
-The options and published rates the plug-in prices from.
+### calendar.csv (optional, up to 500 rows)
+Only if there is a calendar of club events: one row per dated club event, with its first day (start), its name and its price (rate; 0 when it is free). It is the calendar customers look up, not a shop or a product list: nothing is sold from it. Leave it out when there is no calendar: the plug-in then shows none, and once named editors of the clubs add club events the calendar shows them.
 
 Columns (first row of the file, exactly these names):
 - `id` (required): Id, text. Short, unique, lowercase with hyphens. Example: sample-club-event
@@ -58,14 +58,15 @@ Columns (first row of the file, exactly these names):
 - `amenities`: Features, text. Optional, from plug-in version 0.48.0 (vacation rentals): what the home has, separated by semicolons, such as Pet friendly;Pool table;Bunk room. Which home fits matches a group's wishes against them; write No pets for a home that takes no dogs. Example: 
 
 How to collect it:
-1. Copy each bookable option and its standard published rate from the website or booking engine.
-2. Use the rate customers see before discounts. Note in faqs.csv whether taxes and fees are included.
+1. Only if there is a calendar of club events: copy each dated club event from where it is published (the school's website, a newsletter, a shared calendar).
+2. One row per event: an id, its name, its first day in start (YYYY-MM-DD) and its price in rate, 0 when it is free. Add the place and a category if you have them.
+3. No calendar? Leave the file out. It is not a list of things for sale.
 
 ### blocked-dates.csv (optional, up to 2000 rows)
 Dates the plug-in should not offer for an option.
 
 Columns (first row of the file, exactly these names):
-- `id` (required): Option id, text. An id from inventory.csv. Example: sample-club-event
+- `id` (required): Option id, text. An id from calendar.csv. Example: sample-club-event
 - `start` (required): From, date. YYYY-MM-DD. Example: 2026-12-24
 - `end` (required): To, date. YYYY-MM-DD, the day after the last blocked night or day. Example: 2026-12-27
 
@@ -76,10 +77,10 @@ How to collect it:
 Seasons and holidays with their own rate (from plug-in version 0.29.0). A date range here wins over the weekday rates and the standard rate.
 
 Columns (first row of the file, exactly these names):
-- `id` (required): Option id, text. An id from inventory.csv. Example: sample-club-event
+- `id` (required): Option id, text. An id from calendar.csv. Example: sample-club-event
 - `start` (required): From, date. YYYY-MM-DD, the first day at this rate. Example: 2026-12-20
 - `end` (required): To, date. YYYY-MM-DD, the last day at this rate. Example: 2027-01-03
-- `rate` (required): Rate, number. Per night, day or person, as in inventory.csv. Example: 100
+- `rate` (required): Rate, number. Per night, day or person, as in calendar.csv. Example: 100
 
 How to collect it:
 1. Copy the business's own published seasonal or holiday rates. Only rates customers can see; BizPlug confirms each request with the business.
