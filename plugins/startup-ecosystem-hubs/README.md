@@ -1,6 +1,6 @@
 # BizPlug Startup Ecosystem Hubs
 
-Version 0.135.0. Programs, events and resources for founders for startup ecosystem hubs businesses.
+Version 0.136.0. Programs, events and resources for founders for startup ecosystem hubs businesses.
 
 - Main function: Programs, events and resources for founders
 - MCP server URL: `https://mcp.bizplug.ai/plugin/startup-ecosystem-hubs` (streamable HTTP, no sign-in)
@@ -44,6 +44,7 @@ Version 0.135.0. Programs, events and resources for founders for startup ecosyst
 
 ## Changes
 
+- **0.136.0** (14 December 2026): Area guide: a topic's picture shows on its tile, not only once the topic is opened.
 - **0.135.0** (13 December 2026): Social media: each network to follow is a large button with its colour, its name and its address.
 - **0.134.0** (13 December 2026): A video or virtual tour of a bookable item opens in a popup inside the card, instead of in the browser.
 - **0.133.0** (13 December 2026): Real estate: the questions for the assistant are a highlighted panel on a home's page, above the showing times, with a box for the customer's own question.
