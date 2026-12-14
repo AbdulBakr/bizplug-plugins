@@ -1,0 +1,55 @@
+{
+  "id": "gaming-light",
+  "name": "Gaming Light",
+  "description": "Frost white with deep blue accents and four neon console buttons. The light twin of Gaming: game shops, esports arenas and tech events.",
+  "author": "Bart Cant - Rethink Labs",
+  "colors": {
+    "a1": "#003791",
+    "a2": "#0047ff",
+    "ink": "#ffffff",
+    "bg": "#f5f7fa",
+    "glow": "rgba(0,55,145,.08)"
+  },
+  "decor": {
+    "header": {
+      "pattern": "slant",
+      "colors": ["#003791", "#0047ff", "#00d4ff"],
+      "motion": "shimmer"
+    },
+    "divider": {
+      "pattern": "dots",
+      "colors": ["#00d4ff", "#40c5a0", "#ef5350", "#6495ed", "#e69ac4"],
+      "motion": "twinkle"
+    },
+    "footer": {
+      "pattern": "stripes",
+      "colors": ["#0047ff", "#00d4ff", "#003791"],
+      "motion": "shimmer"
+    },
+    "stickers": [
+      {
+        "path": "M12 4l9 16h-18z",
+        "color": "#40c5a0",
+        "line": true,
+        "motion": "float"
+      },
+      {
+        "path": "M5 5l14 14M19 5l-14 14",
+        "color": "#6495ed",
+        "line": true,
+        "motion": "walk"
+      },
+      {
+        "shape": "circle",
+        "color": "#ef5350",
+        "line": true,
+        "motion": "twinkle"
+      }
+    ],
+    "background": "aurora",
+    "surface": "glass",
+    "enter": "rise",
+    "hover": "spotlight",
+    "intro": "paint"
+  }
+}
