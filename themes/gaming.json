@@ -1,0 +1,55 @@
+{
+  "id": "gaming",
+  "name": "Gaming",
+  "description": "Electric blue on midnight black with four glowing neon console buttons. Futuristic and immersive: game shops, esports arenas and tech events.",
+  "author": "Bart Cant - Rethink Labs",
+  "colors": {
+    "a1": "#3b82f6",
+    "a2": "#38bdf8",
+    "ink": "#050b18",
+    "bg": "#0b0f19",
+    "glow": "rgba(0,212,255,.18)"
+  },
+  "decor": {
+    "header": {
+      "pattern": "slant",
+      "colors": ["#003791", "#0047ff", "#00d4ff"],
+      "motion": "shimmer"
+    },
+    "divider": {
+      "pattern": "dots",
+      "colors": ["#00d4ff", "#40c5a0", "#ef5350", "#6495ed", "#e69ac4"],
+      "motion": "twinkle"
+    },
+    "footer": {
+      "pattern": "stripes",
+      "colors": ["#0047ff", "#00d4ff", "#f5f7fa"],
+      "motion": "shimmer"
+    },
+    "stickers": [
+      {
+        "path": "M12 4l9 16h-18z",
+        "color": "#40c5a0",
+        "line": true,
+        "motion": "float"
+      },
+      {
+        "path": "M5 5l14 14M19 5l-14 14",
+        "color": "#6495ed",
+        "line": true,
+        "motion": "walk"
+      },
+      {
+        "shape": "circle",
+        "color": "#ef5350",
+        "line": true,
+        "motion": "twinkle"
+      }
+    ],
+    "background": "aurora",
+    "surface": "glass",
+    "enter": "rise",
+    "hover": "spotlight",
+    "intro": "paint"
+  }
+}
