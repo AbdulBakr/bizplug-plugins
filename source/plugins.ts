@@ -10,13 +10,15 @@ import { REVIEW_FORM } from "@/lib/reviews";
 import { MENU_CARD_TOOL, menuCardWords } from "@/lib/menu-card";
 import { MEAL_PLAN_OPTION, MEAL_PLAN_TOOL, MEAL_PLAN_TOOL_DESCRIPTION, MEAL_PLAN_TOOL_TITLE } from "@/lib/meal-plan";
 import { RESERVATION_FORM, RESERVE_OPTION } from "@/lib/reservations";
+import { mcpHosts } from "@/lib/deploy-env";
 
 export const PLUGIN_VERSION = "0.135.0"; // versions and their notes: plugin-versions.ts
 /** 0.91.0 (`organiserContact`): the Contact option of an event guide. */
 export const ORGANISER_CONTACT = { title: "Contact the organiser", example: "How do I contact the organiser?" };
-export const MCP_HOST = "https://mcp.bizplug.ai";
-/** Where plug-ins published to test from the client portal answer: the same app, on its test host. */
-export const MCP_TEST_HOST = "https://mcp-test.bizplug.ai";
+/** Where plug-ins answer in production: mcp.bizplug.ai, or dev-mcp-prod / test-mcp-prod in those environments (deploy-env.ts). */
+export const MCP_HOST = mcpHosts().prod;
+/** Where plug-ins published to test from the client portal answer: the same app, on its test host (mcp-test, dev-mcp-test, test-mcp-test). */
+export const MCP_TEST_HOST = mcpHosts().test;
 
 /** The public plug-in packages on GitHub, one folder per industry slug. */
 export const PLUGINS_REPO = "https://github.com/msg2ai/bizplug-plugins";
