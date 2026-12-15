@@ -1730,7 +1730,7 @@ function servicePagesView(s, lookup, on) {
     (x.description ? '<p class="about">' + linked(x.description) + "</p>" : "") + (more ? '<div class="actions" style="margin-top:10px">' + more + "</div>" : "") + askBox +
     '<div class="qlabel" style="margin-top:14px">Open times on ' + esc(s.date) + "</div>" +
     (s.times.length ? '<div class="qs">' + s.times.map((t) => '<button class="q" data-time="' + esc(t) + '">' + esc(t) + "</button>").join("") + "</div>" : '<div class="empty">No open times that day.</div>') + errLine() +
-    (nav() ? '<div class="qlabel" style="margin-top:12px">Day</div><div class="qs">' + dayChoices(6).map((c) => chip(esc(c.label), "data-sday", c.start, s.date === c.start)).join("") + "</div>" : "") +
+    (nav() ? '<div class="qlabel" style="margin-top:12px">Day</div><div class="qs">' + dayChoices(6).map((c) => chip(esc(c.label), "data-svday", c.start, s.date === c.start)).join("") + "</div>" : "") +
     questions + "</div>" + links("lookup");
 }
 function slotsView() {
@@ -3910,7 +3910,7 @@ function render() {
   });
   // 0.130.0 (servicePages): back to everything that can be booked, another day for the chosen one, and the gallery's arrows.
   on('[data-act="allsvc"]', () => run(lookup && lookup.tool, clean({ date: (state.data.slots && state.data.slots.date) || "" }), "What can I book?"));
-  on("[data-sday]", (b) => { const s = state.data.slots || {}; run(lookup && lookup.tool, clean({ service: (s.service && s.service.id) || "", date: b.dataset.sday }), "What times are open on " + b.dataset.sday + "?"); });
+  on("[data-svday]", (b) => { const s = state.data.slots || {}; run(lookup && lookup.tool, clean({ service: (s.service && s.service.id) || "", date: b.dataset.svday }), "What times are open on " + b.dataset.svday + "?"); });
   on("[data-gal]", (b) => { const g = b.parentElement && b.parentElement.querySelector(".sgal"); if (g) g.scrollBy({ left: Number(b.dataset.gal) * g.clientWidth, behavior: "smooth" }); });
   app.querySelectorAll(".sgal").forEach((g) => { const n = g.parentElement && g.parentElement.querySelector(".sgaln"); if (n) g.addEventListener("scroll", () => { n.textContent = Math.min(g.children.length, Math.round(g.scrollLeft / Math.max(1, g.clientWidth)) + 1) + " / " + g.children.length; }, { passive: true }); });
   app.querySelectorAll(".sgal img, .stile img").forEach((img) => img.addEventListener("error", () => img.remove(), { once: true }));
