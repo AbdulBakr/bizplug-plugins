@@ -161,6 +161,8 @@ body:has(:is(.player iframe,.act-stage iframe,.act-stage video)) [class*="lay-"]
 .acts .btn{font-size:12.5px;padding:7px 12px}
 .btn:hover,.btn:focus-visible{filter:brightness(1.08)}
 .empty{color:var(--muted);padding:8px 0}
+.soon{margin:14px 0 6px;padding:48px 16px;border:1px dashed var(--line);border-radius:16px;text-align:center}
+.soon b{display:block;font-size:22px;line-height:1.25;background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .bar-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .bar-top h3{font-size:17px}
 .link{all:unset;cursor:pointer;font-size:13px;font-weight:600;color:var(--a2)}
@@ -6580,9 +6582,12 @@ function speakerFly(x, biz) {
     (/^https:\/\//.test(x.linkedin || "") ? '<div class="actions" style="margin-top:14px"><button class="btn" data-href="' + esc(x.linkedin) + '">LinkedIn</button></div>' : "") +
     '<div class="note">As published by ' + esc(biz) + ".</div>");
 }
+// 0.138.0 (\`comingSoon\`): a page of the event guide with nothing published yet shows the event's own words instead.
+const soonPage = (title, d, key) => top(title) + '<div class="soon"><b>' + esc(d.soon) + "</b></div>" + errLine() + links(key);
 function agendaView() {
   const d = state.data.agenda || { items: [] };
   const o = opt("agenda");
+  if (d.soon && !(d.items || []).length && !d.query) return soonPage(o ? o.title : "Agenda", d, "agenda");
   const days = d.days || [];
   const head = top(o ? o.title : "Agenda") + pastNote(d) +
     '<div class="find"><input type="search" data-f="aq" data-enter="afind" value="' + esc(state.f.aq || "") + '" placeholder="A topic, a speaker or a format"><button class="btn" data-act="afind">Search</button></div>' +
@@ -6606,6 +6611,7 @@ function agendaView() {
 function speakersView() {
   const d = state.data.speakers || { items: [] };
   const o = opt("speakers");
+  if (d.soon && !(d.items || []).length && !d.query) return soonPage(o ? o.title : "Speakers", d, "speakers");
   const head = top(o ? o.title : "Speakers") + '<div class="find"><input type="search" data-f="pq" data-enter="pfind" value="' + esc(state.f.pq || "") + '" placeholder="A name, a company or a topic"><button class="btn" data-act="pfind">Search</button></div><div style="height:8px"></div>';
   const items = d.items || [];
   if (!items.length) return head + '<div class="empty">' + (d.query ? 'No speaker matches "' + esc(d.query) + '".' : "No speakers are published here yet.") + "</div>" + errLine() + links("speakers");
@@ -6626,6 +6632,7 @@ function speakerView() {
 function exhibitorsView() {
   const d = state.data.exhibitors || { items: [] };
   const o = opt("exhibitors");
+  if (d.soon && !(d.items || []).length && !d.query && !d.category) return soonPage(o ? o.title : "Exhibitors & sponsors", d, "exhibitors");
   const cats = d.categories || [];
   const head = top(o ? o.title : "Exhibitors & sponsors") +
     (state.pickMtg && opt("meeting") ? '<div class="note" style="margin-top:0">' + "Open an exhibitor to ask for a meeting. One without the button can be contacted with its listed details." + "</div>" : "") +
