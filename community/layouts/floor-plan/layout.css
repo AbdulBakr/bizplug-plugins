@@ -1,8 +1,9 @@
 /* Floor Plan: the walls are the plan's background showing through the gaps of a grid of rooms. */
-.lay-floor-plan{--fp-wall:var(--fg);--fp-floor:color-mix(in srgb,var(--a1) 8%,var(--bg));--fp-door:color-mix(in srgb,var(--a1) 70%,var(--atext));--fp-ease:cubic-bezier(.22,1,.36,1);--fp-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;display:grid;gap:20px;color:var(--fg)}
+.lay-floor-plan{--fp-wall:var(--fg);--fp-floor:color-mix(in srgb,var(--a1) 8%,var(--bg));--fp-door:oklab(from var(--a1) max(l,.72) a b);--fp-ease:cubic-bezier(.22,1,.36,1);--fp-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;display:grid;gap:20px;color:var(--fg)}
 .lay-floor-plan svg{overflow:visible}
-/* On light paper the door takes the accent's hue, never lighter than mid-tone, so a pale accent still shows */
-.lay-floor-plan-light{--fp-door:oklch(from var(--a1) min(l,.55) c h)}
+/* The front door is the accent, kept light on a dark plan and dark on a light one. On light paper the less colour the
+   accent has, the closer the door comes to the ink of the walls, so a neutral theme still has one door that stands out */
+.lay-floor-plan-light{--fp-door:oklab(from var(--a1) min(l,.55,.25 + hypot(a,b) * 2) a b)}
 
 /* The sheet's head: banner, mark, name, the business's own buttons */
 .lay-floor-plan-head{display:grid;gap:16px}
