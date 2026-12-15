@@ -1,6 +1,6 @@
 # BizPlug Public Transit & Mobility
 
-Version 0.136.0. Service alerts and issue reports for public transit & mobility businesses.
+Version 0.137.0. Service alerts and issue reports for public transit & mobility businesses.
 
 - Main function: Service alerts and issue reports
 - MCP server URL: `https://mcp.bizplug.ai/plugin/public-transit` (streamable HTTP, no sign-in)
@@ -33,6 +33,7 @@ Version 0.136.0. Service alerts and issue reports for public transit & mobility 
 
 ## Changes
 
+- **0.137.0** (14 December 2026): Default Forms: change the words of the options your plug-in comes with, switch off the ones you do not use, and change Make a reservation or Leave a review to fit your business.
 - **0.136.0** (14 December 2026): Area guide: a topic's picture shows on its tile, not only once the topic is opened.
 - **0.135.0** (13 December 2026): Social media: each network to follow is a large button with its colour, its name and its address.
 - **0.134.0** (13 December 2026): A video or virtual tour of a bookable item opens in a popup inside the card, instead of in the browser.
