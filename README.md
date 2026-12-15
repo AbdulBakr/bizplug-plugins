@@ -41,7 +41,7 @@ Prefer not to write the file? Describe the industry in the [Propose a new indust
 - Every tool with its inputs, and how to call a plug-in yourself: [TOOLS.md](TOOLS.md) ([tools.json](tools.json))
 - Card themes, and how to propose one: [THEMES.md](THEMES.md)
 - Menu layouts, with desktop and mobile pictures, and how to code one: [LAYOUTS.md](LAYOUTS.md)
-- Activities and games in the card (a poll, a scored check, clips, a timed build; games: Firefly Maze, Cargo Drop, Comet Watch) and the kit to build your own. Hosted plug-ins run BizPlug's own; contributions are welcome: [ACTIVITIES.md](ACTIVITIES.md)
+- Activities and games in the card (a poll, a scored check, clips, a timed build; games: Firefly Maze, Cargo Drop, Comet Watch, Property Ladder) and the kit to build your own. Hosted plug-ins run BizPlug's own; contributions are welcome: [ACTIVITIES.md](ACTIVITIES.md)
 - Contribute a plug-in, a theme, a layout or an industry: [Contribute](#contribute-plug-ins-themes-layouts-and-industries)
 - Skills for AI agents, such as building a business's plug-in from its website: [Skills](#skills-for-ai-agents)
 

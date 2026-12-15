@@ -19,6 +19,7 @@ Activities are open source. An activity is a folder of plain files: no server, n
 | [Firefly Maze](activities/firefly-maze/)         | Plays a maze chase: collects the dew in a hedge garden while beetles roam, and catches them while a lantern makes them pale. | none | a game | [computer](activities/firefly-maze/preview-desktop.png), [phone](activities/firefly-maze/preview-mobile.png) |
 | [Cargo Drop](activities/cargo-drop/)             | Plays a falling-crates puzzle: slides and turns each load into a ship's hold, and unloads every full row.              | none | a game | [computer](activities/cargo-drop/preview-desktop.png), [phone](activities/cargo-drop/preview-mobile.png) |
 | [Comet Watch](activities/comet-watch/)           | Plays a space shooter: slides an observatory's telescope and breaks up a drifting field of space rocks.              | none | a game | [computer](activities/comet-watch/preview-desktop.png), [phone](activities/comet-watch/preview-mobile.png) |
+| [Property Ladder](activities/property-ladder/) | Plays a home-merging puzzle: trades homes up from a tent to a skyscraper and sells them to buyers. By AbdulBakr, synced from GamezPlug. | none | a game | [computer](activities/property-ladder/preview-desktop.png), [phone](activities/property-ladder/preview-mobile.png) |
 
 Try one:
 

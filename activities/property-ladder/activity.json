@@ -1,0 +1,26 @@
+{
+  "$schema": "../activity.schema.json",
+  "id": "property-ladder",
+  "name": "Property Ladder",
+  "summary": "A home-merging puzzle: trade up from a tent to a skyscraper, and sell to buyers at the right place and time.",
+  "author": {
+    "name": "AbdulBakr",
+    "url": "https://github.com/AbdulBakr"
+  },
+  "needs": "0.127.0",
+  "uses": [],
+  "menu": {
+    "title": "Property Ladder",
+    "description": "A home-merging puzzle: trade up from a tent to a skyscraper, and sell to buyers at the right place and time.",
+    "ask": "Let's play Property Ladder"
+  },
+  "tools": [],
+  "screens": [
+    {
+      "id": "play",
+      "kind": "game",
+      "title": "Property Ladder"
+    }
+  ],
+  "start": "play"
+}
