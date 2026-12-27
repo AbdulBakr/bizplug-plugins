@@ -136,7 +136,7 @@ export function createGoogleSheets(env: Env, deps: Deps = {}) {
     const a = await get(3600_000);
     return good(a, refused) ? a.token : (await get(0)).token;
   }
-  const sheetsOf = (conn: Connected) => new Sheets(cfg.google.sheets, kit.fetch, (refused) => accessOf(conn, refused));
+  const sheetsOf = (conn: Connected) => new Sheets(cfg.google, kit.fetch, (refused) => accessOf(conn, refused));
 
   // ---------- the spreadsheet ----------
 

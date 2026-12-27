@@ -64,6 +64,21 @@ test("request: one request id makes one row: repeated, at the same moment, from 
   assert.equal(rowsOf(app).length, 4);
 });
 
+test("request: nothing is written to a spreadsheet in the trash, where nobody would read it", async () => {
+  const app = makeApp();
+  const token = await app.connect();
+  await app.bizplug.call("GET", "/v1/organization", { token });
+  app.sheet.trashed = true;
+  const r = await submit(app, token);
+  assert.equal(r.status, 503, r.text);
+  assert.match(r.json.error.message, /in the trash/);
+  assert.equal(rowsOf(app).length, 1);
+  app.sheet.trashed = false;
+  app.time.advance(2 * 60_000 + 1);
+  assert.equal((await submit(app, token)).status, 200);
+  assert.equal(rowsOf(app).length, 2);
+});
+
 test("request: columns dragged and the tab renamed since connecting: the row still lands under its headings", async () => {
   const app = makeApp();
   const token = await app.connect();

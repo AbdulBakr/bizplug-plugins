@@ -11,7 +11,11 @@
  *     POST /v4/spreadsheets                         a new spreadsheet
  *     POST /v4/spreadsheets/{id}:batchUpdate        changes, all of them or none
  *
- * Limits: 300 reads and 300 writes a minute for the whole app, 60 of each per person; over it a 429
+ *   Drive API v3 (https://developers.google.com/workspace/drive/api/reference/rest/v3/files/get), for one thing the Sheets
+ *   API does not say: a spreadsheet in the trash is read and written like any other until it is deleted for good.
+ *     GET  /drive/v3/files/{id}?fields=trashed
+ *
+ * Limits of the Sheets API: 300 reads and 300 writes a minute for the whole app, 60 of each per person; over it a 429
  * (https://developers.google.com/workspace/sheets/api/limits). A batch counts as one.
  */
 import { createHash } from "node:crypto";
@@ -25,6 +29,7 @@ export const SPREADSHEET = "application/vnd.google-apps.spreadsheet";
 const READ_MS = 3_000;
 const WRITE_MS = 8_000;
 const GONE = "Google no longer lets BizPlug open this spreadsheet: it was deleted, or access was taken away. Connect the spreadsheet again.";
+const IN_TRASH = "The spreadsheet is in the trash in Google Drive: take it out of the trash there, or connect another one.";
 const ENDED = "Google no longer accepts this connection. Connect the spreadsheet again.";
 
 /** Google answered and refused (a 4xx): nothing was changed. */
@@ -41,6 +46,7 @@ const record = (v: unknown): v is Json => Boolean(v) && typeof v === "object" &&
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const text = (v: unknown) => (typeof v === "string" ? v : "");
 const broken = () => new AdapterError("upstream_unavailable", "Google's answer was not in the documented form; try again shortly.", 5);
+const limited = () => new AdapterError("upstream_unavailable", "Google's limit for spreadsheets was reached; try again shortly.", 30);
 const silent = () => new AdapterError("upstream_unavailable", "Google did not answer in time; try again shortly.", 5);
 
 async function ask(fetchImpl: FetchLike, url: string, init: { method: string; headers: Record<string, string>; body?: string }, ms: number): Promise<{ status: number; body: unknown }> {
@@ -117,19 +123,19 @@ export type At = { tab: string; row: number; col: number };
 const heldBy = (v: unknown): unknown => (record(v) ? (v.numberValue ?? v.stringValue ?? v.boolValue ?? null) : null);
 
 export class Sheets {
-  private readonly api: string;
+  private readonly google: Pick<GoogleApp, "sheets" | "drive">;
   private readonly fetchImpl: FetchLike;
   /** The access token to use; called with the one Google just refused, for another. */
   private readonly access: (refused?: string) => Promise<string>;
 
-  constructor(api: string, fetchImpl: FetchLike, access: (refused?: string) => Promise<string>) {
-    this.api = api;
+  constructor(google: Pick<GoogleApp, "sheets" | "drive">, fetchImpl: FetchLike, access: (refused?: string) => Promise<string>) {
+    this.google = google;
     this.fetchImpl = fetchImpl;
     this.access = access;
   }
 
-  private async call(method: "GET" | "POST", path: string, query: [string, string][], body?: unknown): Promise<Json> {
-    const url = `${this.api}${path}?${new URLSearchParams(query)}`;
+  private async call(method: "GET" | "POST", address: string, query: [string, string][], body?: unknown): Promise<Json> {
+    const url = `${address}?${new URLSearchParams(query)}`;
     let refused: string | undefined;
     for (let left = 1; ; left--) {
       const token = await this.access(refused);
@@ -144,12 +150,15 @@ export class Sheets {
         refused = token;
         continue;
       }
-      if (r.status === 429) throw new AdapterError("upstream_unavailable", "Google's limit for spreadsheets was reached; try again shortly.", 30);
+      if (r.status === 429) throw limited();
       if (r.status >= 500 && method === "GET" && left > 0) continue;
       if (r.status < 400 || r.status >= 500) throw new AdapterError("upstream_unavailable", `Google answered ${r.status}; try again shortly.`, 5);
-      const details = record(r.body) && record(r.body.error) ? list(r.body.error.details) : [];
-      if (details.some((d) => record(d) && d.reason === "SERVICE_DISABLED")) {
-        console.error("google-sheets-members: the Google Sheets API is not enabled in this adapter's Google Cloud project (README: Deploy)");
+      const error = record(r.body) && record(r.body.error) ? r.body.error : {};
+      const reasons = [...list(error.details), ...list(error.errors)].map((d) => (record(d) ? text(d.reason) : ""));
+      // Drive says it with a 403 where Sheets has a 429.
+      if (reasons.some((x) => /^(userR|r)ateLimitExceeded$/.test(x))) throw limited();
+      if (reasons.includes("SERVICE_DISABLED")) {
+        console.error(`google-sheets-members: the Google ${address.startsWith(`${this.google.drive}/drive/`) ? "Drive" : "Sheets"} API is not enabled in this adapter's Google Cloud project (README: Deploy)`);
         throw new AdapterError("upstream_unavailable", "This adapter cannot use Google Sheets at the moment.", 300);
       }
       if (r.status === 404 || (r.status === 403 && method === "GET")) throw new AdapterError("unauthorized", GONE);
@@ -157,11 +166,15 @@ export class Sheets {
     }
   }
 
-  private path = (id: string, more = "") => `/v4/spreadsheets/${encodeURIComponent(id)}${more}`;
+  private path = (id: string, more = "") => `${this.google.sheets}/v4/spreadsheets/${encodeURIComponent(id)}${more}`;
 
-  /** The title, the time zone and the tabs that are grids (a chart on a tab of its own is none). */
+  /** The title, the time zone and the tabs that are grids (a chart on a tab of its own is none). Not of one in the trash. */
   async info(id: string): Promise<Info> {
-    const r = await this.call("GET", this.path(id), [["fields", "properties(title,timeZone),sheets.properties(sheetId,title,sheetType,rightToLeft,gridProperties.columnCount)"]]);
+    const [r, file] = await Promise.all([
+      this.call("GET", this.path(id), [["fields", "properties(title,timeZone),sheets.properties(sheetId,title,sheetType,rightToLeft,gridProperties.columnCount)"]]),
+      this.call("GET", `${this.google.drive}/drive/v3/files/${encodeURIComponent(id)}`, [["fields", "trashed"], ["supportsAllDrives", "true"]]),
+    ]);
+    if (file.trashed === true) throw new AdapterError("upstream_unavailable", IN_TRASH);
     if (!record(r.properties) || !Array.isArray(r.sheets)) throw broken();
     const tabs = r.sheets.flatMap((s) => {
       const p = record(s) && record(s.properties) ? s.properties : null;
@@ -201,7 +214,7 @@ export class Sheets {
 
   /** A new spreadsheet: its id. */
   async create(body: unknown): Promise<string> {
-    const id = text((await this.call("POST", "/v4/spreadsheets", [["fields", "spreadsheetId"]], body)).spreadsheetId);
+    const id = text((await this.call("POST", `${this.google.sheets}/v4/spreadsheets`, [["fields", "spreadsheetId"]], body)).spreadsheetId);
     if (!id) throw broken();
     return id;
   }

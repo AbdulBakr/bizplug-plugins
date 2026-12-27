@@ -167,7 +167,7 @@ export function createConnect({ cfg, kit, labelOf, keepAccess }: ConnectDeps) {
 
   /** The Sheets API with the access of this sign-in. */
   function sheetsOf(id: string, a: Attempt): Sheets {
-    return new Sheets(cfg.google.sheets, kit.fetch, async (refused) => {
+    return new Sheets(cfg.google, kit.fetch, async (refused) => {
       if (!refused && a.grant!.access.until - now() > 60_000) return a.grant!.access.token;
       a.grant!.access = await renew(cfg.google, kit.fetch, now(), a.grant!.refresh);
       await keep(id, a);

@@ -24,7 +24,7 @@ const freePort = () =>
 const google = fakeGoogle({ now: Date.now });
 const sheet = google.add(chamber());
 // The stand-in answers at Google's own addresses: what this shell sets for the real one is left out of this run.
-const { GOOGLE_AUTHORIZE_URL: _a, GOOGLE_TOKEN_URL: _t, GOOGLE_SHEETS_API: _s, ...shell } = process.env;
+const { GOOGLE_AUTHORIZE_URL: _a, GOOGLE_TOKEN_URL: _t, GOOGLE_SHEETS_API: _s, GOOGLE_DRIVE_API: _d, ...shell } = process.env;
 const env = { ...shell, GOOGLE_CLIENT_ID: CLIENT_ID, GOOGLE_CLIENT_SECRET: CLIENT_SECRET };
 const running = await run([googleSheets], { argv: ["--dev"], env, port: Number(process.env.PORT) || (await freePort()), fetch: google.fetch, quiet: true });
 const base = running.apps[0].cfg.baseUrl.toString().replace(/\/$/, "");

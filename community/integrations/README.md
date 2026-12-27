@@ -1415,7 +1415,8 @@ Not listed yet: it cannot be connected in the portal. Code and details: [associa
 
 - Go on working in the spreadsheet as you do now: sort it, move columns, rename a tab. Changes show within five minutes.
 - A look-up needs the member number and the email on record, and answers only status, level and renewal date. Columns that are not used are never read.
-- The adapter is a DRAFT and has not been run against a real Google account yet.
+- A spreadsheet in the trash is not used: take it out again and it goes on as before.
+- The adapter is a DRAFT. It has run against a real Google account with made-up members; BizPlug does not run it yet.
 
 #### Luma
 

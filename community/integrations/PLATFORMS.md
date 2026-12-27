@@ -20,7 +20,7 @@ Ranked by reach (users, and fit for Qatar/Italy/US) times how buildable it is to
 | # | Platform | Engine | Contract | Why it is here | Check first |
 | --- | --- | --- | --- | --- | --- |
 | 1 | **Square** (Catalog + Orders, Appointments) | order, appt | order/1, appt/1 | Fully self-serve, free sandbox with 10 test accounts; CalculateOrder, DRAFT order and PICKUP fit order/1, and Appointments has the best catalog (prices and images) [V]. | Not in Italy or Qatar [V/S]; Appointments writes need a paid Plus/Premium plan [V]. |
-| 2 | **Google Sheets** | track | track/1 | Built, as a DRAFT: `associations/google-sheets-members`. Universal fallback for the small-org long tail, next to Airtable; free to test [V]. | To run against a real account ([what to check](associations/google-sheets-members/README.md#verify-against-a-real-account)). |
+| 2 | **Google Sheets** | track | track/1 | Built, as a DRAFT: `associations/google-sheets-members`. Universal fallback for the small-org long tail, next to Airtable; free to test [V]. | Run against a real account; a few cases are left to try ([what is verified](associations/google-sheets-members/README.md#what-is-verified-and-what-is-not)). |
 | 3 | **Cliniko** | appt | appt/1 | Per-user API key, self-serve [V]; clinics. | Regional shards (au1 etc.) go in the sealed token [V]; trial [?]. |
 | 4 | **PrestaShop** | order | order/1 | Merchant enables the webservice [V]; EU strong [S]. | Self-hosted: the shop URL goes in the token; totals are computed locally. |
 | 5 | **Ecwid** | order | order/1 | Custom app secret token or OAuth [V]. | No test mode: use a spare store [V]; plan gate [?]. |

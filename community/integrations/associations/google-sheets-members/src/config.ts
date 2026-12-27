@@ -1,8 +1,8 @@
 /** What the Google Sheets adapter reads from its environment beyond what every adapter reads (../../../kit/src/config.ts; README: Deploy). */
 import { loadKitConfig, serviceUrl, type Env, type KitConfig } from "../../../kit/src/index.ts";
 
-/** This adapter's OAuth client in a Google Cloud project, and where Google's sign-in, token endpoint and Sheets API are. */
-export type GoogleApp = { clientId: string; clientSecret: string; authorizeUrl: string; tokenUrl: string; sheets: string; redirectUri: string; issuer: string };
+/** This adapter's OAuth client in a Google Cloud project, and where Google's sign-in, token endpoint, Sheets API and Drive API are. */
+export type GoogleApp = { clientId: string; clientSecret: string; authorizeUrl: string; tokenUrl: string; sheets: string; drive: string; redirectUri: string; issuer: string };
 export type Config = KitConfig & { google: GoogleApp };
 
 export function loadConfig(env: Env): Config {
@@ -21,6 +21,7 @@ export function loadConfig(env: Env): Config {
       authorizeUrl,
       tokenUrl: url("GOOGLE_TOKEN_URL", "https://oauth2.googleapis.com/token"),
       sheets: url("GOOGLE_SHEETS_API", "https://sheets.googleapis.com"),
+      drive: url("GOOGLE_DRIVE_API", "https://www.googleapis.com"),
       redirectUri: `${kit.baseUrl.toString().replace(/\/$/, "")}/oauth/callback`,
       issuer: new URL(authorizeUrl).origin,
     },

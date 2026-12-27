@@ -30,6 +30,8 @@ test("a ready-made spreadsheet: the four tabs, every column explained, boxes and
     assert.equal(g.frozen, 1);
     fields.forEach((f, i) => {
       assert.equal(g.meta.get(`0,${i}`)?.note, f.help, f.key);
+      // At Google's usual 100 pixels "Open to applications" and a date with its time were cut off.
+      assert.ok(g.widths[i] >= f.name.length * 7 + 16 && g.widths[i] >= (f.kind === "time" ? 120 : 100), `${f.key} is ${g.widths[i]} wide`);
       const below = g.meta.get(`1,${i}`);
       if (f.kind === "tick") assert.equal(below?.dataValidation.condition.type, "BOOLEAN", f.key);
       if (f.kind === "choice") assert.deepEqual(below?.dataValidation.condition.values.map((v: { userEnteredValue: string }) => v.userEnteredValue), f.words);

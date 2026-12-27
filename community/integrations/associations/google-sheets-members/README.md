@@ -1,8 +1,8 @@
 # Google Sheets adapter (DRAFT, `track/1`)
 
-**Status: DRAFT, not deployed and not listed.** Nothing here has run against the real Google yet: every test runs
-against a stand-in built from Google's published documentation. See [Verify against a real
-account](#verify-against-a-real-account).
+**Status: DRAFT, not deployed and not listed.** It has run against the real Google, with one personal account and
+made-up members (27 December 2026): see [What is verified](#what-is-verified-and-what-is-not), which also says what is
+left to try. The tests run against a stand-in.
 
 Most small organizations keep their members in a spreadsheet, and they will go on doing so. This adapter serves that
 spreadsheet to the organization's BizPlug plug-in, as it is:
@@ -105,7 +105,7 @@ The `Status` of a request is the organization's to change: `Received`, `Approved
 | track/1 | Google |
 | --- | --- |
 | connect (redirect) | OAuth 2.0 with PKCE, `trigger_onepick=true` (the file picker inside the sign-in), then the check page |
-| `GET /v1/status` | the tabs and their headings, always read anew |
+| `GET /v1/status` | the tabs and their headings, always read anew, and whether the file is in the trash (Drive API, `files.get`) |
 | `GET /v1/organization`, `/events` | `values:batchGet` of the Levels and Events columns; five minutes in memory |
 | `GET /v1/directory` | `values:batchGet` of the published columns, the box and the status; five minutes in memory; at most 1,000 listings (50 pages of 20) |
 | `POST /v1/lookup` | the Member number column, then the headings and five cells of one row; never kept |
@@ -114,7 +114,9 @@ The `Status` of a request is the organization's to change: `Received`, `Approved
 | `DELETE /v1/request/{id}` | one `updateCells` of that row's Status, and in the same call whose row it was |
 
 Errors: a sign-in that was withdrawn is `401` (connect again); Google's `429` is `503` with `Retry-After`; a missing
-column or tab is `503` and names it; a tab the person may not edit is said so.
+column or tab is `503` and names it; a tab the person may not edit is said so. A spreadsheet in the trash is `503` and
+says so: Google goes on reading and writing it for up to 30 days, so look-ups would still be answered and requests would
+land where nobody looks.
 
 ## What is verified, and what is not
 
@@ -124,14 +126,30 @@ scope ("Recommended, Non-sensitive"); `spreadsheets.get`, `values:batchGet` (`UN
 order of ranges), `batchUpdate` (applied as a whole or not at all, `appendCells`, `updateCells`, `insertDimension`,
 `addSheet`, `includeSpreadsheetInResponse`); field masks; the limits (300 requests a minute per project, 60 per user).
 
-**Assumed, to check on a real account:**
+**Run against the real Google** (27 December 2026; a personal account, an app in "Testing", made-up members):
 
-- The picker inside the sign-in is described for desktop and mobile apps, with a web address as its callback. Whether
-  every web client may use it the same way is to be seen.
-- The exact error bodies (`SERVICE_DISABLED`, a spreadsheet that was deleted or is no longer shared).
-- How fast a freshly picked file can be opened, and what a Google Workspace admin's app rules answer.
+- The picker inside the sign-in works for a web client too, though it is described for desktop and mobile apps. The
+  picked file opens at once. Closing the picker comes back as `access_denied`, and nothing is connected.
+- An old list with other headings and a running "No." column: the right columns found, the running number not taken for
+  the member number. "Add it for me" for every part, and the ready-made spreadsheet with its notes, boxes, lists and
+  colours.
+- `00042` keeps its zeros, dates come out right however the owner typed them (`30 June 2027`), and event times carry the
+  spreadsheet's time zone.
+- 20 look-ups in a row while five columns were dragged, the rows sorted and the tab renamed: 20 right answers, five of
+  them after reading again.
+- The same `request_id` again, and again after a restart: one row. `=1+1` and `=IMPORTXML(...)` stayed text. A request
+  withdrawn. An application with its level and a seat with its event.
+- After 64 readings in a few seconds Google answered `429`, and the adapter `503`; the directory went on from memory.
+- An API that is not enabled answers `403` with `SERVICE_DISABLED`, as documented.
+- A spreadsheet in the trash is answered by the Sheets API as if nothing had happened. That was found here, and is why
+  the Drive API is asked too.
+- One reading took Google 0.3 to 1 second, a look-up 0.6 to 2 seconds in all.
 
-**Tested here against a stand-in only** (`test/google.ts`). It answers in the documented shapes, applies field masks,
+**Not tried on the real one yet:** a spreadsheet the person may only view, a protected Requests tab (its owner may always
+write), a spreadsheet deleted for good, the app removed in the Google account, a shared drive, and what a Google
+Workspace admin's app rules answer.
+
+**Tested against a stand-in** (`test/google.ts`). It answers in the documented shapes, applies field masks,
 knows only the files that were picked and refuses what Google refuses. It is not Google. One of the tests asks hundreds
 of questions while the spreadsheet is dragged, sorted and renamed between any two calls (`test/storm.test.ts`).
 
@@ -144,7 +162,8 @@ of questions while the spreadsheet is dragged, sorted and renamed between any tw
 4. A member number typed as `00042`, as a number and as text; a date typed in the owner's own format.
 5. Sort the list and drag a column while asking for the directory again and again.
 6. The same `request_id` twice, with a restart in between: one row. A message that starts with `=`: text.
-7. A view-only spreadsheet, a protected Requests tab, a deleted spreadsheet, access removed in the Google account.
+7. A view-only spreadsheet, a protected Requests tab (signed in as somebody who is not the owner), a spreadsheet in the
+   trash and one deleted for good, access removed in the Google account.
 8. More than 60 calls a minute: `503` with a time to wait.
 
 ## Limits
@@ -170,16 +189,18 @@ As every adapter ([kit/README.md: Deploy](../../kit/README.md#deploy)), plus:
 | Variable | | |
 | --- | --- | --- |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | required | An OAuth client of the type Web application. In the shared server the adapter is skipped, with a log line, when they are missing. |
-| `GOOGLE_AUTHORIZE_URL`, `GOOGLE_TOKEN_URL`, `GOOGLE_SHEETS_API` | optional | Google's own addresses by default. For a stand-in; https only outside this machine. |
+| `GOOGLE_AUTHORIZE_URL`, `GOOGLE_TOKEN_URL`, `GOOGLE_SHEETS_API`, `GOOGLE_DRIVE_API` | optional | Google's own addresses by default. For a stand-in; https only outside this machine. |
 
 In a [Google Cloud project](https://console.cloud.google.com/):
 
-1. Enable the **Google Sheets API** and the **Google Picker API**.
+1. Enable the **Google Sheets API**, the **Google Picker API** and the **Google Drive API** (it only tells whether the
+   spreadsheet is in the trash). A new one takes up to a few minutes to answer.
 2. In the OAuth consent screen, add the scope `https://www.googleapis.com/auth/drive.file` and no other.
 3. Make an OAuth client, type **Web application**, with `<ADAPTER_BASE_URL>/google-sheets-members/oauth/callback` as its
    redirect URI (without the id when the adapter runs alone on its own address).
-4. **Publish the app** ("In production") before any organization uses it. While it is in "Testing", Google ends every
-   sign-in after 7 days, and only the test users you name can connect.
+4. **Publish the app** ("In production") before any organization uses it. Google asks for the Branding page to
+   be filled in first. While the app is in "Testing", Google ends every sign-in after 7 days, and only the test users
+   you name can connect.
 
 Google also ends a sign-in that was not used for six months. With more than one instance, give them the same `STORE_URL`:
 the few minutes between the sign-in and the connection are kept there.

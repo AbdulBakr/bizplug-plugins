@@ -1,6 +1,7 @@
 /**
  * A stand-in for Google, built from its documentation (December 2026): the OAuth 2.0 server with the file picker inside
- * the consent screen (`trigger_onepick`), the token endpoint, and the part of the Sheets API v4 this adapter calls.
+ * the consent screen (`trigger_onepick`), the token endpoint, and the parts of the Sheets API v4 and the Drive API v3
+ * this adapter calls.
  * Nothing here reaches the network.
  *
  * What it keeps of the real one, because an adapter can get each of these wrong:
@@ -11,12 +12,14 @@
  *   - FORMATTED_VALUE is what the cell shows, UNFORMATTED_VALUE what it holds: a date is a serial number;
  *   - a tab that is not there, or a column past the grid's edge, is a 400;
  *   - GridData leaves `startRow` and `startColumn` out when they are 0;
+ *   - a spreadsheet in the trash is read and written like any other: only Drive says where it is (seen on the real one);
  *   - a batchUpdate is all or nothing, and appendCells writes after the last row that holds anything.
  */
 import { createHash } from "node:crypto";
 import type { FetchLike } from "../../../kit/src/index.ts";
 
 export const SHEETS = "https://sheets.googleapis.com";
+export const DRIVE = "https://www.googleapis.com";
 export const AUTHORIZE = "https://accounts.google.com/o/oauth2/v2/auth";
 export const TOKEN = "https://oauth2.googleapis.com/token";
 export const CLIENT_ID = "1234567890-test.apps.googleusercontent.com";
@@ -28,9 +31,9 @@ export type Value = string | number | boolean | null;
 /** What a cell holds, and what it shows when that is something else (a date, a number with leading zeros). */
 export type Cell = Value | { v: Value; shown: string };
 type Meta = { note?: string; dataValidation?: any; userEnteredFormat?: any }; // eslint-disable-line @typescript-eslint/no-explicit-any
-export type Grid = { id: number; title: string; rows: Cell[][]; rowCount: number; columnCount: number; frozen: number; rtl?: true; type: string; meta: Map<string, Meta>; protectedBy?: string };
-export type Book = { id: string; title: string; timeZone: string; mimeType: string; grids: Grid[] };
-export type Call = { method: string; path: string; query: URLSearchParams; body: any; token: string; to: "token" | "sheets" }; // eslint-disable-line @typescript-eslint/no-explicit-any
+export type Grid = { id: number; title: string; rows: Cell[][]; rowCount: number; columnCount: number; frozen: number; rtl?: true; type: string; meta: Map<string, Meta>; widths: number[]; protectedBy?: string };
+export type Book = { id: string; title: string; timeZone: string; mimeType: string; grids: Grid[]; trashed?: boolean };
+export type Call = { method: string; path: string; query: URLSearchParams; body: any; token: string; to: "token" | "sheets" | "drive" }; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 const held = (c: Cell | undefined): Value => (c && typeof c === "object" ? c.v : (c ?? null));
 const shows = (c: Cell | undefined): string => (c && typeof c === "object" ? c.shown : c === null || c === undefined ? "" : typeof c === "boolean" ? String(c).toUpperCase() : String(c));
@@ -47,7 +50,7 @@ export const at = (date: string, time: string): Cell => ({ v: serial(date, time)
 
 let ids = 100;
 export function grid(title: string, rows: Cell[][], over: Partial<Grid> = {}): Grid {
-  return { id: (ids += 7919), title, rows, rowCount: 1000, columnCount: Math.max(26, ...rows.map((r) => r.length)), frozen: 0, type: "GRID", meta: new Map(), ...over };
+  return { id: (ids += 7919), title, rows, rowCount: 1000, columnCount: Math.max(26, ...rows.map((r) => r.length)), frozen: 0, type: "GRID", meta: new Map(), widths: [], ...over };
 }
 export const book = (id: string, title: string, grids: Grid[], over: Partial<Book> = {}): Book => ({ id, title, timeZone: "Asia/Qatar", mimeType: SPREADSHEET, grids, ...over });
 
@@ -265,7 +268,7 @@ export function fakeGoogle(o: { now?: () => number; on?: (c: Call) => Response |
   /** The requests of one batchUpdate, on a copy: all of them, or none. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   function apply(b: Book, requests: any[]): { grids: Grid[]; replies: unknown[] } {
-    const grids: Grid[] = b.grids.map((g) => ({ ...g, rows: g.rows.map((r) => [...r]), meta: new Map(g.meta) }));
+    const grids: Grid[] = b.grids.map((g) => ({ ...g, rows: g.rows.map((r) => [...r]), meta: new Map(g.meta), widths: [...g.widths] }));
     const find = (id: unknown) => {
       const g = grids.find((x) => x.id === (id ?? 0));
       if (!g) throw new Refuse(400, "INVALID_ARGUMENT", `Invalid requests: No grid with id: ${id ?? 0}`);
@@ -310,8 +313,14 @@ export function fakeGoogle(o: { now?: () => number; on?: (c: Call) => Response |
         const [from, n] = [x.range.startIndex, x.range.endIndex - x.range.startIndex];
         if (x.range.dimension !== "COLUMNS" || from >= g.columnCount) throw new Refuse(400, "INVALID_ARGUMENT", "Invalid requests: range.startIndex is past the end of the grid.");
         g.columnCount += n;
+        if (g.widths.length > from) g.widths.splice(from, 0, ...Array.from({ length: n }, () => 100));
         for (const r of g.rows) if (r.length > from) r.splice(from, 0, ...Array.from({ length: n }, () => null));
         g.meta = new Map([...g.meta].map(([k, m]) => { const [r, c] = k.split(",").map(Number); return [`${r},${c >= from ? c + n : c}`, m] as const; }));
+        replies.push({});
+      } else if (kind === "updateDimensionProperties") {
+        const g = find(x.range.sheetId);
+        if (x.range.dimension !== "COLUMNS" || x.fields !== "pixelSize" || x.range.endIndex > g.columnCount) throw new Refuse(400, "INVALID_ARGUMENT", "Invalid requests: updateDimensionProperties.");
+        for (let c = x.range.startIndex; c < x.range.endIndex; c++) g.widths[c] = x.properties.pixelSize;
         replies.push({});
       } else if (kind === "appendDimension") {
         const g = find(x.sheetId);
@@ -364,9 +373,18 @@ export function fakeGoogle(o: { now?: () => number; on?: (c: Call) => Response |
     throw new Refuse(404, "NOT_FOUND", "Requested entity was not found.");
   }
 
+  // ---------- Drive ----------
+
+  function drive(method: string, u: URL): Response {
+    const m = /^\/drive\/v3\/files\/([A-Za-z0-9_-]+)$/.exec(u.pathname);
+    const b = m && granted.has(m[1]) ? books.get(m[1]) : undefined;
+    if (method !== "GET" || !b) throw new Refuse(404, "NOT_FOUND", `File not found: ${m?.[1]}.`);
+    return answer(200, masked({ kind: "drive#file", id: b.id, name: b.title, mimeType: b.mimeType, trashed: b.trashed === true }, u.searchParams.get("fields") ? parseMask(u.searchParams.get("fields")!) : new Map([["kind", null], ["id", null], ["name", null], ["mimeType", null]])));
+  }
+
   const fetch: FetchLike = async (address, init) => {
     const u = new URL(address);
-    const to = u.origin === SHEETS ? "sheets" : u.origin + u.pathname === TOKEN ? "token" : null;
+    const to = u.origin === SHEETS ? "sheets" : u.origin === DRIVE ? "drive" : u.origin + u.pathname === TOKEN ? "token" : null;
     if (!to) throw new TypeError(`The stand-in for Google was asked for another address: ${u.origin}${u.pathname}`);
     const text = init.body as string | undefined;
     const call: Call = { method: init.method, path: decodeURIComponent(u.pathname), query: u.searchParams, body: to === "token" ? Object.fromEntries(new URLSearchParams(text)) : text ? JSON.parse(text) : undefined, token: /^Bearer (.+)$/.exec(init.headers?.authorization ?? "")?.[1] ?? "", to };
@@ -376,7 +394,7 @@ export function fakeGoogle(o: { now?: () => number; on?: (c: Call) => Response |
     if (to === "token") return token(new URLSearchParams(text));
     try {
       if ((access.get(call.token) ?? 0) <= now()) throw new Refuse(401, "UNAUTHENTICATED", "Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential.");
-      return sheets(init.method, u, call.body);
+      return to === "drive" ? drive(init.method, u) : sheets(init.method, u, call.body);
     } catch (e) {
       if (e instanceof Refuse) return error(e);
       if (e instanceof Error && e.message === "bad mask") return error(new Refuse(400, "INVALID_ARGUMENT", "Invalid field mask"));

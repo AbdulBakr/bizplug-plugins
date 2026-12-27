@@ -17,12 +17,17 @@ const FORMAT: Partial<Record<Field["kind"], { type: string; pattern: string }>> 
 /** Kept as text, so 00042 keeps its zeros and +974 its plus sign. */
 const AS_TEXT: string[] = ["number", "public_phone", "request_phone"];
 
+/** Wide enough for the heading and for what stands below it: at Google's usual 100 pixels long headings and times are cut off. */
+const ROOM: Record<string, number> = { email: 200, about: 300, website: 200, public_email: 200, level_description: 300, request_kind: 170, request_email: 200, request_topic: 200, request_message: 360, request_reference: 200, company: 180, event_name: 180, event_location: 180, request_name: 150 };
+const widthOf = (f: Field) => Math.max(100, f.name.length * 7 + 24, f.kind === "time" ? 130 : 0, ROOM[f.key] ?? 0);
+
 /** The changes that write these columns from `col` on: headings with their notes, then what the cells below them take. */
 function columnsAt(sheetId: number, col: number, fields: Field[], coloured: boolean): unknown[] {
   const heading = (f: Field) => ({ userEnteredValue: { stringValue: f.name }, note: f.help, ...(coloured ? { userEnteredFormat: { textFormat: { bold: true }, backgroundColorStyle: { rgbColor: f.published ? YELLOW : BLUE } } } : {}) });
   const below = (i: number) => ({ sheetId, startRowIndex: 1, startColumnIndex: col + i, endColumnIndex: col + i + 1 });
   return [
     { updateCells: { start: { sheetId, rowIndex: 0, columnIndex: col }, rows: [{ values: fields.map(heading) }], fields: `userEnteredValue,note${coloured ? ",userEnteredFormat(textFormat,backgroundColorStyle)" : ""}` } },
+    ...fields.map((f, i) => ({ updateDimensionProperties: { range: { sheetId, dimension: "COLUMNS", startIndex: col + i, endIndex: col + i + 1 }, properties: { pixelSize: widthOf(f) }, fields: "pixelSize" } })),
     ...fields.flatMap((f, i) => {
       const format = FORMAT[f.kind] ?? (AS_TEXT.includes(f.key) ? { type: "TEXT", pattern: "@" } : undefined);
       const rule = f.kind === "tick" ? { condition: { type: "BOOLEAN" }, showCustomUi: true } : f.words ? { condition: { type: "ONE_OF_LIST", values: f.words.map((w) => ({ userEnteredValue: w })) }, showCustomUi: true } : undefined;

@@ -277,6 +277,32 @@ test("Google's limit is a 503 with a time to wait; a hiccup is asked once more; 
   assert.equal((await directory(app, token)).status, 503);
 });
 
+test("a spreadsheet in the trash is not answered from, though Google still opens it; taken out again, all is as before", async () => {
+  const app = makeApp();
+  const token = await app.connect();
+  app.sheet.trashed = true;
+  const said = await app.bizplug.call("GET", "/v1/status", { token });
+  assert.equal(said.status, 503, said.text);
+  assert.match(said.json.error.message, /in the trash/);
+  app.time.advance(5 * 60_000 + 1);
+  for (const path of ["/v1/organization", "/v1/directory", "/v1/events"]) assert.equal((await app.bizplug.call("GET", path, { token })).status, 503, path);
+  const asked = await app.bizplug.call("POST", "/v1/lookup", { token, body: { reference: "1001", verifier: { email: "ops@acme.example" } } });
+  assert.equal(asked.status, 503);
+  assert.ok(!asked.text.includes("active"));
+  app.sheet.trashed = false;
+  assert.equal((await app.bizplug.call("GET", "/v1/status", { token })).status, 200);
+  assert.equal((await directory(app, token)).json.total, 2);
+});
+
+test("Drive says 'too often' with a 403: that is a time to wait, not a lost spreadsheet", async () => {
+  const app = makeApp();
+  const token = await app.connect();
+  app.google.state.on = (c) => (c.to === "drive" ? Response.json({ error: { code: 403, message: "User Rate Limit Exceeded", errors: [{ domain: "usageLimits", reason: "userRateLimitExceeded", message: "User Rate Limit Exceeded" }] } }, { status: 403 }) : undefined);
+  const r = await app.bizplug.call("GET", "/v1/status", { token });
+  assert.equal(r.status, 503, r.text);
+  assert.ok(Number(r.headers.get("retry-after")) >= 30);
+});
+
 test("every call needs BizPlug's signature", async () => {
   const app = makeApp();
   const token = await app.connect();
