@@ -1,6 +1,6 @@
 # BizPlug Events & Conferences
 
-Version 0.202.0. Venue availability, pricing and date holds for events & conferences businesses.
+Version 0.203.0. Venue availability, pricing and date holds for events & conferences businesses.
 
 - Main function: Venue availability, pricing and date holds
 - MCP server URL: `https://mcp.bizplug.ai/plugin/events` (streamable HTTP, no sign-in)
