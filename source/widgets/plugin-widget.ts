@@ -80,6 +80,8 @@ const ICONS: Record<string, string> = {
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   bed: '<path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>',
+  // 0.202.0: Our plugins (own-plugins.ts): a plug.
+  plugins: '<path d="M9 2v6M15 2v6"/><path d="M6 8h12v4a6 6 0 0 1-12 0z"/><path d="M12 18v4"/>',
   social: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
   account: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   note: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
@@ -634,6 +636,11 @@ button.tlink{all:unset;cursor:pointer;color:var(--a2);font-weight:600;text-decor
 .cm .ch{font-size:12px;color:var(--a2);font-weight:650;margin-top:2px}
 :root[data-theme=light] .cm .ch{color:var(--fg)}
 .cm p{font-size:13px;color:var(--muted);margin-top:6px}
+.plg{display:flex;gap:12px;align-items:flex-start}
+.plg .plgp{flex:none;width:56px;height:56px;border-radius:14px;overflow:hidden;background:var(--card2);display:grid;place-items:center;color:var(--atext)}
+.plg .plgp img{width:100%;height:100%;object-fit:cover;display:block}
+.plg .plgp svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.plg .plgb{min-width:0;flex:1}
 #app .spot{display:flex;box-sizing:border-box;width:100%;gap:12px;align-items:center;text-align:left;margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer}#app .spot:hover,#app .spot:focus-visible{border-color:var(--a2)}#app .spot>span:last-child{min-width:0;flex:1}.spot .dd{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mperks{list-style:none;margin:10px 0 14px;padding:0;display:grid;gap:7px;font-size:13.5px;line-height:1.4}.mperks li{display:flex;gap:8px}.mperks li:before{content:"✓";color:var(--a1);font-weight:700}.mfee{font-size:26px;font-weight:800;margin:2px 0 0}.mfee small{font-size:13px;font-weight:500;color:var(--muted)}
 .nl{padding:16px;border-radius:18px;border:1px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(110deg,var(--a1),var(--a2)) border-box;margin:10px 0 14px}
 .nl b{font-size:16px;display:block}
@@ -1706,7 +1713,7 @@ function contactBar() {
     (c.email ? '<button class="btn" data-href="' + esc(c.email) + '">' + icon("mail") + "Email</button>" : "") + "</div>";
 }
 // ---- 0.31.0: the business's menu layout (card-layouts.ts, layouts/<id>/) ----
-const LAYOUT_SHORT = { learn: "Learn", question: "Ask", status: "Status", members: "Members", contact: "Contact", membership: "Join", committees: "Committees", news: "News", social: "Social", agenda: "Agenda", speakers: "Speakers", exhibitors: "Exhibitors", features: "Features", pricing: "Pricing", guides: "Help", support: "Support", enquiry: "Enquire", tickets: "Tickets", myreg: "My ticket", survey: "Survey", meet: "Who to meet", meeting: "Meetings", mycal: "My calendar", tour: "Tour", daypass: "Day pass", account: "Account" };
+const LAYOUT_SHORT = { learn: "Learn", question: "Ask", status: "Status", members: "Members", contact: "Contact", membership: "Join", committees: "Committees", news: "News", social: "Social", plugins: "Plugins", agenda: "Agenda", speakers: "Speakers", exhibitors: "Exhibitors", features: "Features", pricing: "Pricing", guides: "Help", support: "Support", enquiry: "Enquire", tickets: "Tickets", myreg: "My ticket", survey: "Survey", meet: "Who to meet", meeting: "Meetings", mycal: "My calendar", tour: "Tour", daypass: "Day pass", account: "Account" };
 // A short label for tabs, round buttons and chapters.
 function shortOf(o) {
   if (o.short) return o.short;
@@ -2904,6 +2911,17 @@ function committeesView() {
     '<div class="list" style="margin-top:10px">' + list + "</div>" +
     (join ? '<div class="actions" style="margin-top:14px"><button class="primary" data-ask="' + esc("I'd like to join a committee of " + (d.business || "the chamber") + ".") + '">Ask about joining a committee</button></div>' : "") +
     '<div class="note">These are the committees ' + esc(d.business || "the business") + " publishes. Who may join each one is up to " + esc(d.business || "the business") + ".</div>" + links("committees");
+}
+// 0.202.0 (own-plugins.ts): the business's other plugins, as it listed them. Each opens on its own page (data-href,
+// https only); a picture comes through BizPlug's own picture route (cardPicture) and is dropped if it does not load.
+function pluginsView() {
+  const d = state.data.plugins || { items: [] };
+  const o = opt("plugins");
+  const list = (d.items || []).map((x) =>
+    '<div class="cm plg"><span class="plgp" aria-hidden="true">' + (x.picture ? '<img src="' + esc(x.picture) + '" alt="" loading="lazy" data-soc-img>' : icon("plugins")) + '</span><div class="plgb"><b>' + esc(x.name) + "</b>" + (x.about ? "<p>" + esc(x.about) + "</p>" : "") +
+    (/^https:\/\//.test(x.url || "") ? '<div class="actions" style="margin-top:10px"><button class="btn go" data-href="' + esc(x.url) + '">Open it</button></div>' : "") + "</div></div>").join("");
+  return top(o ? o.title : "Our plugins") + '<div class="list" style="margin-top:10px">' + list + "</div>" + errLine() +
+    '<div class="note">These are the plugins the business lists as its own. Each opens on its own page.</div>' + links("plugins");
 }
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function newsView() {
@@ -4894,6 +4912,8 @@ function openTab(i) {
   if (o.kind === "forms") { state.formSel = ""; state.data.forms = { items: p().forms || [] }; state.view = "forms"; render(); return; }
   if (o.kind === "membership") { state.mlevel = -1; run(o.tool, { section: o.kind }, o.example); return; }
   if (o.kind === "committees" || o.kind === "news" || o.kind === "social") { state.socNet = ""; run(o.tool, { section: o.kind }, o.example); return; }
+  // 0.202.0: Our plugins, on its own screen.
+  if (o.kind === "plugins") { run(o.tool, { section: "plugins" }, o.example); return; }
   // 0.4.0: the business's published information and its questions and answers show in the card first.
   if (o.kind === "question" && nav() && inCard()) { state.open = i; run(o.tool, {}, "", () => { state.view = "form"; render(); }); return; }
   // 0.171.0 (requestEntry): on a vacation rental, Request a stay goes to the form at once with a home and dates, or to
@@ -5046,7 +5066,7 @@ function render() {
   // 0.35.0: a video that is playing is left alone when the card is drawn again for something else (a new theme).
   const playing = app.querySelector(".player iframe");
   if (state.view === "video" && state.vid && !state.vidBlocked && playing && playing.dataset.vid === (videoOf(state.vid) || {}).id) return;
-  const views = { mytrip: menuView, meetform: meetFormView, meet: meetView, mtgform: mtgFormView, meetingSent: meetingSentView, mycal: mycalView, mcatt: mcAttView, mcone: mcOneView, cform: cformView, mwrite: mwriteView, memberMessage: memberMessageView, memberMessages: memberMessagesView, shortlist: shortlistView, slform: slformView, aform: aformView, alist: alistView, adetail: adetailView, adone: adoneView, await: awaitView, item: itemView, option: optionView, info: infoView, events: eventsScreen, menu: menuView, form: formView, asked: askedView, catalog: catalogView, availability: availabilityView, slots: slotsView, estimate: estimateView, status: statusView, contact: contactView, request: requestView, sent: sentView, confirm: confirmView, whatsapp: whatsappView, members: membersView, member: memberView, collection: collectionView, collitem: collectionItemView, membership: membershipView, committees: committeesView, news: newsView, social: socialView, video: videoView, forms: formsView, collab: collabView, visitform: visitFormView, visit: visitView, directOffer: directOfferView, visits: visitsView, places: placesView, area: areaView, house: houseView, dishes: dishesView, mealform: mealFormView, mealPlan: mealPlanView, plan: planView, planform: planFormView, match: matchView, matchform: matchFormView, homes: homesView, trip: tripView, trips: () => (tripLayout() === "cards" ? tripsViewC() : tripsView()), tripcode: tripCodeView, itinerary: () => (tripLayout() === "cards" ? itineraryViewC() : itineraryView()), tday: () => (tripLayout() === "cards" ? tripDayViewC() : itineraryView()), tprices: () => (tripLayout() === "cards" ? tripPricesViewC() : tripPricesView()), features: featuresView, pricing: pricingView, guides: guidesView, support: supportView, agenda: agendaView, speakers: speakersView, speaker: speakerView, session: sessionView, exhibitors: exhibitorsView, exhibitor: exhibitorView, enquiry: enquiryView, tickets: ticketsView, myreg: myregView, survey: surveyView, surveySent: surveySentView, activity: activityView, opening: openingView, courses: learnView };
+  const views = { mytrip: menuView, meetform: meetFormView, meet: meetView, mtgform: mtgFormView, meetingSent: meetingSentView, mycal: mycalView, mcatt: mcAttView, mcone: mcOneView, cform: cformView, mwrite: mwriteView, memberMessage: memberMessageView, memberMessages: memberMessagesView, shortlist: shortlistView, slform: slformView, aform: aformView, alist: alistView, adetail: adetailView, adone: adoneView, await: awaitView, item: itemView, option: optionView, info: infoView, events: eventsScreen, menu: menuView, form: formView, asked: askedView, catalog: catalogView, availability: availabilityView, slots: slotsView, estimate: estimateView, status: statusView, contact: contactView, request: requestView, sent: sentView, confirm: confirmView, whatsapp: whatsappView, members: membersView, member: memberView, collection: collectionView, collitem: collectionItemView, membership: membershipView, committees: committeesView, news: newsView, social: socialView, plugins: pluginsView, video: videoView, forms: formsView, collab: collabView, visitform: visitFormView, visit: visitView, directOffer: directOfferView, visits: visitsView, places: placesView, area: areaView, house: houseView, dishes: dishesView, mealform: mealFormView, mealPlan: mealPlanView, plan: planView, planform: planFormView, match: matchView, matchform: matchFormView, homes: homesView, trip: tripView, trips: () => (tripLayout() === "cards" ? tripsViewC() : tripsView()), tripcode: tripCodeView, itinerary: () => (tripLayout() === "cards" ? itineraryViewC() : itineraryView()), tday: () => (tripLayout() === "cards" ? tripDayViewC() : itineraryView()), tprices: () => (tripLayout() === "cards" ? tripPricesViewC() : tripPricesView()), features: featuresView, pricing: pricingView, guides: guidesView, support: supportView, agenda: agendaView, speakers: speakersView, speaker: speakerView, session: sessionView, exhibitors: exhibitorsView, exhibitor: exhibitorView, enquiry: enquiryView, tickets: ticketsView, myreg: myregView, survey: surveyView, surveySent: surveySentView, activity: activityView, opening: openingView, courses: learnView };
   // 0.147.0: the presentation takes the whole card, also in full screen, where the menu is otherwise on the left.
   if (state.view === "deck" && !(state.deck && deckOf())) { state.view = "menu"; state.deck = null; }
   if (state.view === "deck" || state.view === "lesson") app.classList.remove("is-shell");

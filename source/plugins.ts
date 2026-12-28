@@ -14,7 +14,7 @@ import { LESSON_TOOL_DEFS, LESSON_TOOLS, LESSONS_OPTION } from "@/lib/lessons";
 import { RESERVATION_FORM, RESERVE_OPTION } from "@/lib/reservations";
 import { mcpHosts } from "@/lib/deploy-env";
 
-export const PLUGIN_VERSION = "0.201.0"; // versions and their notes: plugin-versions.ts
+export const PLUGIN_VERSION = "0.202.0"; // versions and their notes: plugin-versions.ts
 /** 0.91.0 (`organiserContact`): the Contact option of an event guide. */
 export const ORGANISER_CONTACT = { title: "Contact the organiser", example: "How do I contact the organiser?" };
 /** Where plugins answer in production: mcp.bizplug.ai, or dev-mcp-prod / test-mcp-prod in those environments (deploy-env.ts). */
@@ -44,7 +44,7 @@ export type PluginTestCase = { prompt: string; expect: string; shouldTrigger: bo
 
 /** One option of a plugin's menu: what show_menu returns in ChatGPT and what the plugin pages list. */
 /** `kind` tells the ChatGPT card (widgets/plugin-widget.ts) which inputs the option asks for. */
-export type MenuKind = "activity" | "learn" | "mealplan" | "reserve" | "dishes" | "lookup" | "request" | "question" | "status" | "contact" | "members" | "features" | "pricing" | "guides" | "support" | "agenda" | "speakers" | "exhibitors" | "enquiry" | "account" | "tour" | "daypass" | "membership" | "committees" | "news" | "social" | "forms" | "customform" | "directoffer" | "explore" | "plan" | "area" | "house" | "match" | "homes" | "trips" | "mytrip" | "tickets" | "myreg" | "survey" | "collection" | "shortlist" | "meet" | "meeting" | "mycal";
+export type MenuKind = "plugins" | "activity" | "learn" | "mealplan" | "reserve" | "dishes" | "lookup" | "request" | "question" | "status" | "contact" | "members" | "features" | "pricing" | "guides" | "support" | "agenda" | "speakers" | "exhibitors" | "enquiry" | "account" | "tour" | "daypass" | "membership" | "committees" | "news" | "social" | "forms" | "customform" | "directoffer" | "explore" | "plan" | "area" | "house" | "match" | "homes" | "trips" | "mytrip" | "tickets" | "myreg" | "survey" | "collection" | "shortlist" | "meet" | "meeting" | "mycal";
 /**
  * `only`: on a software plugin (industry-functions.ts `software`), the option belongs to the menu from plugin
  * 0.15.0 ("software") or to the menu before it ("legacy"); plugin-mcp.ts shows the one a business's version has.
@@ -356,6 +356,8 @@ function buildMenu(i: Industry, fn: IndustryFunction): MenuOption[] {
     { tool: FORM_TOOL, kind: "forms", title: "Forms", description: "The business's own forms, such as an application, a registration or a survey, opened with what you already said filled in.", example: "I would like to apply." },
     // 0.30.0, every industry: the business's social media, shown only for a business that published it.
     { tool: "get_business_info", kind: "social", title: "Social media", description: "The latest posts from the business's social media, with their pictures, and where to follow it.", example: "What has the business posted lately?" },
+    // 0.202.0, every industry: the business's other plugins, shown only for a business that listed some (own-plugins.ts).
+    { tool: "get_business_info", kind: "plugins", title: "Our plugins", description: "The business's other plugins, each with what it does and a button that opens its page.", example: "Which other plugins has the business made?" },
     // 0.83.0: the industry's own words for it (hotels: Contact the concierge), keeping these for an older version.
     fn.contactWords ? { ...contact, title: fn.contactWords.title, example: fn.contactWords.example, contactBefore: { title: contact.title, example: contact.example, ...(fn.contactWords.flag ? { flag: fn.contactWords.flag } : {}) } } : contact,
   ];

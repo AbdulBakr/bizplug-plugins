@@ -43,7 +43,7 @@ Prefer not to write the file? Describe the industry in the [Propose a new indust
 - In-progress indicators, what a card shows while it waits, and how to add one: [PROGRESS.md](PROGRESS.md)
 - Booking systems: how a booking page's links are written, and how to add a system: [booking-systems/README.md](booking-systems/README.md)
 - Menu layouts, with desktop and mobile pictures, and how to code one: [LAYOUTS.md](LAYOUTS.md)
-- Activities and games in the card (a poll, a scored check, clips, a timed build; games: Firefly Maze, Cargo Drop, Comet Watch, Property Ladder, Canyon Glide) and the kit to build your own. Hosted plugins run BizPlug's own; contributions are welcome: [ACTIVITIES.md](ACTIVITIES.md)
+- Activities and games in the card (a poll, a scored check, clips, a timed build; games: Firefly Maze, Cargo Drop, Comet Watch, Property Ladder, Canyon Glide; Urban Living Run opens on its own page at GamezPlug) and the kit to build your own. Hosted plugins run BizPlug's own; contributions are welcome: [ACTIVITIES.md](ACTIVITIES.md)
 - Animations for the card, each one a JSON file, and the kit to make your own and put it on a plugin in a menu layout: [ANIMATIONS.md](ANIMATIONS.md)
 - Contribute a plugin, a theme, a layout or an industry: [Contribute](#contribute-plugins-themes-layouts-and-industries)
 - Skills for AI agents, such as building a business's plugin from its website: [Skills](#skills-for-ai-agents)
@@ -173,10 +173,11 @@ By opening a pull request you agree that your contribution is published under th
 
 Not on GitHub? Use the forms instead: [Propose a card theme](https://github.com/msg2ai/bizplug-plugins/issues/new?template=card-theme.yml), [Propose a menu layout](https://github.com/msg2ai/bizplug-plugins/issues/new?template=menu-layout.yml), or https://www.bizplug.ai/marketplace#submit for a plugin. Questions: info@bizplug.ai.
 
-## Version 0.201.0
+## Version 0.202.0
 
 All 98 plugins share one version. What changed in each:
 
+- **0.202.0** (27 December 2026): Our plugins: list your other plugins in your card.
 - **0.201.0** (25 December 2026): Ready questions about a watch, a diamond or a piece of jewelry, and a button that shows its question was sent.
 - **0.200.0** (25 December 2026): Customers can ask ChatGPT or Claude for a full overview of a watch.
 - **0.199.0** (25 December 2026): Prices in your lists show with your currency.

@@ -27,7 +27,7 @@ Every tool with its inputs, engine by engine, and how to call a plugin yourself 
 
 Every industry runs on one of 5 engines. The engine decides the plugin's three main tools (a look-up, a request and a status check), its menu and the data a business provides. An industry adds its own words: its name, the tool names, what is ordered, booked or requested, a sample customer question, and what the plugin covers.
 
-Every plugin also has `show_menu`, `get_business_info`, `get_contact`, `take_survey`, `my_registration`, and its data files always include `business.csv`, `services.csv`, `faqs.csv`, `social.csv`. A business that publishes forms of its own (a Google Form, for example) also gets `open_form`, which offers those forms with what the customer already said filled in; without forms, the tool is not listed. A customer's request is always sent to the business, which confirms it; nothing is charged in the chat.
+Every plugin also has `show_menu`, `get_business_info`, `get_contact`, `take_survey`, `my_registration`, and its data files always include `business.csv`, `services.csv`, `faqs.csv`, `social.csv`, `plugins.csv`. A business that publishes forms of its own (a Google Form, for example) also gets `open_form`, which offers those forms with what the customer already said filled in; without forms, the tool is not listed. A customer's request is always sent to the business, which confirms it; nothing is charged in the chat.
 
 ### `order`
 

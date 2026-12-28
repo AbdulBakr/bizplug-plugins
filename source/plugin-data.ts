@@ -509,6 +509,27 @@ const socialDataset = (ex?: IndustryExample): Dataset => ({
   ],
 });
 
+// Every industry, plugin version 0.202.0 (`ownPlugins`, own-plugins.ts): Our plugins on the card. The business lists its
+// other plugins itself; nothing is filled in from its account.
+const ownPluginsDataset: Dataset = {
+  id: "plugins",
+  file: "plugins.csv",
+  title: "Our plugins",
+  why: "Your other plugins, shown under Our plugins in this plugin's card, each with what it does and a button that opens its page. Only the plugins you list here are shown.",
+  required: false,
+  maxRows: 30,
+  columns: [
+    col("name", "Name", true, "text", "Villa Azul Stays", "The plugin's name, as people know it."),
+    col("about", "What it does", false, "text", "Book a stay at our beach homes and plan the trip.", "One line."),
+    col("link", "Page", true, "url", "https://www.example.com/plugins/villa-azul", "The https page it opens: its page on BizPlug, in a directory or on your own website."),
+    col("picture", "Picture", false, "url", "https://example.com/villa-azul.png", "An https PNG, JPEG or WebP picture: its logo or a screenshot."),
+  ],
+  collect: [
+    "List only plugins the business made or runs itself, with its own words for each. Never add a plugin the business did not name.",
+    "Use each plugin's own page as its link: its page on BizPlug (https://www.bizplug.ai/plugins/<industry>/<name>), its listing in a directory, or the business's own page about it.",
+  ],
+};
+
 // Coworking (`visits` in industry-functions.ts): the locations Book a tour and Day pass work from, from plugin
 // version 0.22.0 (visits.ts). Tours run at a location unless it says no; a day pass is sold only where it says yes.
 const locationsDataset: Dataset = {
@@ -1076,6 +1097,7 @@ export function dataSpec(industry: string): PluginDataSpec | null {
       // 0.62.0: the collections the industry defines in its file, one data file each.
       ...(fn.collections ?? []).map(collectionDataset),
       socialDataset(ex),
+      ownPluginsDataset,
     ],
     never: [...BASE_NEVER, ...(INDUSTRY_NOTES[industry] ?? []), ...(fn.note ? [`The plugin's own rule: ${fn.note}`] : [])],
   };
