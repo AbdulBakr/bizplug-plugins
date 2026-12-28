@@ -173,10 +173,11 @@ By opening a pull request you agree that your contribution is published under th
 
 Not on GitHub? Use the forms instead: [Propose a card theme](https://github.com/msg2ai/bizplug-plugins/issues/new?template=card-theme.yml), [Propose a menu layout](https://github.com/msg2ai/bizplug-plugins/issues/new?template=menu-layout.yml), or https://www.bizplug.ai/marketplace#submit for a plugin. Questions: info@bizplug.ai.
 
-## Version 0.203.0
+## Version 0.204.0
 
 All 98 plugins share one version. What changed in each:
 
+- **0.204.0** (27 December 2026): After a question is sent to the chat, the card says where the answer is on a phone or a computer.
 - **0.203.0** (27 December 2026): Plugins on BizPlug: the listed businesses' plugins in one card, where the BizPlug team switches it on.
 - **0.202.0** (27 December 2026): Our plugins: list your other plugins in your card.
 - **0.201.0** (25 December 2026): Ready questions about a watch, a diamond or a piece of jewelry, and a button that shows its question was sent.

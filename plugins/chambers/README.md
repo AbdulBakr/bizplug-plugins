@@ -1,6 +1,6 @@
 # BizPlug Chambers of Commerce & Business Associations
 
-Version 0.203.0. Chamber information, membership enquiries and member businesses for chambers of commerce & business associations businesses.
+Version 0.204.0. Chamber information, membership enquiries and member businesses for chambers of commerce & business associations businesses.
 
 - Main function: Chamber information, membership enquiries and member businesses
 - MCP server URL: `https://mcp.bizplug.ai/plugin/chambers` (streamable HTTP, no sign-in)
@@ -45,6 +45,7 @@ Version 0.203.0. Chamber information, membership enquiries and member businesses
 
 The versions that changed something for this plugin. A version that only brought another industry something is left out.
 
+- **0.204.0** (27 December 2026): After a question is sent to the chat, the card says where the answer is on a phone or a computer.
 - **0.202.0** (27 December 2026): Our plugins: list your other plugins in your card.
 - **0.201.0** (25 December 2026): A button that sends a question to the chat shows that it was sent.
 - **0.186.0** (23 December 2026): Chambers: visitors find the membership level that fits them, get matched to members by what they need and offer, and meet a member of the week.

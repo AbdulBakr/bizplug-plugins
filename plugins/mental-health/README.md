@@ -1,6 +1,6 @@
 # BizPlug Mental Health & Therapy
 
-Version 0.203.0. Request an intake or session for mental health & therapy businesses.
+Version 0.204.0. Request an intake or session for mental health & therapy businesses.
 
 - Main function: Request an intake or session
 - MCP server URL: `https://mcp.bizplug.ai/plugin/mental-health` (streamable HTTP, no sign-in)
@@ -37,6 +37,7 @@ Version 0.203.0. Request an intake or session for mental health & therapy busine
 
 The versions that changed something for this plugin. A version that only brought another industry something is left out.
 
+- **0.204.0** (27 December 2026): After a question is sent to the chat, the card says where the answer is on a phone or a computer.
 - **0.202.0** (27 December 2026): Our plugins: list your other plugins in your card.
 - **0.201.0** (25 December 2026): A button that sends a question to the chat shows that it was sent.
 - **0.184.0** (22 December 2026): Choose which options your menu offers in ChatGPT and Claude: all of them are on, and you take out or put back any of them.

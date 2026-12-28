@@ -1,6 +1,6 @@
 # BizPlug Estate Planning
 
-Version 0.203.0. Book an estate planning consultation for estate planning businesses.
+Version 0.204.0. Book an estate planning consultation for estate planning businesses.
 
 - Main function: Book an estate planning consultation
 - MCP server URL: `https://mcp.bizplug.ai/plugin/estate-planning` (streamable HTTP, no sign-in)
@@ -41,6 +41,7 @@ Version 0.203.0. Book an estate planning consultation for estate planning busine
 
 The versions that changed something for this plugin. A version that only brought another industry something is left out.
 
+- **0.204.0** (27 December 2026): After a question is sent to the chat, the card says where the answer is on a phone or a computer.
 - **0.202.0** (27 December 2026): Our plugins: list your other plugins in your card.
 - **0.201.0** (25 December 2026): A button that sends a question to the chat shows that it was sent.
 - **0.199.0** (25 December 2026): Prices in your lists show with your currency.

@@ -1,6 +1,6 @@
 # BizPlug Startup Ecosystem Hubs
 
-Version 0.203.0. Programs, events and resources for founders for startup ecosystem hubs businesses.
+Version 0.204.0. Programs, events and resources for founders for startup ecosystem hubs businesses.
 
 - Main function: Programs, events and resources for founders
 - MCP server URL: `https://mcp.bizplug.ai/plugin/startup-ecosystem-hubs` (streamable HTTP, no sign-in)
@@ -49,6 +49,7 @@ Version 0.203.0. Programs, events and resources for founders for startup ecosyst
 
 The versions that changed something for this plugin. A version that only brought another industry something is left out.
 
+- **0.204.0** (27 December 2026): After a question is sent to the chat, the card says where the answer is on a phone or a computer.
 - **0.202.0** (27 December 2026): Our plugins: list your other plugins in your card.
 - **0.201.0** (25 December 2026): A button that sends a question to the chat shows that it was sent.
 - **0.198.0** (25 December 2026): The picture on an item's own page shows whole and fits the card.

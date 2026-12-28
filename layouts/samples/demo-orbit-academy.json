@@ -44,6 +44,7 @@
     "assistantAsk": true,
     "itemAsks": {},
     "askFeedback": true,
+    "askWhere": true,
     "askedNotes": true,
     "askPanel": true,
     "followCards": true,

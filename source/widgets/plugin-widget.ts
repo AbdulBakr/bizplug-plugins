@@ -362,7 +362,7 @@ button.mwi{cursor:pointer}button.mwi:hover,button.mwi:focus-visible{background:v
 .sent p{color:var(--muted);font-size:13px}
 .askhint .askdown{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:600;font-size:14px}
 .askhint .arrow{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:999px;color:var(--ink);background:linear-gradient(110deg,var(--a1),var(--a2));animation:askdown 1.4s ease-in-out infinite}
-@keyframes askdown{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@keyframes askdown{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}@keyframes askleft{0%,100%{transform:translateX(0)}50%{transform:translateX(-4px)}}
 @media (prefers-reduced-motion:reduce){.askhint .arrow{animation:none}}
 .note{color:var(--muted);font-size:12px;margin-top:10px}
 label.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6px 0}label.check input{width:auto;min-height:0;margin:2px 0 0;flex:none}
@@ -562,7 +562,7 @@ label.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6p
 .askgrid.one{grid-template-columns:1fr}.askbox .askgrid.one .q{color:var(--ink);background:linear-gradient(110deg,var(--a1),var(--a2));border-color:transparent;text-align:center}
 .askfb :is([data-ask],[data-ask-own],[data-sprompt],[data-mask],[data-act="askit"],[data-act="askq"],[data-act="task"]):active{scale:.97;filter:brightness(.88)}
 .askfb button{transition:scale .12s,filter .12s}.askfb button.asksent.asksent,.askfb .askbox .askgrid .q.asksent{color:var(--ink);background:linear-gradient(110deg,var(--a1),var(--a2));border-color:transparent;opacity:1;cursor:default;text-align:center;justify-content:center}.askfb .askdone::after{content:" \\2713";color:var(--a2);font-weight:700}.askfb .askgrid.one .askdone::after,.askfb .primary.askdone::after{color:inherit}
-.asknote{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;font-weight:600;text-align:start}.asknote .arrow{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:999px;color:var(--ink);background:linear-gradient(110deg,var(--a1),var(--a2));animation:askdown 1.4s ease-in-out infinite}
+.asknote{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;font-weight:600;text-align:start}.asknote.where{align-items:flex-start;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--a1) 10%,transparent);font-weight:500;line-height:1.4}.asknote.where b{font-weight:700}.asknote.where.left .arrow{animation-name:askleft}.asknote .arrow{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:999px;color:var(--ink);background:linear-gradient(110deg,var(--a1),var(--a2));animation:askdown 1.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.askfb button{transition:none}.asknote .arrow{animation:none}}
 button.tlink{all:unset;cursor:pointer;color:var(--a2);font-weight:600;text-decoration:underline;overflow-wrap:anywhere}
 .drow{display:flex;gap:14px;align-items:center}button.srow{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}button.srow.on{border-color:var(--a2);box-shadow:0 0 0 1px var(--a2) inset}.drow img{flex:none;width:96px;height:96px;object-fit:cover;border-radius:12px}.drow .dtx{flex:1;min-width:0}.drow .pr{color:var(--a2)}
@@ -973,9 +973,22 @@ function askSent(b, again) {
   document.querySelectorAll("[data-asknote]").forEach((n) => n.remove());
   const n = document.createElement("div"), full = curMode() === "fullscreen";
   n.className = "asknote"; n.setAttribute("data-asknote", ""); n.setAttribute("role", "status");
-  n.innerHTML = (full ? "" : '<span class="arrow" aria-hidden="true">\u2193</span> ') + "<span>" + esc(tr(full ? "The answer appears in the chat." : "The answer appears in the chat below this card.")) + "</span>";
+  const at = p().askWhere ? askPlace() : null;
+  if (at) { n.classList.add("where"); if (at.side) n.classList.add(at.side); n.innerHTML = '<span class="arrow" aria-hidden="true">' + at.arrow + '</span><span><b>' + esc(tr(at.head)) + "</b> " + esc(tr(at.text)) + "</span>"; }
+  else n.innerHTML = (full ? "" : '<span class="arrow" aria-hidden="true">\u2193</span> ') + "<span>" + esc(tr(full ? "The answer appears in the chat." : "The answer appears in the chat below this card.")) + "</span>";
   (b.closest(".askgrid,.act-asks-grid,.find,.qs,.actions,.act-buttons") || b).after(n);
   setTimeout(() => { b.innerHTML = own; b.disabled = false; b.style.minWidth = b.style.minHeight = ""; b.classList.remove("asksent"); b.classList.add("askdone"); }, left);
+}
+// 0.204.0 (askWhere): the note says where the answer is for this device and this view of the card. On a phone in
+// ChatGPT, full screen shows the answer over the card above the message box (phoneFull), inline below the card. On a
+// computer the card floats at the top of the chat (askOwn asks for it, state.mode says so before ChatGPT does) with the
+// answer below it, or in full screen the chat is on the left. Claude's own layouts are not known, so it gets the chat.
+function askPlace() {
+  const mode = curMode(), full = mode === "fullscreen", chatgpt = Boolean(oa());
+  if (chatgpt && onPhone()) return full ? { arrow: "\u2193", side: "down", head: "On your phone:", text: "the answer shows over this card, just above the message box." } : { arrow: "\u2193", side: "down", head: "On your phone:", text: "scroll down, the answer appears in the chat below this card." };
+  if (full) return chatgpt ? { arrow: "\u2190", side: "left", head: "On your computer:", text: "the answer appears in the chat on the left." } : { arrow: "\u2193", side: "", head: "Sent.", text: "The answer appears in the chat." };
+  if (chatgpt && (mode === "pip" || state.mode === "pip")) return { arrow: "\u2193", side: "down", head: "On your computer:", text: "this card stays at the top of the chat, and the answer appears in the chat below it." };
+  return { arrow: "\u2193", side: "down", head: chatgpt ? "On your computer:" : "Sent.", text: "The answer appears in the chat below this card." };
 }
 function askAgain(app) {
   document.documentElement.classList.toggle("askfb", Boolean(p() && p().askFeedback));

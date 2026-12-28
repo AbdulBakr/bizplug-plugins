@@ -1,6 +1,6 @@
 # BizPlug Newsletters & Publications
 
-Version 0.203.0. Read, search and act on a newsletter for newsletters & publications businesses.
+Version 0.204.0. Read, search and act on a newsletter for newsletters & publications businesses.
 
 - Main function: Read, search and act on a newsletter
 - MCP server URL: `https://mcp.bizplug.ai/plugin/newsletters` (streamable HTTP, no sign-in)
@@ -46,6 +46,7 @@ Version 0.203.0. Read, search and act on a newsletter for newsletters & publicat
 
 The versions that changed something for this plugin. A version that only brought another industry something is left out.
 
+- **0.204.0** (27 December 2026): After a question is sent to the chat, the card says where the answer is on a phone or a computer.
 - **0.202.0** (27 December 2026): Our plugins: list your other plugins in your card.
 - **0.201.0** (25 December 2026): A button that sends a question to the chat shows that it was sent.
 - **0.186.0** (23 December 2026): Chambers: visitors find the membership level that fits them, get matched to members by what they need and offer, and meet a member of the week.

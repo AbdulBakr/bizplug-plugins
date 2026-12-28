@@ -9,6 +9,7 @@ import { capOf, type MemberWords } from "@/lib/member-words";
 import type { CollectionDef } from "@/lib/collections";
 import { industries, getIndustry } from "@/lib/industries";
 import { getFunction, type Engine } from "@/lib/industry-functions";
+import { ownPluginNotes } from "@/lib/own-plugins";
 import { exampleFor, type IndustryExample } from "@/lib/plugin-examples";
 import { siteConfig } from "@/lib/seo";
 
@@ -1266,5 +1267,10 @@ export function validateCsv(d: Dataset, text: string): ValidationResult {
       }
     }
   });
+  // 0.202.0 (`ownPlugins`): the rows and pictures the card leaves out, named here so they do not go missing unseen.
+  if (d.id === "plugins") {
+    const at = (r: string[], key: string) => (r[header.indexOf(key)] ?? "").trim();
+    warnings.push(...ownPluginNotes(body.slice(0, d.maxRows).map((r, i) => ({ line: i + 2, name: at(r, "name"), link: at(r, "link"), picture: at(r, "picture") }))));
+  }
   return { ok: errors.length === 0, rows: body.length, errors: errors.slice(0, 20).concat(errors.length > 20 ? [`…and ${errors.length - 20} more.`] : []), warnings };
 }

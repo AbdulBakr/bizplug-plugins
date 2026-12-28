@@ -1,6 +1,6 @@
 # BizPlug Education & Schools
 
-Version 0.203.0. Book campus visits and info sessions for education & schools businesses.
+Version 0.204.0. Book campus visits and info sessions for education & schools businesses.
 
 - Main function: Book campus visits and info sessions
 - MCP server URL: `https://mcp.bizplug.ai/plugin/education` (streamable HTTP, no sign-in)
@@ -41,6 +41,7 @@ Version 0.203.0. Book campus visits and info sessions for education & schools bu
 
 The versions that changed something for this plugin. A version that only brought another industry something is left out.
 
+- **0.204.0** (27 December 2026): After a question is sent to the chat, the card says where the answer is on a phone or a computer.
 - **0.202.0** (27 December 2026): Our plugins: list your other plugins in your card.
 - **0.201.0** (25 December 2026): A button that sends a question to the chat shows that it was sent.
 - **0.196.0** (25 December 2026): Lessons: the Academy menu layout opens on the next lesson, then the stars, the favorites and big course covers.
