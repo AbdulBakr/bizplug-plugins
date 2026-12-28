@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>The Square adapter, to try out</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body class="table">
+    <header>
+      <h1 id="shop"></h1>
+      <p><b id="clock"></b> at the shop <button data-later="10">10 minutes later</button> <button data-later="60">An hour later</button></p>
+      <form action="/disconnect"><button>Disconnect</button></form>
+    </header>
+    <div class="columns">
+      <section class="customer" aria-label="The customer's phone">
+        <div role="tablist">
+          <button role="tab" id="tab-chat" aria-controls="chat" aria-selected="true">The chat</button>
+          <button role="tab" id="tab-order" aria-controls="order" aria-selected="false" disabled>The order's page</button>
+        </div>
+        <div class="phone">
+          <iframe id="chat" src="/phone" title="The customer's chat"></iframe>
+          <iframe id="order" title="The payment page, then the order's page" hidden></iframe>
+        </div>
+        <p>
+          <label>The phone speaks
+            <select id="language">
+              <option value="">your browser's language</option>
+              <option value="en">English</option>
+              <option value="fr">French</option>
+              <option value="es">Spanish</option>
+              <option value="ja">Japanese</option>
+            </select>
+          </label>
+        </p>
+      </section>
+      <section class="counter" aria-label="The shop">
+        <h2>At the counter</h2>
+        <p id="waiting"></p>
+        <ol id="tickets"></ol>
+        <details>
+          <summary>Change prices and stock in Square</summary>
+          <p>What you change here counts at once, also for somebody who has a price already.</p>
+          <ul id="goods" class="rows"></ul>
+        </details>
+      </section>
+      <section class="wire" aria-label="The calls">
+        <h2>What was asked</h2>
+        <label class="tick"><input type="checkbox" id="silent" /> <span>Square does not answer</span></label>
+        <ol id="calls"></ol>
+      </section>
+    </div>
+    <script type="module" src="/table.js"></script>
+  </body>
+</html>

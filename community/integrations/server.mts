@@ -4,7 +4,7 @@
  *
  *   under <ADAPTER_BASE_URL>/<id>, by contract:
  *   stay/1      /guesty, /hospitable, /lodgify, /smoobu, /beds24, /hostaway, /cloudbeds, /channex, /ownerrez, /hostfully, /apaleo, /mews, /direct-api
- *   order/1     /tilby, /shopify, /woocommerce, /foodics, /loyverse, /clover, /lightspeed-restaurant, /bigcommerce, /odoo
+ *   order/1     /tilby, /shopify, /woocommerce, /foodics, /loyverse, /clover, /lightspeed-restaurant, /square, /bigcommerce, /odoo
  *   table/1     /tilby-tables, /resos
  *   appt/1      /calcom, /simplybook, /acuity, /calendly, /zoho-bookings, /hubspot-meetings, /mindbody, /zenoti, /boulevard, /vagaro, /nexhealth, /opendental, /dentally
  *   quote/1     /jobber, /servicem8
@@ -20,9 +20,10 @@
  *   node server.mts            with the variables in kit/README.md (Deploy); ADAPTERS=lodgify,guesty runs fewer
  *
  * An adapter that needs settings of its own to start (Jobber: JOBBER_CLIENT_ID, JOBBER_CLIENT_SECRET and a durable
- * STORE_URL; Open Dental: OPENDENTAL_DEVELOPER_KEY; Mindbody: MINDBODY_API_KEY; each README names its own) is skipped
- * with a log line when they are missing, so it never stops the others; named in ADAPTERS, a missing setting stops the
- * start instead (kit/src/server.ts: `needs`).
+ * STORE_URL; Square: SQUARE_APPLICATION_ID, SQUARE_APPLICATION_SECRET and a durable STORE_URL; Open Dental:
+ * OPENDENTAL_DEVELOPER_KEY; Mindbody: MINDBODY_API_KEY; each README names its own) is skipped with a log line when they
+ * are missing, so it never stops the others; named in ADAPTERS, a missing setting stops the start instead
+ * (kit/src/server.ts: `needs`).
  *
  * An adapter alone, at the root of its own address, is `node <industry>/<id>/src/server.ts`.
  */
@@ -54,6 +55,7 @@ import { foodics } from "./restaurants/foodics/src/orders.ts";
 import { adapter as loyverse } from "./restaurants/loyverse/src/app.ts";
 import { adapter as clover } from "./restaurants/clover/src/app.ts";
 import { adapter as lightspeedRestaurant } from "./restaurants/lightspeed-restaurant/src/app.ts";
+import { adapter as square } from "./restaurants/square/src/app.ts";
 import { bigcommerce } from "./retail/bigcommerce/src/orders.ts";
 import { odoo } from "./retail/odoo/src/orders.ts";
 import { adapter as resos } from "./restaurants/resos/src/app.ts";
@@ -97,6 +99,7 @@ await main([
   loyverse,
   clover,
   lightspeedRestaurant,
+  square,
   bigcommerce,
   odoo,
   resos,

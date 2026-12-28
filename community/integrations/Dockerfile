@@ -62,6 +62,8 @@ COPY restaurants/clover/package.json restaurants/clover/
 COPY restaurants/clover/src restaurants/clover/src
 COPY restaurants/lightspeed-restaurant/package.json restaurants/lightspeed-restaurant/
 COPY restaurants/lightspeed-restaurant/src restaurants/lightspeed-restaurant/src
+COPY restaurants/square/package.json restaurants/square/
+COPY restaurants/square/src restaurants/square/src
 COPY retail/bigcommerce/package.json retail/bigcommerce/
 COPY retail/bigcommerce/src retail/bigcommerce/src
 COPY retail/odoo/package.json retail/odoo/
