@@ -14,7 +14,7 @@ import { LESSON_TOOL_DEFS, LESSON_TOOLS, LESSONS_OPTION } from "@/lib/lessons";
 import { RESERVATION_FORM, RESERVE_OPTION } from "@/lib/reservations";
 import { mcpHosts } from "@/lib/deploy-env";
 
-export const PLUGIN_VERSION = "0.204.0"; // versions and their notes: plugin-versions.ts
+export const PLUGIN_VERSION = "0.206.0"; // versions and their notes: plugin-versions.ts
 /** 0.91.0 (`organiserContact`): the Contact option of an event guide. */
 export const ORGANISER_CONTACT = { title: "Contact the organiser", example: "How do I contact the organiser?" };
 /** Where plugins answer in production: mcp.bizplug.ai, or dev-mcp-prod / test-mcp-prod in those environments (deploy-env.ts). */
@@ -44,7 +44,7 @@ export type PluginTestCase = { prompt: string; expect: string; shouldTrigger: bo
 
 /** One option of a plugin's menu: what show_menu returns in ChatGPT and what the plugin pages list. */
 /** `kind` tells the ChatGPT card (widgets/plugin-widget.ts) which inputs the option asks for. */
-export type MenuKind = "allplugins" | "plugins" | "activity" | "learn" | "mealplan" | "reserve" | "dishes" | "lookup" | "request" | "question" | "status" | "contact" | "members" | "features" | "pricing" | "guides" | "support" | "agenda" | "speakers" | "exhibitors" | "enquiry" | "account" | "tour" | "daypass" | "membership" | "committees" | "news" | "social" | "forms" | "customform" | "directoffer" | "explore" | "plan" | "area" | "house" | "match" | "homes" | "trips" | "mytrip" | "tickets" | "myreg" | "survey" | "collection" | "shortlist" | "meet" | "meeting" | "mycal";
+export type MenuKind = "waassistant" | "allplugins" | "plugins" | "activity" | "learn" | "mealplan" | "reserve" | "dishes" | "lookup" | "request" | "question" | "status" | "contact" | "members" | "features" | "pricing" | "guides" | "support" | "agenda" | "speakers" | "exhibitors" | "enquiry" | "account" | "tour" | "daypass" | "membership" | "committees" | "news" | "social" | "forms" | "customform" | "directoffer" | "explore" | "plan" | "area" | "house" | "match" | "homes" | "trips" | "mytrip" | "tickets" | "myreg" | "survey" | "collection" | "shortlist" | "meet" | "meeting" | "mycal";
 /**
  * `only`: on a software plugin (industry-functions.ts `software`), the option belongs to the menu from plugin
  * 0.15.0 ("software") or to the menu before it ("legacy"); plugin-mcp.ts shows the one a business's version has.
@@ -254,6 +254,10 @@ function buildMenu(i: Industry, fn: IndustryFunction): MenuOption[] {
       legacy(step(1)),
       legacy(question),
       step(2),
+      // 0.202.0 and 0.203.0 on a software plugin too: its own plugins and the listed businesses' plugins, each shown
+      // only where plugin-mcp.ts finds them (a version with the flag, and a list or the team's switch).
+      { tool: "get_business_info", kind: "plugins", title: "Our plugins", description: "The business's other plugins, each with what it does and a button that opens its page.", example: "Which other plugins has the business made?" },
+      { tool: "get_business_info", kind: "allplugins", title: "Plugins on BizPlug", description: "The plugins of the businesses listed in BizPlug's business directory: search them or pick an industry, and open one's page.", example: "Which plugins on BizPlug are for restaurants?" },
       { tool: "get_contact", kind: "contact", title: "Contact", description: "Email, website, and the support and status pages.", example: "How do I contact the team?", only: "software" },
       legacy({ tool: "get_contact", kind: "contact", title: "Contact the business", description: "Phone, email, website and opening hours.", example: "How do I contact the business?" }),
     ];
@@ -269,6 +273,8 @@ function buildMenu(i: Industry, fn: IndustryFunction): MenuOption[] {
       // 0.84.0: who to meet, after the lists it ranks. plugin-mcp.ts shows it only on a version with the flag.
       { tool: MEET_TOOL, kind: "meet", title: "Who should I meet?", description: "Say what you look for: the exhibitors, sponsors and speakers whose published entries mention it, with why.", example: "Who should I meet if I need LED screens for a product launch?", only: "show" },
       { tool: SHOW_TOOLS.enquiry, kind: "enquiry", title: "Send an enquiry", description: "Ask the organisers about exhibiting, sponsoring, visiting or speaking. The team replies by email.", example: "I'd like to exhibit next year", only: "show" },
+      // 0.205.0 (event-assistant.ts): the event's WhatsApp assistant, shown only where the organiser saved it (plugin-mcp.ts).
+      { tool: "get_contact", kind: "waassistant", title: "WhatsApp assistant", description: "Continue on WhatsApp with the event's own assistant: what it offers, and a button that opens WhatsApp to join it.", example: "How do I join the event's WhatsApp assistant?", only: "show" },
       venue(step(0)),
       venue(step(1)),
       venue(question),

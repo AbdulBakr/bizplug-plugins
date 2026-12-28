@@ -61,6 +61,10 @@
     "noun": "class",
     "needsContact": true,
     "theme": null,
+    "fonts": {
+      "own": {},
+      "theme": {}
+    },
     "learn": {
       "only": true,
       "fav": true,

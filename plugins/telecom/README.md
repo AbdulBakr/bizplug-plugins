@@ -1,6 +1,6 @@
 # BizPlug Telecom & ISPs
 
-Version 0.204.0. Compare plans and request service for telecom & isps businesses.
+Version 0.206.0. Compare plans and request service for telecom & isps businesses.
 
 - Main function: Compare plans and request service
 - MCP server URL: `https://mcp.bizplug.ai/plugin/telecom` (streamable HTTP, no sign-in)
@@ -37,6 +37,7 @@ Version 0.204.0. Compare plans and request service for telecom & isps businesses
 
 The versions that changed something for this plugin. A version that only brought another industry something is left out.
 
+- **0.206.0** (28 December 2026): Choose the fonts of your card: one for headings and one for text.
 - **0.204.0** (27 December 2026): After a question is sent to the chat, the card says where the answer is on a phone or a computer.
 - **0.202.0** (27 December 2026): Our plugins: list your other plugins in your card.
 - **0.201.0** (25 December 2026): A button that sends a question to the chat shows that it was sent.

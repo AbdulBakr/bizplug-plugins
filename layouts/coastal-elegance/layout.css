@@ -1,5 +1,5 @@
 /* Coastal Elegance. Arrangement only:every colour is the card's theme (--a1, --atext, --fg, --muted, --line, --card, --bg). */
-.lay-coastal-elegance{container:lay-ce / inline-size;--serif:ui-serif, "Iowan Old Style", Georgia, "Times New Roman", serif;--mist:color-mix(in srgb, var(--a1) 11%, var(--bg));--edge:color-mix(in srgb, var(--fg) 15%, transparent);--gut:20px;--r:13px;font-size:15px;line-height:1.5;color:var(--fg)}
+.lay-coastal-elegance{container:lay-ce / inline-size;--serif:var(--fh, ui-serif, "Iowan Old Style", Georgia, "Times New Roman", serif);--mist:color-mix(in srgb, var(--a1) 11%, var(--bg));--edge:color-mix(in srgb, var(--fg) 15%, transparent);--gut:20px;--r:13px;font-size:15px;line-height:1.5;color:var(--fg)}
 .lay-coastal-elegance .ce-root{background:var(--bg)}
 .lay-coastal-elegance button:not(:where(.lay-coastal-elegance-inner *)){font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;text-align:start;cursor:pointer;line-height:1.35}
 .lay-coastal-elegance button:disabled:not(:where(.lay-coastal-elegance-inner *)){opacity:.4;cursor:default}
@@ -241,7 +241,7 @@
 .lay-coastal-elegance .ce-ri{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--mist);color:var(--atext)}
 .lay-coastal-elegance .ce-arearow{margin-top:28px}
 /* The card's own screens inside the frame:the same serif, square buttons, day bars and lists */
-.lay-coastal-elegance-inner .bar-top h3,.lay-coastal-elegance-inner .hfit{font:500 1.6rem/1.14 ui-serif, "Iowan Old Style", Georgia, serif;letter-spacing:-.03em}
+.lay-coastal-elegance-inner .bar-top h3,.lay-coastal-elegance-inner .hfit{font:500 1.6rem/1.14 var(--fh, ui-serif, "Iowan Old Style", Georgia, serif);letter-spacing:-.03em}
 .lay-coastal-elegance-inner .primary,.lay-coastal-elegance-inner .btn{border-radius:10px;font-weight:600;box-sizing:border-box}
 .lay-coastal-elegance-inner .primary,.lay-coastal-elegance-inner .btn.go{background:var(--a1);color:var(--ink)}
 .lay-coastal-elegance-inner .btn.go{border:1px solid transparent}
@@ -265,10 +265,17 @@
 .lay-coastal-elegance .ce-pop .dates-in{max-width:620px}
 .lay-coastal-elegance-inner .cd.start,.lay-coastal-elegance-inner .cd.end{background:var(--a1)}
 .lay-coastal-elegance-inner .cday{margin-top:20px;padding:0;border:0;background:none}
-.lay-coastal-elegance-inner .cday .cdh{padding:13px 17px;border-radius:10px;background:color-mix(in srgb, var(--a1) 11%, var(--bg));font:500 1.2rem/1.2 ui-serif, "Iowan Old Style", Georgia, serif;letter-spacing:-.02em;color:var(--fg)}
+.lay-coastal-elegance-inner .cday .cdh{padding:13px 17px;border-radius:10px;background:color-mix(in srgb, var(--a1) 11%, var(--bg));font:500 1.2rem/1.2 var(--fh, ui-serif, "Iowan Old Style", Georgia, serif);letter-spacing:-.02em;color:var(--fg)}
 .lay-coastal-elegance-inner .cslot{padding:16px 10px;border-top:0;border-bottom:1px solid var(--line)}
+/* The plan's rows as a timeline: the part of the day small caps beside a dotted rule, a place's actions quiet
+   square buttons, a saved one in the heart's red. */
+.lay-coastal-elegance-inner .cslot small{font-size:.66rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--atext)}
+.lay-coastal-elegance-inner .cslot>div{position:relative;border-left:1px solid var(--line);padding-left:16px}
+.lay-coastal-elegance-inner .cslot>div::before{content:"";position:absolute;left:-3.5px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--a1)}
+.lay-coastal-elegance-inner .cslot .acts .link{padding:4px 11px;border:1px solid var(--line);border-radius:9px;font-size:.8rem;text-decoration:none}
+.lay-coastal-elegance-inner .cslot .acts [data-tsave],.lay-coastal-elegance-inner .cslot .acts [data-tsave].on{color:#c84c51}
 .lay-coastal-elegance-inner .ldesc{margin:0;font-size:1rem;line-height:1.7}
-.lay-coastal-elegance-inner .lofh{margin-top:24px;font:500 1.45rem/1.2 ui-serif, "Iowan Old Style", Georgia, serif;letter-spacing:-.03em;color:var(--fg)}
+.lay-coastal-elegance-inner .lofh{margin-top:24px;font:500 1.45rem/1.2 var(--fh, ui-serif, "Iowan Old Style", Georgia, serif);letter-spacing:-.03em;color:var(--fg)}
 .lay-coastal-elegance-inner .ldesc .loffers{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:12px;font-size:.95rem}
 .lay-coastal-elegance-inner .chouse{border-radius:0;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 2px}
 .lay-coastal-elegance .ce-prose h2{margin-bottom:10px}

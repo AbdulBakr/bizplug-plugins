@@ -16,13 +16,13 @@ const read = (f: string) => (existsSync(join(folder, f)) ? readFileSync(join(fol
 const meta = JSON.parse(read("layout.json") || "{}");
 const id = meta.id || basename(folder);
 // The same wrapper the card puts around every layout package.
-const code = `LAYOUTS[${JSON.stringify(id)}] = (function () {\n"use strict";\n${read("layout.js")}\nreturn { render: render, own: ${meta.ownHeader ? "true" : "false"}, foot: ${meta.ownFooter ? "true" : "false"}, inner: ${meta.inner ? "true" : "false"}, shell: ${meta.shell ? "true" : "false"}, lessons: ${meta.lessons ? "true" : "false"} };\n})();`;
+const code = `LAYOUTS[${JSON.stringify(id)}] = (function () {\n"use strict";\n${read("layout.js")}\nreturn { render: render, own: ${meta.ownHeader ? "true" : "false"}, foot: ${meta.ownFooter ? "true" : "false"}, inner: ${meta.inner ? "true" : "false"}, shell: ${meta.shell ? "true" : "false"}, lessons: ${meta.lessons ? "true" : "false"}, fonts: ${JSON.stringify(meta.fonts || {})} };\n})();`;
 const card = readFileSync(join(here, "card.html"), "utf8")
   .replace("const LAYOUTS = {};", () => "const LAYOUTS = {};\n" + code)
   .replace("</style>", () => read("layout.css") + "</style>");
 for (const file of readdirSync(join(here, "samples")).filter((f) => f.endsWith(".json"))) {
   const data = JSON.parse(readFileSync(join(here, "samples", file), "utf8"));
-  data.plugin = { ...data.plugin, layout: id, bound: true };
+  data.plugin = { ...data.plugin, layout: id, bound: true, fonts: { own: {}, theme: {} } };
   for (const mode of ["dark", "light"]) {
     const host = `window.openai = { toolOutput: ${JSON.stringify(data)}, theme: "${mode}", widgetState: null, setWidgetState() {}, openExternal() {}, sendFollowUpMessage() {}, notifyIntrinsicHeight() {}, callTool: async () => { throw new Error("preview"); } };`;
     const out = join(folder, `preview-${file.replace(/\.json$/, "")}-${mode}.html`);

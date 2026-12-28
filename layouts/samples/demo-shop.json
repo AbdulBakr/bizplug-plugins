@@ -109,6 +109,10 @@
     "noun": "product",
     "needsContact": true,
     "theme": null,
+    "fonts": {
+      "own": {},
+      "theme": {}
+    },
     "confirmSend": true,
     "layoutInner": true,
     "layoutShell": true,

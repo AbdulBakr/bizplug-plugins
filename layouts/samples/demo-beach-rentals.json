@@ -356,6 +356,10 @@
       "bg": "#071a2b",
       "glow": "rgba(103,232,249,.14)"
     },
+    "fonts": {
+      "own": {},
+      "theme": {}
+    },
     "banner": "https://www.bizplug.ai/banner/vacation-rentals/demo-beach-rentals?v=2fc6abb918",
     "pictures": {
       "lookup": "https://www.bizplug.ai/banner/vacation-rentals/demo-beach-rentals?part=option&k=lookup&v=9ab2f4ef2c",

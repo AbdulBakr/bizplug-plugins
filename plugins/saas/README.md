@@ -1,6 +1,6 @@
 # BizPlug SaaS & Software
 
-Version 0.204.0. Book a product demo for saas & software businesses.
+Version 0.206.0. Book a product demo for saas & software businesses.
 
 - Main function: Book a product demo
 - MCP server URL: `https://mcp.bizplug.ai/plugin/saas` (streamable HTTP, no sign-in)
@@ -15,6 +15,8 @@ Version 0.204.0. Book a product demo for saas & software businesses.
 - **Support**: Send a question or a problem to the support team, and check it later with its reference.
 - **Book a demo**: See the open times for a demo and ask for one. The team confirms it by email.
 - **Request status**: Check a request with its reference.
+- **Our plugins**: The business's other plugins, each with what it does and a button that opens its page.
+- **Plugins on BizPlug**: The plugins of the businesses listed in BizPlug's business directory: search them or pick an industry, and open one's page.
 - **Contact**: Email, website, and the support and status pages.
 
 ## Tools
@@ -39,6 +41,7 @@ Version 0.204.0. Book a product demo for saas & software businesses.
 
 The versions that changed something for this plugin. A version that only brought another industry something is left out.
 
+- **0.206.0** (28 December 2026): Choose the fonts of your card: one for headings and one for text.
 - **0.204.0** (27 December 2026): After a question is sent to the chat, the card says where the answer is on a phone or a computer.
 - **0.202.0** (27 December 2026): Our plugins: list your other plugins in your card.
 - **0.201.0** (25 December 2026): A button that sends a question to the chat shows that it was sent.

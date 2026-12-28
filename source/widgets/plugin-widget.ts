@@ -54,6 +54,7 @@ import { brand } from "@/lib/brand";
 import { siteConfig, siteOrigins } from "@/lib/seo";
 import { CARD_IMAGE_ORIGINS } from "@/lib/profile-store";
 import { PROGRESS_CSS } from "@/lib/card-progress";
+import { CARD_FONTS, cleanFonts } from "@/lib/card-themes";
 import { LESSON_CSS, LESSON_JS } from "@/lib/widgets/lesson-card";
 import { LAYOUT_PACKAGES, type LayoutPackage } from "@/lib/layouts.generated";
 import { ACTIVITY_RUNTIME_CSS, ACTIVITY_RUNTIME_JS, BUILT_ACTIVITIES, GAME_3D_JS, GAME_KIT_3D_JS, GAME_KIT_JS } from "@/lib/activities.generated";
@@ -82,6 +83,8 @@ const ICONS: Record<string, string> = {
   bed: '<path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>',
   // 0.202.0: Our plugins (own-plugins.ts): a plug.
   // 0.203.0: Plugins on BizPlug (all-plugins.ts): a grid of plugins.
+  // 0.205.0 (event-assistant.ts): the event's WhatsApp assistant, a chat bubble with a handset (our own drawing).
+  waassistant: '<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9.2 8.6c.3-.6.9-.6 1.2 0l.6 1.3c.1.3 0 .6-.2.8l-.5.5c.5 1.1 1.4 2 2.5 2.5l.5-.5c.2-.2.5-.3.8-.2l1.3.6c.6.3.6.9 0 1.2-.7.5-1.6.7-2.5.4-2-.7-3.6-2.3-4.3-4.3-.3-.9-.1-1.8.6-2.3z"/>',
   allplugins: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/>',
   plugins: '<path d="M9 2v6M15 2v6"/><path d="M6 8h12v4a6 6 0 0 1-12 0z"/><path d="M12 18v4"/>',
   social: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
@@ -152,7 +155,9 @@ const CSS = String.raw`
 :root{--ink:#0f1320;--fg:#f3f5fb;--muted:#a3aabd;--card:rgba(255,255,255,.05);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.1);--a1:#e8ebf3;--a2:#b9c2d8;--glow:rgba(185,194,216,.12);--bg:#0f1320;--atext:var(--a1)}
 :root[data-theme=light]{--fg:#0f1320;--muted:#5b6275;--card:#f5f7fb;--card2:#eaedf5;--line:rgba(15,19,32,.1);--bg:#ffffff;--atext:color-mix(in srgb,var(--a1) 45%,#0f1320)}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg);color:var(--fg);font:15px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,sans-serif}
+html,body{background:var(--bg);color:var(--fg);font:15px/1.4 var(--ft,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,sans-serif)}
+/* 0.206.0 (cardFonts, applyFonts): --ft is the chosen text font and --fh the chosen heading font; neither is set without a choice. */
+:root[data-fh] :is(h1,h2,h3,h4,.head .t,.lay-ask-id>b,.lay-app-nm>b,.lay-christmas-nm>b,.lay-gallery-nm>b,.lay-academy header>b){font-family:var(--fh)}
 #app{padding:18px;position:relative;overflow:hidden}
 /* 0.169.0 (phoneRoom): full screen on a phone. The card scrolls inside its own body, and its end clears ChatGPT's message box. */
 html.fsroom,html.fsroom body{height:100%}html.fsroom body{overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}html.fsroom #app{padding-bottom:calc(var(--safe-b,0px) + var(--room,150px))}
@@ -257,7 +262,7 @@ html.fsroom,html.fsroom body{height:100%}html.fsroom body{overflow-y:auto;oversc
 [data-style=sport] .btn,[data-style=sport] .primary{border-radius:8px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;font-size:12.5px}
 [data-style=sport] .tile,[data-style=sport] .it{border-radius:10px}
 :root[data-style=terminal],:root[data-theme=light][data-style=terminal]{--fg:color-mix(in srgb,var(--a1) 30%,#e6ffe9);--muted:color-mix(in srgb,var(--a1) 55%,#6b7d70);--card:color-mix(in srgb,var(--a1) 5%,transparent);--card2:color-mix(in srgb,var(--a1) 10%,transparent);--line:color-mix(in srgb,var(--a1) 32%,transparent);--atext:var(--a1);color-scheme:dark}
-[data-style=terminal],[data-style=terminal] body,[data-style=terminal] button,[data-style=terminal] input,[data-style=terminal] textarea,[data-style=terminal] select{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace!important;letter-spacing:.01em}
+[data-style=terminal],[data-style=terminal] body,[data-style=terminal] button,[data-style=terminal] input,[data-style=terminal] textarea,[data-style=terminal] select{font-family:var(--ftt,ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace)!important;letter-spacing:.01em}
 [data-style=terminal] body{text-shadow:0 0 5px color-mix(in srgb,var(--a1) 45%,transparent)}
 [data-style=terminal] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.22) 0,rgba(0,0,0,.22) 1px,transparent 1px,transparent 3px),radial-gradient(130% 100% at 50% 45%,transparent 60%,rgba(0,0,0,.55) 100%)}
 /* While a video plays, nothing is drawn over it and the menu beside it holds still: an overlay across the card, or
@@ -640,6 +645,38 @@ button.tlink{all:unset;cursor:pointer;color:var(--a2);font-weight:600;text-decor
 .cm p{font-size:13px;color:var(--muted);margin-top:6px}
 .plg{display:flex;gap:12px;align-items:flex-start}
 .plg .plgp{flex:none;width:56px;height:56px;border-radius:14px;overflow:hidden;background:var(--card2);display:grid;place-items:center;color:var(--atext)}
+/* 0.205.0 (event-assistant.ts): the event's WhatsApp assistant: a green banner across the card, a slim bar on the other screens, and its screen. */
+.wab{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;margin:18px 0 0;padding:14px 16px;border-radius:14px;background:#25d366;color:#062814;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.wab:focus-visible{outline:2px solid var(--a1);outline-offset:2px}
+.wab .wai{flex:none;width:42px;height:42px;border-radius:50%;background:#062814;color:#25d366;display:grid;place-items:center}
+.wab .wai svg,.wabar .wai svg,.wahead .wai svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wab .wat{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
+.wab .wat b{font-size:16px;line-height:1.25}
+.wab .wat span{font-size:13px;line-height:1.35;opacity:.9;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.wab .wago{flex:none;font-weight:700;font-size:13px;padding:8px 12px;border-radius:999px;background:#062814;color:#fff}
+.wabar{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;margin:14px 0 0;padding:7px 12px;border-radius:10px;background:#25d366;color:#062814;font-size:13px;font-weight:600}
+.wabar .wai{display:grid;place-items:center}.wabar .wai svg{width:18px;height:18px}
+.wabar .wago{margin-left:auto;font-weight:700}
+.wascr{display:grid;gap:18px;margin-top:6px}
+.wahead{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#25d366;color:#062814}
+.wahead .wai{flex:none;width:40px;height:40px;border-radius:50%;background:#062814;color:#25d366;display:grid;place-items:center}
+.wahead b{display:block;font-size:17px}.wahead span{font-size:13px;opacity:.9}
+.washots{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+.waphone{flex:none;width:150px;aspect-ratio:9/19;border-radius:22px;padding:7px;background:#111;box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.25);scroll-snap-align:start;overflow:hidden}
+.waphone img{display:block;width:100%;height:100%;object-fit:cover;border-radius:16px;background:#e5ddd5}
+.wachat{display:flex;flex-direction:column;gap:6px;height:100%;border-radius:16px;padding:22px 8px 8px;background:#e5ddd5;font-size:11px;line-height:1.35;color:#111;box-sizing:border-box}
+.wachat .m{max-width:85%;padding:6px 8px;border-radius:8px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.wachat .m.me{align-self:flex-end;background:#d9fdd3}
+.wachat small{align-self:center;font-size:9.5px;color:#555;background:rgba(255,255,255,.7);padding:2px 6px;border-radius:6px}
+.wafeat{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.wafeat li{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:15px;line-height:1.4}
+.wafeat li i{flex:none;width:22px;height:22px;border-radius:50%;background:#25d366;color:#062814;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}
+.wasteps{margin:8px 0 0;padding-left:22px;display:grid;gap:6px;font-size:14.5px;line-height:1.45}
+.wasteps li::marker{color:#25d366;font-weight:800}
+.wajoin{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px 18px;border-radius:12px;background:#25d366;color:#062814;font-weight:800;font-size:16px}
+.wajoin:focus-visible{outline:2px solid var(--a1);outline-offset:2px}
+.wajoin svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:560px){.wascr.wide{grid-template-columns:minmax(150px,170px) 1fr;align-items:start}.wascr.wide .washots{flex-direction:column;overflow:visible;padding:0}.wascr.wide .waphone{width:100%}.wascr.wide .wahead{grid-column:1/-1}}
 .plg .plgp img{width:100%;height:100%;object-fit:cover;display:block}
 .plg .plgp svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .plg .plgb{min-width:0;flex:1}
@@ -1107,6 +1144,8 @@ const fullBar = () => (p().askMore && canMode() && (state.view === "menu" || spl
 const MAIL_PAGE = __MAIL__;
 // ---- 0.31.0: menu layouts (card-layouts.ts). Each package's render(ctx) is a pure function to HTML (layouts/<id>/). ----
 const LAYOUTS = {};
+// 0.206.0: the fonts a card may use, by name (card-themes.ts CARD_FONTS).
+const FONTS = ${JSON.stringify(Object.fromEntries(CARD_FONTS.map((f) => [f.id, f.stack])))};
 __LAYOUTS__
 // ---- 0.122.0: activities (activities.ts, the open-source kit's runtime.js). Each activity's own screen.js is one pure
 // function, wrapped here like a layout; the runtime draws the ready-made screens and handles taps. ----
@@ -1682,6 +1721,31 @@ const topPicture = () => {
   const img = '<img class="banner" src="' + esc(p().banner) + '" alt="' + esc(p().title || "") + '">';
   return p().bannerHome ? '<button class="btop" data-act="front" aria-label="' + esc(tr("Front page")) + '">' + img + "</button>" : '<div class="btop">' + img + "</div>";
 };
+// 0.205.0 (event-assistant.ts): the event's WhatsApp assistant. A green banner across the card below the menu, above the
+// footer, and a slim bar at the end of the other screens; either opens the assistant's screen, whose button opens WhatsApp with the join message.
+const waOf = () => (state.plugin && p().waAssistant && /^https:\/\/wa\.me\//.test(p().waAssistant.link || "") ? p().waAssistant : null);
+const waIcon = () => '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.waassistant + "</svg>";
+function waBar(onMenu) {
+  const w = waOf();
+  if (!w || state.view === "waassistant" || state.view === "loading") return "";
+  const line = (w.offers || []).slice(0, 3).join(" · ") || tr("Continue with the event's assistant on WhatsApp.");
+  if (onMenu) return '<button class="wab" data-waopen><span class="wai">' + waIcon() + '</span><span class="wat"><b>' + esc(tr("Your event assistant on WhatsApp")) + "</b><span>" + esc(line) + '</span></span><span class="wago">' + esc(tr("Open")) + "</span></button>";
+  return '<button class="wabar" data-waopen><span class="wai">' + waIcon() + "</span><span>" + esc(tr("Your event assistant on WhatsApp")) + '</span><span class="wago">\u203a</span></button>';
+}
+function waAssistantView() {
+  const w = waOf();
+  if (!w) return menuView();
+  const o = opt("waassistant");
+  const shots = (w.shots || []).filter((x) => /^https:\/\//.test(x));
+  const chat = '<div class="wachat" role="img" aria-label="' + esc(tr("Example chat")) + '"><small>' + esc(tr("Example chat")) + '</small><div class="m me">Join</div><div class="m">' + esc(tr("Welcome! How can I help with the event?")) + '</div><div class="m me">' + esc(tr("Hi!")) + "</div></div>";
+  const phones = '<div class="washots">' + (shots.length ? shots.map((x) => '<div class="waphone"><img src="' + esc(x) + '" alt="' + esc(tr("Screenshot of the assistant")) + '" loading="lazy" data-soc-img></div>').join("") : '<div class="waphone">' + chat + "</div>") + "</div>";
+  const feats = (w.offers || []).length ? '<ul class="wafeat">' + w.offers.map((x) => '<li><i aria-hidden="true">\u2713</i><span>' + esc(x) + "</span></li>").join("") + "</ul>" : '<p class="about">' + esc(tr("Continue with the event's assistant on WhatsApp.")) + "</p>";
+  const name = p().businessName || p().title || "";
+  return top(o ? o.title : tr("WhatsApp assistant")) +
+    '<div class="wascr' + (window.innerWidth >= 560 ? " wide" : "") + '"><div class="wahead"><span class="wai">' + waIcon() + "</span><div><b>" + esc(tr("Your event assistant on WhatsApp")) + "</b><span>" + esc(name) + "</span></div></div>" + phones +
+    '<div>' + feats + '<div class="qlabel" style="margin-top:18px">' + esc(tr("How to start")) + '</div><ol class="wasteps">' + ((w.steps || []).length ? w.steps.map((x) => "<li>" + esc(x) + "</li>").join("") : "<li>" + esc(tr("Tap the button and send the message.")) + "</li>") + "</ol>" + '<div class="actions" style="margin-top:16px"><button class="wajoin" data-href="' + esc(w.link) + '">' + waIcon() + esc(tr("Open WhatsApp")) + "</button></div>" +
+    '<div class="note">' + esc(tr("WhatsApp opens with the message that joins the assistant. Nothing is sent until you press send.")) + "</div></div></div>" + links("waassistant");
+}
 // The front page: the activity the card opens on, as the customer left it (kept stories stay), else the menu. A card that
 // opened on another answer has no activity yet, so it asks for the menu, which brings it.
 function goFront() {
@@ -1731,7 +1795,7 @@ function contactBar() {
     (c.email ? '<button class="btn" data-href="' + esc(c.email) + '">' + icon("mail") + "Email</button>" : "") + "</div>";
 }
 // ---- 0.31.0: the business's menu layout (card-layouts.ts, layouts/<id>/) ----
-const LAYOUT_SHORT = { learn: "Learn", question: "Ask", status: "Status", members: "Members", contact: "Contact", membership: "Join", committees: "Committees", news: "News", social: "Social", plugins: "Plugins", allplugins: "Plugins", agenda: "Agenda", speakers: "Speakers", exhibitors: "Exhibitors", features: "Features", pricing: "Pricing", guides: "Help", support: "Support", enquiry: "Enquire", tickets: "Tickets", myreg: "My ticket", survey: "Survey", meet: "Who to meet", meeting: "Meetings", mycal: "My calendar", tour: "Tour", daypass: "Day pass", account: "Account" };
+const LAYOUT_SHORT = { learn: "Learn", question: "Ask", status: "Status", members: "Members", contact: "Contact", membership: "Join", committees: "Committees", news: "News", social: "Social", plugins: "Plugins", allplugins: "Plugins", waassistant: "WhatsApp", agenda: "Agenda", speakers: "Speakers", exhibitors: "Exhibitors", features: "Features", pricing: "Pricing", guides: "Help", support: "Support", enquiry: "Enquire", tickets: "Tickets", myreg: "My ticket", survey: "Survey", meet: "Who to meet", meeting: "Meetings", mycal: "My calendar", tour: "Tour", daypass: "Day pass", account: "Account" };
 // A short label for tabs, round buttons and chapters.
 function shortOf(o) {
   if (o.short) return o.short;
@@ -4961,6 +5025,8 @@ function openTab(i) {
   // 0.202.0: Our plugins, on its own screen.
   if (o.kind === "plugins") { run(o.tool, { section: "plugins" }, o.example); return; }
   // 0.203.0: Plugins on BizPlug, with its search and industry filter reset.
+  // 0.205.0: the event's WhatsApp assistant, drawn from what the menu brought; nothing is called.
+  if (o.kind === "waassistant") { state.error = ""; state.view = "waassistant"; render(); return; }
   if (o.kind === "allplugins") { state.apq = ""; state.apInd = ""; state.apN = AP_PAGE; run(o.tool, { section: "allplugins" }, o.example); return; }
   // 0.4.0: the business's published information and its questions and answers show in the card first.
   if (o.kind === "question" && nav() && inCard()) { state.open = i; run(o.tool, {}, "", () => { state.view = "form"; render(); }); return; }
@@ -5031,11 +5097,27 @@ function enterFx(app) {
   app.classList.toggle("fx-in", fresh);
   if (fresh) app.querySelectorAll(FX_ITEMS).forEach((el, i) => { el.classList.add("fxi"); el.style.setProperty("--i", String(Math.min(i, 10))); });
 }
+// 0.206.0 (cardFonts): the heading and text fonts: the business's choice, else its theme's, else its layout's, else the
+// card's own. The terminal style keeps its monospace font unless the business itself chose another. An older plugin
+// sends no fonts, and then nothing is set.
+function applyFonts() {
+  const f = p().fonts, el = document.documentElement, mono = el.dataset.style === "terminal";
+  const lay = (f && LAYOUTS[activeLayout()] && LAYOUTS[activeLayout()].fonts) || {};
+  // Courier's own Arabic letters are thin and stretched, so in a right-to-left language the typewriter font leaves them to the device's font.
+  const code = curLang(), rtl = langs().some((l) => l.code === code && l.dir === "rtl");
+  const stack = (id) => (typeof id !== "string" || !Object.prototype.hasOwnProperty.call(FONTS, id) ? "" : rtl && id === "typewriter" ? '"American Typewriter",' + FONTS.modern : FONTS[id]);
+  const pick = (k) => (f ? stack((f.own || {})[k]) || (mono ? "" : stack((f.theme || {})[k]) || stack(lay[k])) : "");
+  const h = pick("heading"), t = pick("text");
+  const put = (k, v) => { if (v) el.style.setProperty(k, v); else el.style.removeProperty(k); };
+  put("--fh", h); put("--ft", t); put("--ftt", mono ? t : "");
+  if (h) el.dataset.fh = ""; else delete el.dataset.fh;
+}
 function applyTheme(mode) {
   // A picked theme's named style (card-themes.ts): "sport" slants the tabs and tags; "terminal" is a green screen.
   const style = decor() && decor().style;
   if (style === "sport" || style === "terminal") document.documentElement.dataset.style = style; else delete document.documentElement.dataset.style;
   applyFx();
+  applyFonts();
   const t = p().theme, root = document.documentElement.style;
   if (!t) return;
   root.setProperty("--a1", t.a1); root.setProperty("--a2", t.a2); root.setProperty("--ink", t.ink); root.setProperty("--glow", t.glow);
@@ -5114,7 +5196,7 @@ function render() {
   // 0.35.0: a video that is playing is left alone when the card is drawn again for something else (a new theme).
   const playing = app.querySelector(".player iframe");
   if (state.view === "video" && state.vid && !state.vidBlocked && playing && playing.dataset.vid === (videoOf(state.vid) || {}).id) return;
-  const views = { mytrip: menuView, meetform: meetFormView, meet: meetView, mtgform: mtgFormView, meetingSent: meetingSentView, mycal: mycalView, mcatt: mcAttView, mcone: mcOneView, cform: cformView, mwrite: mwriteView, memberMessage: memberMessageView, memberMessages: memberMessagesView, shortlist: shortlistView, slform: slformView, aform: aformView, alist: alistView, adetail: adetailView, adone: adoneView, await: awaitView, item: itemView, option: optionView, info: infoView, events: eventsScreen, menu: menuView, form: formView, asked: askedView, catalog: catalogView, availability: availabilityView, slots: slotsView, estimate: estimateView, status: statusView, contact: contactView, request: requestView, sent: sentView, confirm: confirmView, whatsapp: whatsappView, members: membersView, member: memberView, collection: collectionView, collitem: collectionItemView, membership: membershipView, committees: committeesView, news: newsView, social: socialView, plugins: pluginsView, allplugins: allPluginsView, video: videoView, forms: formsView, collab: collabView, visitform: visitFormView, visit: visitView, directOffer: directOfferView, visits: visitsView, places: placesView, area: areaView, house: houseView, dishes: dishesView, mealform: mealFormView, mealPlan: mealPlanView, plan: planView, planform: planFormView, match: matchView, matchform: matchFormView, homes: homesView, trip: tripView, trips: () => (tripLayout() === "cards" ? tripsViewC() : tripsView()), tripcode: tripCodeView, itinerary: () => (tripLayout() === "cards" ? itineraryViewC() : itineraryView()), tday: () => (tripLayout() === "cards" ? tripDayViewC() : itineraryView()), tprices: () => (tripLayout() === "cards" ? tripPricesViewC() : tripPricesView()), features: featuresView, pricing: pricingView, guides: guidesView, support: supportView, agenda: agendaView, speakers: speakersView, speaker: speakerView, session: sessionView, exhibitors: exhibitorsView, exhibitor: exhibitorView, enquiry: enquiryView, tickets: ticketsView, myreg: myregView, survey: surveyView, surveySent: surveySentView, activity: activityView, opening: openingView, courses: learnView };
+  const views = { mytrip: menuView, meetform: meetFormView, meet: meetView, mtgform: mtgFormView, meetingSent: meetingSentView, mycal: mycalView, mcatt: mcAttView, mcone: mcOneView, cform: cformView, mwrite: mwriteView, memberMessage: memberMessageView, memberMessages: memberMessagesView, shortlist: shortlistView, slform: slformView, aform: aformView, alist: alistView, adetail: adetailView, adone: adoneView, await: awaitView, item: itemView, option: optionView, info: infoView, events: eventsScreen, menu: menuView, form: formView, asked: askedView, catalog: catalogView, availability: availabilityView, slots: slotsView, estimate: estimateView, status: statusView, contact: contactView, request: requestView, sent: sentView, confirm: confirmView, whatsapp: whatsappView, members: membersView, member: memberView, collection: collectionView, collitem: collectionItemView, membership: membershipView, committees: committeesView, news: newsView, social: socialView, plugins: pluginsView, allplugins: allPluginsView, waassistant: waAssistantView, video: videoView, forms: formsView, collab: collabView, visitform: visitFormView, visit: visitView, directOffer: directOfferView, visits: visitsView, places: placesView, area: areaView, house: houseView, dishes: dishesView, mealform: mealFormView, mealPlan: mealPlanView, plan: planView, planform: planFormView, match: matchView, matchform: matchFormView, homes: homesView, trip: tripView, trips: () => (tripLayout() === "cards" ? tripsViewC() : tripsView()), tripcode: tripCodeView, itinerary: () => (tripLayout() === "cards" ? itineraryViewC() : itineraryView()), tday: () => (tripLayout() === "cards" ? tripDayViewC() : itineraryView()), tprices: () => (tripLayout() === "cards" ? tripPricesViewC() : tripPricesView()), features: featuresView, pricing: pricingView, guides: guidesView, support: supportView, agenda: agendaView, speakers: speakersView, speaker: speakerView, session: sessionView, exhibitors: exhibitorsView, exhibitor: exhibitorView, enquiry: enquiryView, tickets: ticketsView, myreg: myregView, survey: surveyView, surveySent: surveySentView, activity: activityView, opening: openingView, courses: learnView };
   // 0.147.0: the presentation takes the whole card, also in full screen, where the menu is otherwise on the left.
   if (state.view === "deck" && !(state.deck && deckOf())) { state.view = "menu"; state.deck = null; }
   if (state.view === "deck" || state.view === "lesson") app.classList.remove("is-shell");
@@ -5143,12 +5225,12 @@ function render() {
   if (framed) {
     app.classList.remove("is-split");
     const ends = shellHome();
-    app.innerHTML = topPicture() + decorTop(true) + framed + (ends ? '<div class="shend">' + menuEvents() + cardFooter() + contactBar() + "</div>" : "") + decorBottom();
+    app.innerHTML = topPicture() + decorTop(true) + framed + (ends ? '<div class="shend">' + menuEvents() + waBar(true) + cardFooter() + contactBar() + "</div>" : waBar(false) ? '<div class="shend">' + waBar(false) + "</div>" : "") + decorBottom();
   } else if (splitOn() && state.view !== "loading") {
     // 0.49.0, full screen on a computer: the menu stays on the left, and what the customer opened shows on the right.
     const menuHead = p().layoutHome && evHome() ? layHome() && Boolean(LAYOUTS[activeLayout()].own) : p().bound && activeLayout() && LAYOUTS[activeLayout()].own && !picker();
     const menuNow = evHome() ? "" : menuView();
-    const left = (menuHead ? "" : header() + decorMid()) + (lnBars() ? "" : menuBars()) + (evHome() ? (layHome() ? "" : menuExtras()) + evHomeLeft() : menuNow + menuEvents()) + cardFooter() + contactBar();
+    const left = (menuHead ? "" : header() + decorMid()) + (lnBars() ? "" : menuBars()) + (evHome() ? (layHome() ? "" : menuExtras()) + evHomeLeft() : menuNow + menuEvents()) + waBar(true) + cardFooter() + contactBar();
     // 0.113.0: beside the events list, the event that was opened, or the hint.
     const opened = evHome() && (state.view === "menu" || state.view === "events") ? evAll(state.data.events || state.menuEv).filter((e) => e.id === (state.efly || state.ev))[0] : null;
     const right = opened ? '<div class="epane">' + evSheet(opened) + "</div>" : evHome() && (state.view === "menu" || state.view === "events") ? '<div class="splithint"><b>Choose an event on the left</b><span>Its details open here. Questions you send to ' + esc(AI()) + " are answered in the chat beside the card.</span></div>" : state.view === "menu"
@@ -5158,7 +5240,7 @@ function render() {
     app.classList.add("is-split");
   } else {
     app.classList.remove("is-split");
-    app.innerHTML = topPicture() + decorTop(ownHead) + (ownHead ? "" : header() + decorMid()) + (state.view === "menu" && lnBars() ? "" : reminderBar() + noticeBar() + fullBar() + langBar() + menuStatus) + body + (state.view === "menu" || homeNow ? menuEvents() + cardFooter() + contactBar() : "") + decorBottom();
+    app.innerHTML = topPicture() + decorTop(ownHead) + (ownHead ? "" : header() + decorMid()) + (state.view === "menu" && lnBars() ? "" : reminderBar() + noticeBar() + fullBar() + langBar() + menuStatus) + body + (state.view === "menu" || homeNow ? menuEvents() + waBar(true) + cardFooter() + contactBar() : waBar(false)) + decorBottom();
   }
   // A side panel opens level with what was tapped when the card is taller than the screen (inline in ChatGPT the
   // card's frame is as tall as the card, so a panel pinned to its top could open far above what the customer sees).
@@ -5309,6 +5391,7 @@ function render() {
   const layFilter = app.querySelector(".lay input[data-lay-filter]");
   if (layFilter) wireLayoutFilter(layFilter.closest(".lay"), layFilter);
   // 0.182.0 (calendarFeed): Subscribe to calendar and a list entry's Add to calendar are counted, by the entry's own key.
+  on("[data-waopen]", () => { state.error = ""; state.view = "waassistant"; toTop(); render(); });
   on("[data-href]", (b) => { if (b.dataset.feed) tap("feed", "calendar"); else if (b.dataset.cal) tap("cal", b.dataset.cal); openLink(b.dataset.href, b.dataset.back === "1"); });
   // 0.134.0 (tourPopup): the tour opens over the card, and follows the card when the host changes its size.
   on("[data-tour]", (b) => openTour(b.dataset.tour, b.dataset.name || "", b));
@@ -5863,7 +5946,7 @@ if (!window.openai && window.parent !== window) {
  * 2.1, the painter for it, and the 3D games with their data and pictures. The card of every other plugin has none of it.
  */
 function buildCard(packages: LayoutPackage[], games3d = false): string {
-  const code = packages.map((l) => `LAYOUTS[${JSON.stringify(l.meta.id)}] = (function () {\n"use strict";\n${l.js}\nreturn { render: render, own: ${l.meta.ownHeader ? "true" : "false"}, foot: ${l.meta.ownFooter ? "true" : "false"}, inner: ${l.meta.inner ? "true" : "false"}, shell: ${l.meta.shell ? "true" : "false"}, lessons: ${l.meta.lessons ? "true" : "false"} };\n})();`).join("\n");
+  const code = packages.map((l) => `LAYOUTS[${JSON.stringify(l.meta.id)}] = (function () {\n"use strict";\n${l.js}\nreturn { render: render, own: ${l.meta.ownHeader ? "true" : "false"}, foot: ${l.meta.ownFooter ? "true" : "false"}, inner: ${l.meta.inner ? "true" : "false"}, shell: ${l.meta.shell ? "true" : "false"}, lessons: ${l.meta.lessons ? "true" : "false"}, fonts: ${JSON.stringify(cleanFonts(l.meta.fonts))} };\n})();`).join("\n");
   // 0.122.0: the kit's runtime, then each activity's screen.js as a function of its own, strict, with nothing of the card in reach.
   // 0.139.0: GamezPlug's game kit first (pure helpers, no page access), which the runtime hands to every game as ctx.kit.
   const acts = `${games3d ? `${GAME_KIT_3D_JS}\n${GAME_3D_JS}` : GAME_KIT_JS}\n${ACTIVITY_RUNTIME_JS}\n` + BUILT_ACTIVITIES.filter((b) => b.js).map((b) => `ACT_SCREENS[${JSON.stringify(b.activity.id)}] = (function () {\n"use strict";\n${b.js}\nreturn render;\n})();`).join("\n") + "\n" + BUILT_ACTIVITIES.filter((b) => b.game && (games3d || !b.files)).map((b) => `${b.files ? `ACT_FILES[${JSON.stringify(b.activity.id)}] = ${JSON.stringify(b.files)};\n` : ""}ACT_GAMES[${JSON.stringify(b.activity.id)}] = (function () {\n"use strict";\n${b.game}\nreturn game;\n})();`).join("\n");

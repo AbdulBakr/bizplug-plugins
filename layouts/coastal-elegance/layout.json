@@ -1,7 +1,7 @@
 {
   "id": "coastal-elegance",
   "name": "Coastal Elegance",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "author": {
     "name": "BizPlug",
     "url": "https://www.bizplug.ai"
@@ -12,6 +12,8 @@
   "ownHeader": true,
   "inner": true,
   "shell": true,
-  "industries": ["vacation-rentals"],
+  "industries": [
+    "vacation-rentals"
+  ],
   "sample": "vacation-rentals/demo-beach-rentals"
 }

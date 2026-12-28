@@ -3,7 +3,7 @@
 .lay-story button{all:unset;box-sizing:border-box;cursor:pointer}
 .lay-story button:focus-visible{outline:2px solid var(--a1);outline-offset:2px}
 .lay-story h1,.lay-story h2,.lay-story p,.lay-story blockquote{margin:0}
-.lay-story .lay-story-serif{font-family:ui-serif,"New York","Iowan Old Style",Charter,Georgia,"Times New Roman",serif;font-weight:600}
+.lay-story .lay-story-serif{font-family:var(--fh,ui-serif,"New York","Iowan Old Style",Charter,Georgia,"Times New Roman",serif);font-weight:600}
 .lay-story .lay-story-cover{position:relative;overflow:hidden;padding:0 18px 18px;border-radius:22px;color:#fff;background:radial-gradient(90% 70% at 100% 100%,color-mix(in srgb,var(--a2) 45%,transparent),transparent 70%),radial-gradient(80% 60% at 0% 100%,color-mix(in srgb,var(--a1) 35%,transparent),transparent 70%),#0b0d16}
 .lay-story .lay-story-mast{display:flex;align-items:center;gap:10px;padding:14px 0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.14em}
 .lay-story .lay-story-mast i{flex:1;height:1px;background:rgba(255,255,255,.3);order:1}
@@ -13,7 +13,7 @@
 .lay-story .lay-story-mono{font-weight:800;color:var(--ink);background:linear-gradient(135deg,var(--a1),var(--a2))}
 .lay-story .lay-story-bn{display:block;width:100%;aspect-ratio:1.91/1;object-fit:cover;border-radius:14px}
 .lay-story .lay-story-art{aspect-ratio:2.4/1;border-radius:14px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,var(--a1),var(--a2))}
-.lay-story .lay-story-art span{font-family:ui-serif,Georgia,serif;font-size:96px;font-weight:600;letter-spacing:-.05em;color:var(--ink);opacity:.4}
+.lay-story .lay-story-art span{font-family:var(--fh,ui-serif,Georgia,serif);font-size:96px;font-weight:600;letter-spacing:-.05em;color:var(--ink);opacity:.4}
 .lay-story .lay-story-cover h1{font-size:36px;line-height:1.04;letter-spacing:-.02em;margin-top:18px;max-width:18ch}
 .lay-story .lay-story-dek{font-size:15px;opacity:.82;margin:8px 0 16px;max-width:44ch}
 .lay-story .lay-story-lead{display:flex;align-items:center;gap:14px;width:100%;max-width:540px;padding:14px 14px 14px 16px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
