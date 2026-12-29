@@ -22,13 +22,18 @@ const SAYS: [string, Order, State][] = [
 
   ["a card was refused", { state: "OPEN", ...due(500), tenders: [card("FAILED")], ...pickup("PROPOSED") }, "held"],
   ["a card was refused, and the next one taken", { state: "OPEN", ...due(0), tenders: [card("FAILED"), card("CAPTURED")], ...pickup("PROPOSED") }, "confirmed"],
-  ["a cent is still due", { state: "OPEN", ...due(1), tenders: [card("CAPTURED")], ...pickup("PROPOSED") }, "held"],
+  ["a card is only reserved, and a cent is due", { state: "OPEN", ...due(1), tenders: [card("AUTHORIZED")], ...pickup("PROPOSED") }, "held"],
+  ["money was taken, and Square says that something is due", { state: "OPEN", ...due(500), tenders: [card("FAILED"), card("CAPTURED")], ...pickup("PREPARED") }, "ready"],
+  ["the same, from a bank account", { state: "OPEN", ...due(500), tenders: [{ bank_account_details: { status: "COMPLETED" } }], ...pickup("PROPOSED") }, "confirmed"],
   ["cancelled after a refused card", { state: "CANCELED", ...due(0), tenders: [card("FAILED")] }, "released"],
   ["cancelled after a payment that was taken back", { state: "CANCELED", ...due(0), tenders: [card("VOIDED")] }, "released"],
   ["the order is done, whatever its pickup says", { state: "COMPLETED", ...paid, ...pickup("PROPOSED") }, "completed"],
   ["picked up, and the order still open", { state: "OPEN", ...paid, ...pickup("COMPLETED") }, "completed"],
   ["Square does not say what is due, and no payment went through", { state: "OPEN", tenders: [card("FAILED")], ...pickup("PROPOSED") }, "held"],
   ["Square does not say what is due, and one went through", { state: "OPEN", tenders: [card("CAPTURED")], ...pickup("PROPOSED") }, "confirmed"],
+  ["paid in a way of which Square says no more", { state: "OPEN", ...due(0), tenders: [{}], ...pickup("PROPOSED") }, "confirmed"],
+  ["the same, and Square does not say what is due", { state: "OPEN", tenders: [{}], ...pickup("PROPOSED") }, "confirmed"],
+  ["tried in a way of which Square says no more, and all is due", { state: "OPEN", ...due(500), tenders: [{}], ...pickup("PROPOSED") }, "held"],
   ["another way of paying was refused", { state: "CANCELED", tenders: [{ buy_now_pay_later_details: { status: "FAILED" } }, { square_account_details: { status: "FAILED" } }, { bank_account_details: { status: "FAILED" } }] }, "released"],
 ];
 for (const [what, order, state] of SAYS) test(`${what}: ${state}`, () => assert.equal(stateOf(order), state));

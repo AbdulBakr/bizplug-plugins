@@ -36,3 +36,12 @@ test("no language leaves out anything, says it in English, or loses a name or a 
     }
   }
 });
+
+// In the shop's list an order goes by the customer's name; its code stands in the note (README: How orders arrive).
+test("whoever comes to the counter is asked for their name and their code, in every language", () => {
+  const both = { en: /your name and your code/, fr: /votre nom et votre code/, es: /tu nombre y tu código/, ja: /お名前と注文番号/ };
+  for (const [language, asks] of Object.entries(both)) {
+    const { words } = speak(language);
+    for (const [, how] of [words.states.ready("Juniper"), words.left]) assert.match(how, asks, language);
+  }
+});

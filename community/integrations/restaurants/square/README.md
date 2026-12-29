@@ -134,7 +134,9 @@ same offer always leads to the same page, also when an answer got lost on the wa
 | `released` | Cancelled before anybody paid: the page is closed |
 
 `DELETE /v1/order/{id}` closes a page nobody paid at. A paid order answers `409`: only the shop can cancel it and give
-the money back, in Square.
+the money back, in Square. Money given back without cancelling changes no state here: Square
+[writes a refund on an order of its own](https://developer.squareup.com/docs/orders-api/order-returns-exchanges), and the
+paid one stays as it was.
 
 **Unpaid pages.** A page for "as soon as possible" closes 15 minutes after the offer ran out (25 after the price), or
 earlier when the order could not be made any more before the shop closes. For a chosen time, it closes when the
@@ -186,7 +188,7 @@ what Square did where its documentation leaves something open, or says something
 | Question | Square's sandbox | The adapter |
 | --- | --- | --- |
 | What comes along with an item? According to the documentation, its categories do | Only the one it is reported under: not the others, not its menus, not its item options | Asks for what is missing. With a menu come the hours it is served |
-| What does the shop see of an order? | In its Dashboard: the customer's name, phone and e-mail, the pickup time, the items with their choices and notes, and the pickup note. Not `ticket_name`, `reference_id` or `payment_note` | Puts the code into the pickup note |
+| What does the shop see of an order? | In its Dashboard, under Orders: the customer's name, phone and e-mail, the pickup time, the items with their choices and notes, and the pickup note. Not `ticket_name` or `reference_id`. The `payment_note` shows under Transactions | Puts the code into the pickup note and the payment's |
 | What do the shop's buttons write? | In progress `RESERVED`, Ready `PREPARED`, Picked up `COMPLETED`. After Cancel & refund, the fulfilment is `CANCELED` and the order `COMPLETED` | Goes by the fulfilment |
 | May an order come without anybody's name? | Yes | Sends none, since the chat does not pass one on. If Square refused, it would ask once more with the order's name |
 | Does the pickup time of an order for "as soon as possible" move when the customer takes time to pay? | No, it counts from when the page was made | The customer's page counts from the payment: Square's time is earlier by as long as that took |

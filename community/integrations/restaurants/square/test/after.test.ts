@@ -65,11 +65,19 @@ test("when it last changed is told as Square says it, and not at all when Square
   }
 });
 
-test("money still due is not paid, whatever the order is called", async () => {
+// Square writes a refund on an order of its own and leaves the paid one as it was. Should it ever say all the same that
+// something is due there, nobody is told that they have not paid.
+test("what somebody paid for stays paid and is never closed here, whatever Square says is due", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
   const { app, token, id, square, order } = await ordered();
   app.square.pay(square);
   app.square.orders.get(order).net_amount_due_money.amount = 100;
-  assert.equal(await at(app, token, id), "held");
+  assert.equal(await at(app, token, id), "confirmed");
+  await pass(t, app, 26 * MIN);
+  assert.equal(await at(app, token, id), "confirmed");
+  assert.equal((await takeBack(app, token, id)).status, 409);
+  assert.equal(app.square.orders.get(order).state, "OPEN");
+  assert.equal(closings(app).length, 0);
 });
 
 test("an order id opens for the connection it was made for, and for nobody else", async () => {
