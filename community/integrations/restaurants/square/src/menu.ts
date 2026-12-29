@@ -164,9 +164,11 @@ const WORDS = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(
 /** Labels as the shop entered them: Square's own names in words, the shop's as typed. */
 const labels = (all: { standard_name?: string; custom_name?: string }[] | undefined) => [...new Set((all ?? []).map((x) => plain(x.custom_name, 60) || plain(WORDS(x.standard_name ?? ""), 60)).filter(Boolean))].slice(0, 20);
 
+/** The ids of the categories an item is in, its menus among them. */
+export const categoriesOf = (d: Item) => (d.categories?.length ? d.categories.map((c) => c.id) : [d.category_id ?? d.reporting_category?.id]);
+
 function sectionsOf(d: Item, known: Known): { shown: Section[]; served: Hours | null } {
-  const ids = d.categories?.length ? d.categories.map((c) => c.id) : [d.category_id ?? d.reporting_category?.id];
-  const all = ids.map((id) => known.by.get(id ?? "")).filter((c) => c?.category_data && !c.is_deleted && idOf(c) && c.category_data.category_type !== "KITCHEN_CATEGORY") as CatalogObject[];
+  const all = categoriesOf(d).map((id) => known.by.get(id ?? "")).filter((c) => c?.category_data && !c.is_deleted && idOf(c) && c.category_data.category_type !== "KITCHEN_CATEGORY") as CatalogObject[];
   const [menus, regular] = [all.filter((c) => c.category_data!.category_type === "MENU_CATEGORY"), all.filter((c) => c.category_data!.category_type !== "MENU_CATEGORY")];
   // The menus an item is on say when it is served. One without hours is served all day.
   const times = (menus.length ? menus : regular).map((c) => hoursOf((c.category_data!.availability_period_ids ?? []).flatMap((id) => known.by.get(id)?.availability_period_data ?? [])));

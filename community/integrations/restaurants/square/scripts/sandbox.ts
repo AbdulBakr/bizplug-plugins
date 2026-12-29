@@ -9,7 +9,7 @@ import { createServer } from "node:http";
 import { createCaller, devEnv, devKeys, listener, loadPrivateKey, payloadOf, type FetchLike, type Handler } from "../../../kit/src/index.ts";
 import { createSquare } from "../src/app.ts";
 import { inMoney } from "../src/price.ts";
-import { VERSION } from "../src/square.ts";
+import { VERSION, revoke } from "../src/square.ts";
 import type { Json } from "../test/square.ts";
 
 const { SQUARE_APPLICATION_ID: application = "", SQUARE_APPLICATION_SECRET: secret = "", SQUARE_ACCESS_TOKEN: own = "" } = process.env;
@@ -46,6 +46,17 @@ async function square(token: string, method: string, path: string, body?: object
   return { status: r.status, json: ((await r.json().catch(() => null)) ?? {}) as Json };
 }
 const sleep = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
+/** How long Square still takes a token it said has ended, in ms: one to three seconds. Null: ten, and it still does. */
+async function endOf(token: string): Promise<number | null> {
+  const from = performance.now();
+  while ((await square(token, "GET", "/v2/locations")).status !== 401) {
+    if (performance.now() - from > 10_000) return null;
+    await sleep(300);
+  }
+  return performance.now() - from;
+}
+/** The shop's token the adapter used last. */
+const inUse = () => seen.at(-1)!.init.headers.authorization.replace(/^Bearer /, "");
 
 let failed = 0;
 const print = (mark: string, name: string, what: string) => console.log(`  ${mark}  ${name}: ${what}`);
@@ -152,9 +163,24 @@ const items: Json[] = (menu.json?.items ?? []).filter((i: Json) => i.available &
 step("menu", items.length > 0, () => `${menu.json.items.length} items, ${items.length} to order, in ${Math.round(performance.now() - began)} ms`, menu);
 if (!items.length) stop("There is nothing to order: add an item with a price in this account's Square Dashboard, then start again.");
 
+// Square's documentation says that an item's categories come along with it. They do not, and the adapter asks for them.
+const { categories: at } = seen.flatMap((c) => (c.json.objects ?? []) as Json[]).find((o) => o.id === items[0].id).item_data;
+if (at?.length) {
+  const [category] = items[0].category_ids as string[];
+  const within = category ? await call("GET", `/v1/menu?category=${encodeURIComponent(category)}`) : { status: 200, text: `${items[0].name} is in none, and at Square in ${at.length}`, json: null };
+  step("category", Boolean(within.json?.items?.some((i: Json) => i.id === items[0].id)), () => `"${menu.json.categories.find((c: Json) => c.id === category).name}" holds ${items[0].name}`, within);
+}
+
 const word = String(items[0].name).split(" ").sort((a, b) => b.length - a.length)[0];
 const found = await call("GET", `/v1/menu?q=${encodeURIComponent(word)}`);
 step("search", Boolean(found.json?.items?.some((i: Json) => i.id === items[0].id)), () => `"${word}" finds ${items[0].name}`, found);
+
+// Square gives access for 30 days, and the adapter has it renewed by itself. Nobody can wait for that here, so this ends it now.
+const first = inUse();
+await revoke(app.cfg.square, watched, { token: first });
+const ended = await endOf(first);
+const renewed = await call("GET", "/v1/menu");
+step("an access that ended", ended !== null && renewed.status === 200 && inUse() !== first, () => "the adapter got a new one by itself, and the chat noticed nothing", ended === null ? { status: 200, text: "Square said yes, and still takes it" } : renewed);
 
 const few = items.slice(0, 2);
 const lines = few.map((i) => ({
@@ -164,7 +190,7 @@ const lines = few.map((i) => ({
   quantity: 1,
 }));
 const PICKUP = { type: "pickup", when: "asap" };
-const quote = (of: object[]) => call("POST", "/v1/quote", { items: of, fulfilment: PICKUP });
+const quote = (of: object[], fulfilment = PICKUP) => call("POST", "/v1/quote", { items: of, fulfilment });
 const counted = few.findIndex((i) => i.stock !== undefined);
 if (counted >= 0) {
   const { stock, name } = few[counted];
@@ -177,23 +203,28 @@ const parts = (what: string, all: Json[]) => all.map((x) => `, ${what} ${money(x
 step("price", q.json?.state === "quoteable", () => `${few.map((i) => i.name).join(" and ")}: ${money(price!.subtotal)}${parts("less", price!.discounts)}${parts("tax", price!.taxes)}, ${money(price!.total)} in all`, q);
 if (!price) stop("Without a price there is nothing to order.");
 
-// ---------- an order nobody pays for ----------
+// ---------- an order for tomorrow, that nobody pays for ----------
 
-const order = (jws: string) => call("POST", "/v1/order", { method: "partner_link", offer: jws, items: lines, fulfilment: PICKUP });
+const order = (jws: string, fulfilment = PICKUP, said = {}) => call("POST", "/v1/order", { method: "partner_link", offer: jws, items: lines, fulfilment, ...said });
 const pages = () => seen.filter((c) => c.method === "POST" && c.path.endsWith("/payment-links"));
-const placed = await order(q.json.offer.signature.jws);
+const TOMORROW = { type: "pickup", when: `${new Date(Date.now() + 86_400_000).toISOString().slice(0, 16)}:00Z` };
+const ahead = await quote(lines, TOMORROW);
+if (ahead.json?.state !== "quoteable") step("a price for tomorrow", false, () => "", ahead), stop("Without a price there is nothing to order.");
+const placed = await order(ahead.json.offer.signature.jws, TOMORROW);
 step("order", placed.json?.state === "redirect", () => "a payment page, over exactly the signed total", placed);
 if (placed.json?.state !== "redirect") stop("Square made no payment page.");
-const [first] = pages();
+const [try1] = pages();
 const page = pages().at(-1)!;
-note("an order without anybody's name", first.status === 200 ? "taken at once" : `refused (${first.status} ${errors(first.json)}), taken with a name`);
+note("an order without anybody's name", try1.status === 200 ? "taken at once" : `refused (${try1.status} ${errors(try1.json)}), taken with a name`);
 note("ways to pay, as Square repeats them", JSON.stringify(page.json.payment_link.checkout_options?.accepted_payment_methods ?? "it does not"));
 
-const shop = page.init.headers.authorization.replace(/^Bearer /, "");
+const shop = inUse();
 const orderAt = async (made: Json) => (await square(shop, "GET", `/v2/orders/${made.json.payment_link.order_id}`)).json.order as Json;
 const change = (o: Json, to: object) => square(shop, "PUT", `/v2/orders/${o.id}`, { idempotency_key: randomUUID(), order: { location_id: o.location_id, version: o.version, ...to } });
 const pickup = (o: Json) => o.fulfillments[0].pickup_details as Json;
 const draft = await orderAt(page);
+const { schedule_type: kind, pickup_at: due } = pickup(draft);
+step("for a chosen time", kind === "SCHEDULED" && Date.parse(due) === Date.parse(TOMORROW.when), () => `a pickup scheduled for ${due}`, { status: 200, text: `${kind} for ${due}, and not for ${TOMORROW.when}` });
 step("unpaid", draft.state === "DRAFT" && (await call("GET", `/v1/order/${placed.json.id}`)).json?.state === "held", () => "a draft at Square, and the chat can tell");
 const twice = await square(shop, "POST", page.path, JSON.parse(String(page.init.body)));
 step("the same request once more", twice.json.payment_link?.id === page.json.payment_link.id, () => "the same page, not a second one", { status: twice.status, text: errors(twice.json) });
@@ -204,8 +235,8 @@ step("withdrawn", gone.json?.state === "released" && (await orderAt(page)).state
 
 // Square then leaves the order open, and deleting its page does not cancel it. Nobody can type a card into Square's page
 // from here: this opens the order and charges Square's test cards, as the page does.
-const again = async () => {
-  const r = await order((await quote(lines)).json?.offer?.signature.jws);
+const again = async (said = {}) => {
+  const r = await order((await quote(lines)).json?.offer?.signature.jws, PICKUP, said);
   if (r.json?.state !== "redirect") step("another order", false, () => "", r), stop("Square made no second payment page.");
   return r;
 };
@@ -230,14 +261,17 @@ note("after a refused card", `the order is ${then}; deleting its page ${byItself
 
 // ---------- one that you pay for ----------
 
-const second = await again();
+const NOTE = "We are two, arriving by bike.";
+const second = await again({ note: NOTE });
 toPay = second.json.url;
 const asked = pages().at(-1)!;
 const before = await orderAt(asked);
 console.log(`
 Now pay, with play money: open ${BIZPLUG}/pay
-  Card 4111 1111 1111 1111, security code 111, any date to come, any name, phone number and postal code (such as 94103).
-  If Square shows a test page without a card form instead, press the button there that pays.
+  Square shows its Sandbox Testing Panel: press Next, then Test Payment, then the address under "Customer redirected to".
+  Keep that page open: it is the order's own, and follows what comes next.
+  Should it be a payment page with a card form instead: card 4111 1111 1111 1111, security code 111, any date to come,
+  any name, phone number and postal code (such as 94103).
 `);
 /** Where the order stands. An answer that does not come is asked for again: nobody should have to pay twice for that. */
 async function standing(): Promise<string | undefined> {
@@ -259,13 +293,14 @@ step("paid", now === "confirmed", () => "the chat can tell", { status: 200, text
 if (now !== "confirmed") stop("It was not paid in time.");
 let current = await orderAt(asked);
 const ticket = JSON.parse(String(asked.init.body)).order.ticket_name as string;
-step("for the shop", current.state === "OPEN" && current.fulfillments[0].state === "PROPOSED" && current.ticket_name === ticket, () => `an open pickup order, "${current.ticket_name}", paid ${money(current.total_money.amount)}`);
+const { note: seenThere } = pickup(current);
+step("for the shop", current.state === "OPEN" && current.fulfillments[0].state === "PROPOSED" && seenThere === `${ticket}: ${NOTE}`, () => `an open pickup order, "${seenThere}", paid ${money(current.total_money.amount)}`, { status: 200, text: `${current.state}, ${current.fulfillments[0].state}, "${seenThere}"` });
 const moved = Date.parse(pickup(current).pickup_at) - Date.parse(pickup(before).pickup_at);
 note("the pickup time of an order for as soon as possible", Number.isNaN(moved) ? `"${pickup(before).pickup_at}" before the payment, "${pickup(current).pickup_at}" after it` : moved > 5_000 ? `counts from the payment: ${Math.round(moved / 1000)} seconds later than before it` : "counts from the order, not from the payment");
-await wait(10_000);
-note("after paying", cameBack ? "Square sent your browser to the order's own page" : "your browser did not come back to the order's page; look at what Square shows instead");
+await wait(30_000);
+note("after paying", cameBack ? "Square's page led you to the order's own page" : "nobody opened the order's own page; Square's last page should name its address");
 
-// Square Point of Sale has no sandbox: its three presses, as the API makes them.
+// The shop's three buttons. The ones in its Dashboard write the same, and Square Point of Sale has no sandbox.
 for (const [press, at, said] of [["In progress", "RESERVED", "accepted"], ["Ready", "PREPARED", "ready"], ["Picked up", "COMPLETED", "completed"]] as const) {
   const r = await change(current, { fulfillments: [{ uid: current.fulfillments[0].uid, state: at }] });
   const reads = await standing();
@@ -274,9 +309,9 @@ for (const [press, at, said] of [["In progress", "RESERVED", "accepted"], ["Read
 }
 
 const left = await call("DELETE", "/v1/connect");
-const after = await square(shop, "GET", "/v2/locations");
-step("disconnected", left.status === 200 && after.status === 401, () => "Square no longer takes the shop's token", { status: after.status, text: errors(after.json) });
-stop(failed ? `${failed} step(s) went differently: the adapter needs a change there.` : "Square does everything the adapter relies on. The notes belong in the README, under What is not verified.");
+const over = await endOf(shop);
+step("disconnected", left.status === 200 && over !== null, () => `Square no longer takes the shop's token, ${(over! / 1000).toFixed(1)} seconds later`, over === null ? { status: 200, text: "Square said yes, and still takes the shop's token" } : left);
+stop(failed ? `${failed} step(s) went differently: the adapter needs a change there.` : "Square does everything the adapter relies on. Compare the notes with the README, under What is verified.");
 
 function stop(why: string): never {
   console.log(`\n${why}`);

@@ -116,7 +116,7 @@ function table() {
     waiting: here.filter(isUnpaid).length,
     orders: here.filter(paymentOf).reverse().map((o) => ({
       id: o.id,
-      name: o.ticket_name,
+      name: (pickupOf(o)!.pickup_details!.recipient as Json).display_name,
       state: stateOf(o),
       pickup: clock(Date.parse(String(pickupOf(o)!.pickup_details!.pickup_at)), { weekday: "short" }),
       lines: o.line_items.map((l: Json) => ({ n: l.quantity, name: [l.name, l.variation_name === "Regular" ? "" : l.variation_name].filter(Boolean).join(", "), more: [...(l.modifiers ?? []).map((m: Json) => m.name), l.note].filter(Boolean).join(", ") })),

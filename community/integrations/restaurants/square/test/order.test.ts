@@ -49,7 +49,7 @@ test("what Square is asked to make, to the letter", async () => {
         { uid: "line-1", catalog_object_id: id("ITEM_VARIATION", "Latte / Small"), quantity: "2", modifiers: [id("MODIFIER", "Milk / Oat milk"), id("MODIFIER", "Extras / Extra shot")].sort().map((catalog_object_id) => ({ catalog_object_id })), note: "extra hot" },
         { uid: "line-2", catalog_object_id: id("ITEM_VARIATION", "Almond croissant / Regular"), quantity: "1" },
       ],
-      fulfillments: [{ type: "PICKUP", pickup_details: { schedule_type: "ASAP", prep_time_duration: "PT15M", note: "We come by bike ." } }],
+      fulfillments: [{ type: "PICKUP", pickup_details: { schedule_type: "ASAP", prep_time_duration: "PT15M", note: `BizPlug ${code}: We come by bike .` } }],
       pricing_options: { auto_apply_discounts: true, auto_apply_taxes: true },
     },
     checkout_options: { redirect_url: page, allow_tipping: false, enable_coupon: false, enable_loyalty: false, accepted_payment_methods: { bank_account: false } },
@@ -63,8 +63,25 @@ test("a chosen time is a scheduled pickup, and only in dollars is there a bank t
   const q = await app.offer(token, [line("Flat white")], "2027-03-02T12:00:00Z");
   await app.order(token, q);
   const [asked] = made(app);
-  assert.deepEqual(asked.order.fulfillments, [{ type: "PICKUP", pickup_details: { schedule_type: "SCHEDULED", pickup_at: "2027-03-02T12:00:00Z", prep_time_duration: "PT20M" } }]);
+  assert.deepEqual(asked.order.fulfillments, [{ type: "PICKUP", pickup_details: { schedule_type: "SCHEDULED", pickup_at: "2027-03-02T12:00:00Z", prep_time_duration: "PT20M", note: asked.order.ticket_name } }]);
   assert.equal("accepted_payment_methods" in asked.checkout_options, false);
+});
+
+test("the shop reads the code in the pickup's note, before the customer's own words, which are never cut short for it", async () => {
+  const { app, token } = await shopOpen();
+  const noteOf = async (note?: string) => {
+    const r = await app.order(token, await app.offer(token, BASKET), note ? { note } : {});
+    assert.equal(r.json.state, "redirect", r.text);
+    const { order } = made(app).at(-1)!;
+    return [order.fulfillments[0].pickup_details.note, order.ticket_name];
+  };
+  const [none, only] = await noteOf();
+  assert.equal(none, only);
+  // Square takes 500 characters, as many as a customer may write. "No nuts, please" can be the last of them.
+  const [both, title] = await noteOf("x".repeat(486));
+  assert.equal(both, `${title}: ${"x".repeat(486)}`);
+  assert.equal(both.length, 500);
+  assert.equal((await noteOf("x".repeat(487)))[0], "x".repeat(487));
 });
 
 test("a customer BizPlug knows finds the page filled in", async () => {

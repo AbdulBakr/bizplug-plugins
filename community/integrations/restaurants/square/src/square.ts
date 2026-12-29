@@ -287,7 +287,7 @@ export function client(app: SquareApp, fetch: FetchLike, access: (refused?: stri
       }
     },
 
-    /** One page of everything the shop sells, with the categories, taxes, pictures and modifier lists it names. */
+    /** One page of everything the shop sells, with most of what it names: `complete` in catalog.ts asks for the rest. */
     async items(limit: number, cursor?: string): Promise<Shelf> {
       const r = await call("POST", "/v2/catalog/search", { object_types: ["ITEM"], include_related_objects: true, limit, cursor });
       return { objects: list(r.objects), related: list(r.related_objects), cursor: cursorOf(r.cursor) };

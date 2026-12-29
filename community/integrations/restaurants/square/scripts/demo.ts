@@ -101,7 +101,8 @@ const paid = await customer.go(back!);
 const code = /<b aria-hidden="true">(\w{4})<\/b>/.exec(paid.text)?.[1];
 step("paid", /Your order is in/.test(words(paid.text)) && Boolean(code), () => `Square sends the customer to the order's own page, with the code ${code} to say at the counter`, paid);
 const [till] = paidAtSquare();
-step("at the shop", till?.ticket_name === `BizPlug ${code}` && till.fulfillments[0].state === "PROPOSED", () => `a paid pickup order, "${till.ticket_name}", ${usd(till.total_money.amount)} with the tip; nothing to collect`);
+const { state: at, pickup_details: pickup } = till?.fulfillments[0] ?? {};
+step("at the shop", at === "PROPOSED" && pickup.note === `BizPlug ${code}: Extra hot, please.`, () => `a paid pickup order for ${pickup.recipient.display_name}, "${pickup.note}"; ${usd(till.total_money.amount)} with the tip, nothing to collect`);
 for (const [press, said] of [["accept", "accepted"], ["ready", "ready"], ["collected", "completed"]] as const) {
   square.counter(till.id, press);
   const s = await state();

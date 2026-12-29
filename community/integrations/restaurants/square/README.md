@@ -1,10 +1,12 @@
 # Square adapter (DRAFT reference for `order/1`)
 
 **Status: DRAFT, not connectable.** Built from Square's public documentation and API specification (version
-2026-12-16, read in December 2026) and **never run against Square yet**: the tests, the demo and the try-out run on a
-pretend Square that answers the way those documents say. One command asks Square's own free sandbox the same questions
-([Verify on Square's sandbox](#verify-on-squares-sandbox)). Until somebody has done that, nothing is deployed, and the
-listing waits in this folder; a separate pull request then publishes it as `community/integrations/square.json`.
+2026-12-16), and run from start to finish on **Square's own sandbox** in December 2026: connecting, the menu, prices, a
+refused card, an order paid in play money, the shop's buttons, disconnecting
+([what came out](#what-is-verified-and-what-is-not)). **No real shop has used it yet.** Nothing is deployed, which takes
+a Square application of BizPlug's own, and the listing waits in this folder: after a try
+[with one real shop](#then-with-one-real-shop), a separate pull request publishes it as
+`community/integrations/square.json`.
 
 [Square](https://squareup.com) is a till, an item library and card payments for cafés, restaurants and shops. BizPlug
 is not affiliated with Square.
@@ -84,8 +86,9 @@ other plug-ins still use that account, only this one's access ends.
 
 ## How Square maps to the contract
 
-**Menu.** `POST /v2/catalog/search` with everything the items name, then the stock and whatever Square does not send
-along. `?q=` and `?category=` go to `POST /v2/catalog/search-catalog-items`, which looks in names, descriptions, SKUs
+**Menu.** `POST /v2/catalog/search` brings the items and a part of what they name. One more round asks for the stock,
+and for what did not come along: most of the items' categories, and the hours their menus are served. `?q=` and
+`?category=` go to `POST /v2/catalog/search-catalog-items`, which looks in names, descriptions, SKUs
 and barcodes.
 
 | order/1 | Square |
@@ -153,8 +156,13 @@ A shop that disconnects takes the news away, not the code: whoever has paid stil
 
 ## How orders arrive
 
-The shop finds each order under Orders in Square, named "BizPlug" and its code, for example `BizPlug 7KQM`, with its
-pickup time, paid. There is nothing to type in and nothing to collect. Paying at the counter is left out on purpose:
+The shop finds each order under Orders in Square: paid, with the customer's name and the pickup time. There is nothing
+to type in and nothing to collect. Below the items stands a note, which begins with "BizPlug" and the code on the
+customer's page and goes on with what the customer wrote: `BizPlug 7KQM: We are two, arriving by bike.` (Where both
+would be longer than the 500 characters Square takes, it holds the customer's words alone: they may name an allergy.) The
+order's `ticket_name` and `reference_id` say the code as well, but the Dashboard shows neither.
+
+Paying at the counter is left out on purpose:
 
 - Square's documentation: orders with a fulfilment
   [appear in the Dashboard and Point of Sale only after they are paid for](https://developer.squareup.com/docs/orders-api/fulfillments)
@@ -172,13 +180,29 @@ That is why the adapter remembers them and closes them itself.
 
 ## What is verified, and what is not
 
-**Verified here**, on the pretend Square: everything above. It keeps to the documented shapes, limits, errors and
-rounding (both ways a tax's fraction of a cent can fall), and it can lose an answer, take too long, refuse a card or
-change a price in between.
+**On Square's sandbox**, on 29 December 2026: every step of [`npm run sandbox`](#verify-on-squares-sandbox). This is
+what Square did where its documentation leaves something open, or says something else:
 
-Beside a test for each rule, [`test/random.test.ts`](test/random.test.ts) makes up shops, baskets and whole days at
-the counter: customers, staff, cards and restarts in any order, on two servers at once, while Square is slow, busy or
-gone. After every step it checks that what was promised still holds. `npm test` plays 60 days. For 5,000 of them:
+| Question | Square's sandbox | The adapter |
+| --- | --- | --- |
+| What comes along with an item? According to the documentation, its categories do | Only the one it is reported under: not the others, not its menus, not its item options | Asks for what is missing. With a menu come the hours it is served |
+| What does the shop see of an order? | In its Dashboard: the customer's name, phone and e-mail, the pickup time, the items with their choices and notes, and the pickup note. Not `ticket_name`, `reference_id` or `payment_note` | Puts the code into the pickup note |
+| What do the shop's buttons write? | In progress `RESERVED`, Ready `PREPARED`, Picked up `COMPLETED`. After Cancel & refund, the fulfilment is `CANCELED` and the order `COMPLETED` | Goes by the fulfilment |
+| May an order come without anybody's name? | Yes | Sends none, since the chat does not pass one on. If Square refused, it would ask once more with the order's name |
+| Does the pickup time of an order for "as soon as possible" move when the customer takes time to pay? | No, it counts from when the page was made | The customer's page counts from the payment: Square's time is earlier by as long as that took |
+| Do taxes and automatic discounts count on a payment page as in the price? | Yes, to the cent | Compares the totals all the same: a page with another total is never handed out |
+| Is an order cancelled with its page after a refused card, and does it take another card? | Deleting the page leaves it open, as shops had reported. Once the order itself is cancelled, no card is taken | Cancels the order itself |
+| What if a page is deleted that is gone already? | The same answer as the first time, without the cancelled order's id | Whatever the answer, looks at the order behind the page |
+| Which ways to pay does a page have beside cards, with only bank transfers switched off? | Apple Pay and Google Pay, but not Cash App and Afterpay, says the API | Names no others |
+| How are hours past midnight written? | As two periods, to 24:00 and from 00:00 the next day. One that ends before it begins is refused | Reads either as one night |
+| When does access end after a disconnect? | One to three seconds after Square said that it has | |
+
+**On a pretend Square** ([`test/square.ts`](test/square.ts)): everything on this page. It keeps to the documented
+shapes, limits, errors and rounding (both ways a tax's fraction of a cent can fall), and to the sandbox where that did
+something else. It can lose an answer, take too long, refuse a card or change a price in between. Beside a test for each
+rule, [`test/random.test.ts`](test/random.test.ts) makes up shops, baskets and whole days at the counter: customers,
+staff, cards and restarts in any order, on two servers at once, while Square is slow, busy or gone. After every step it
+checks that what was promised still holds. `npm test` plays 60 days. For 5,000 of them:
 
 ```bash
 SEEDS=5000 node --test test/random.test.ts   # PowerShell: $env:SEEDS = 5000; node --test test/random.test.ts
@@ -187,39 +211,31 @@ SEEDS=5000 node --test test/random.test.ts   # PowerShell: $env:SEEDS = 5000; no
 **Read in Square's documentation, specification or staff answers, and built that way.** The pages for each part of
 Square's API are named in [`src/square.ts`](src/square.ts).
 
-**Left open by the documentation.** The adapter works either way; the sandbox settles the first five.
+**Still open.** Only a real shop, or time, can tell. The adapter works either way.
 
-| Open | What the adapter does |
+| Open | What is known, or what the adapter does |
 | --- | --- |
-| Whether an order may come without anybody's name | Sends none, since the chat does not pass one on. If Square refuses, once more with the order's name |
-| Whether the pickup time of an order for "as soon as possible" moves when the customer pays late | The customer's page counts from the payment. The ticket may say a few minutes less |
-| Whether automatic discounts apply to payment pages as they do to priced orders | Compares the totals; a page with another total is never handed out |
-| Whether an order that was cancelled after a refused card takes another card on a page left open | Square's specification calls cancelled orders not paid; the script tries it |
-| Whether Square sends the customer back to an address on this machine | Nothing depends on it in the sandbox; a real shop's page has an https address |
-| How Square writes hours past midnight | An end at or before the start is read as the next day |
-| How the order prints, and how it shows on Point of Sale and a kitchen screen | The sandbox has no Point of Sale: only a real shop can tell |
-| Which ways to pay a page shows beside cards, when only bank transfers are switched off | Names no others. An [answer in Square's forum](https://developer.squareup.com/forums/t/cash-app-and-after-pay-not-showing-on-square-hosted-checkout/26506) says Apple Pay and Google Pay appear by themselves, Cash App and Afterpay only when asked for. The sandbox has none of them |
+| How the order shows on Point of Sale and a kitchen screen, and how it prints | The sandbox has none of them |
+| What customers see where they pay | In place of Square's payment page the sandbox has a panel with a button. The amount was right, and so was the address it sends the customer on to |
+| Whether the money goes back when the shop cancels an order in its Dashboard | In the sandbox the order was cancelled, and the refund failed. The customer's page and the chat say that it is cancelled, and promise no money |
 | How long Square remembers a repeated request | Orders are repeated within minutes, never later |
-| How Square answers when a page is deleted that is gone already | Whatever it says, the order behind the page is looked at, and cancelled if it can still be paid |
 | Whether an access token goes on working once Square has given the next one | A server whose token is refused takes the newest from the store. A plug-in that disconnects ends every one it still knows |
 | Square's rate limits | A `429` is answered as busy, and nothing is tried again and again |
 
 ### Verify on Square's sandbox
 
-Free, with test cards only. It takes a Square developer account, which you make yourself at
+Free, and in play money. It takes a Square developer account, which you make yourself at
 https://developer.squareup.com.
 
-1. In the Developer Console, make an application and open it. Switch to **Sandbox**, open **OAuth**, and set the
-   redirect URL to `http://localhost:8790/oauth/callback`. The sandbox pair, application ID and application secret, is
-   on the same page.
-2. Choose the test account to connect, under **Sandbox test accounts** (Square's
-   [walkthrough](https://developer.squareup.com/docs/oauth-api/walkthrough) makes a second one for this). It needs
-   something to sell. Add an item with a price in its Square Dashboard, or give the script an access token of that
-   same account, and it puts a small menu there: for the default account that is the sandbox access token on the
-   **Credentials** page, for any other it is under **OAuth**, Test account authorizations.
-3. Stop `npm run try` if it is running, because both use ports 8790 and 8791. Start the script, and do what it prints:
-   sign in as that account, then pay with one of Square's
-   [test cards](https://developer.squareup.com/docs/devtools/sandbox/payments).
+1. In the Developer Console, make an application, open it, and choose **Sandbox** at the top: every new browser begins
+   with Production.
+2. Under **OAuth**, press **Update** beside Sandbox Redirect URL, and enter `http://localhost:8790/oauth/callback`. The
+   pair the script needs is on the same page: Sandbox Application ID and Sandbox Application secret.
+3. Under **Credentials** is the Sandbox Access token of the Default Test Account. Give it to the script as well, and it
+   puts a small menu into that account. Without it, add an item with a price there yourself.
+4. Under **Sandbox test accounts**, open that account's **Square Dashboard**, and leave it open: Square's sign-in
+   works only in a browser where it is.
+5. Stop `npm run try` if it is running, because both use ports 8790 and 8791, and start the script:
 
    ```bash
    export SQUARE_APPLICATION_ID=sandbox-... SQUARE_APPLICATION_SECRET=sandbox-...
@@ -228,19 +244,23 @@ https://developer.squareup.com.
    ```
 
    In PowerShell: `$env:SQUARE_APPLICATION_ID = "sandbox-..."` and so on, then `npm run sandbox`.
+6. Do what it prints. In place of a payment page, Square shows its Checkout API Sandbox Testing Panel: press **Next**,
+   **Test Payment**, and then the address under "Customer redirected to". That is the order's own page, and it changes
+   while the script presses the shop's buttons.
 
-It connects, reads the menu, searches it, prices a basket, makes an order and withdraws it, does the same once more
-after a refused card, makes one for you to pay, moves it on the way a till does, and disconnects. Every line says `ok`,
-`FAIL` with what Square answered, or `note` for something the documentation leaves open. It refuses the pair for real
-shops, and prints no secret.
+It connects, reads the menu and searches it, ends its own access and sees it renewed, prices a basket, makes an order for
+tomorrow and withdraws it, does the same after a refused card, makes one for you to pay, moves it on, and disconnects.
+Every line says `ok`, `FAIL` with what Square answered, or `note` for something the documentation leaves open. It refuses
+the pair for real shops, and prints no secret. The paid order stays in the account's Dashboard, under Orders.
 
 ### Then with one real shop
 
 1. Sign in with an account that has several locations, and one without opening hours.
-2. Order and pay a small amount, and see which ways to pay the page offers. Look at the order on Point of Sale and in
-   the Dashboard: its name, the pickup time, the note and the choices, and whether a ticket prints.
+2. Order and pay a small amount, and see which ways to pay the page offers. Look at the order on Point of Sale: the
+   customer's name, the pickup time, the choices, the note with the code, and whether a ticket prints with all of them.
 3. Press In progress, Ready and Picked up while the order's page is open on a phone.
-4. Order again, and cancel and refund it in Square: the page and the chat must both say so.
+4. Order again, and cancel and refund it in Square: the page and the chat must both say that it is cancelled, and the
+   money must go back, which the sandbox did not do.
 5. Let one payment page run out, and try to pay on it afterwards. Then the same on a page where a card was refused
    first.
 6. Disconnect, and see that the application is gone from App integrations in the Square Dashboard.

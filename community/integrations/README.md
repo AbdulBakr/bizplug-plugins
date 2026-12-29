@@ -546,11 +546,11 @@ Not listed yet: it cannot be connected in the portal. Code and details: [restaur
 3. The page you come to shows your menu and prices as customers will see them. Take the tick off what does not belong there, check the pickup hours and give the minutes an order takes (15, unless you change it). Two boxes are yours to tick: things marked as alcoholic, and tips.
 4. Press **Connect** at the end of that page. If you typed pickup hours of your own, it shows them once more the way they were read: press **Connect** again when they are right. You are back in BizPlug.
 
-**How customers order:** The customer gets the exact total Square itself works out, with your taxes and automatic discounts, pays it on Square's own payment page, and follows the order on a page with a four-character code; the order reaches you in Square once it is paid, for pickup.
+**How customers order:** The customer gets the exact total Square itself works out, with your taxes and automatic discounts, pays it on Square's own payment page, and follows the order on a page with a four-character code. The order reaches you in Square once it is paid, for pickup, under the customer's name; its note begins with the same code.
 
 **Good to know**
 
-- Not listed yet: nothing is deployed, and the adapter has not been run against Square itself: it is built from Square's documentation and tested against a stand-in.
+- Not listed yet: nothing is deployed. The adapter has been run from start to finish on Square's own sandbox, with play money, but not with a real shop.
 - Customers pay when they order. Square does not support an order that comes in unpaid by its API and is paid at your till.
 - Pickup only, during your hours: no delivery, no eating in, no coupons and no loyalty points. Gift cards are not sold.
 - An order nobody pays for never reaches you. Its payment page is closed within 25 minutes of the price; for a chosen time, when you would have to start on it, and after a day at the latest.

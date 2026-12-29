@@ -224,7 +224,7 @@ ${field("lead", form.lead, "Minutes to prepare an order", "An order for as soon 
 <h2>What happens when somebody orders</h2>
 <ol><li>The customer sees the exact price in the chat, with your taxes and automatic discounts, as Square works it out.</li>
 <li>They pay on Square's own payment page. The money goes to your Square account like any card payment.</li>
-<li>Only then does the order reach you, under Orders in Square, named BizPlug with a code of four characters, with its pickup time.</li>
+<li>Only then does the order reach you, under Orders in Square, with the customer's name and the pickup time. Its note begins with BizPlug and a code of four characters, which the customer has as well.</li>
 <li>When you mark it in progress, ready and picked up, the customer sees it on their phone.</li></ol>
 ${tick("tips", form.tips, "Let customers add a tip", "Square's payment page then asks for one.")}
 <h2>What you allowed</h2>

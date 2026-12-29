@@ -116,13 +116,15 @@ test("the sandbox script fills a new account's menu, plays through, and says wha
   assert.deepEqual(lines(printed, "FAIL"), []);
   assert.deepEqual(
     lines(printed, "ok  ").map((l) => l.split(":")[0]),
-    ["test menu", "connected", "location", "menu", "search", "one more than there is", "price", "order", "unpaid", "the same request once more", "withdrawn", "a refused card, then withdrawn", "paid", "for the shop", `the shop's "In progress"`, `the shop's "Ready"`, `the shop's "Picked up"`, "disconnected"],
+    ["test menu", "connected", "location", "menu", "category", "search", "an access that ended", "one more than there is", "price", "order", "for a chosen time", "unpaid", "the same request once more", "withdrawn", "a refused card, then withdrawn", "paid", "for the shop", `the shop's "In progress"`, `the shop's "Ready"`, `the shop's "Picked up"`, "disconnected"],
   );
   // A small latte with oat milk for 5.65, and a biscuit for 3.33 less a tenth (0.33); 10.25% of 5.65 is 0.58, of 3.00 it is 0.31.
   assert.match(printed, /price: BizPlug test latte and BizPlug test biscuit: \$8\.98, less \$0\.33 \(Biscuit day\), tax \$0\.89 \(Test tax\), \$9\.54 in all/);
+  assert.match(printed, /category: "BizPlug test menu" holds BizPlug test latte/);
+  assert.match(printed, /for the shop: an open pickup order, "BizPlug \w{4}: We are two, arriving by bike\.", paid \$9\.54/);
   assert.match(printed, /note {2}an order without anybody's name: taken at once/);
   assert.match(printed, /note {2}after a refused card: the order is OPEN; deleting its page did not cancel it, the adapter did/);
-  assert.match(printed, /note {2}after paying: Square sent your browser to the order's own page/);
+  assert.match(printed, /note {2}after paying: Square's page led you to the order's own page/);
   assert.match(printed, /note {2}ways to pay, as Square repeats them: \{"bank_account":false\}/);
   // Nothing that opens an account is printed.
   assert.ok(!printed.includes(APPLICATION_SECRET));
@@ -149,6 +151,37 @@ test("it tells when an order that nobody paid cannot be cancelled after a refuse
   assert.equal(code, 1, printed);
   assert.deepEqual(lines(printed, "FAIL").map((l) => l.split(":")[0]), ["a refused card, then withdrawn"]);
   assert.match(printed, /withdrawn: 503 .*, a good card afterwards: 200; Square's last refusal: PUT \/v2\/orders\/\w+ 400 INVALID_VALUE at order\.state \(Not together\.\)/);
+});
+
+test("Square ends an access a moment after it says so: the script waits for that", { timeout: 60_000 }, async () => {
+  let still = 0;
+  const { code, printed } = await play(juniper(), {
+    on: (c) => {
+      if (c.path === "/oauth2/revoke") still = 2;
+      return c.method === "GET" && c.path === "/v2/locations" && still-- > 0 ? new Response(JSON.stringify({ locations: [] }), { status: 200 }) : undefined;
+    },
+  });
+  assert.equal(code, 0, printed);
+  assert.match(printed, /ok {4}an access that ended: the adapter got a new one by itself, and the chat noticed nothing/);
+  const [, seconds] = /ok {4}disconnected: Square no longer takes the shop's token, (\d+\.\d) seconds later/.exec(printed) ?? [];
+  assert.ok(Number(seconds) >= 0.6, printed);
+});
+
+test("it tells when a menu lost its categories, and when a disconnect ends nothing", { timeout: 60_000 }, async () => {
+  const shop = juniper();
+  const categories = new Set(shop.objects.filter((o) => o.type === "CATEGORY").map((o) => o.id));
+  const answer = (json: object) => new Response(JSON.stringify(json), { status: 200 });
+  const { code, printed } = await play(shop, {
+    on: (c) => {
+      if (c.path === "/oauth2/revoke" && c.body.merchant_id) return answer({ success: true });
+      return c.path.endsWith("/catalog/batch-retrieve") && c.body.object_ids.some((id: string) => categories.has(id)) ? answer({}) : undefined;
+    },
+  });
+  assert.equal(code, 1, printed);
+  const [lost, open, ...more] = lines(printed, "FAIL");
+  assert.match(lost, /^category: 200 \w.* is in none, and at Square in \d/);
+  assert.match(open, /^disconnected: 200 Square said yes, and still takes the shop's token/);
+  assert.deepEqual(more, []);
 });
 
 test("a sign-in Square refuses is told in the terminal with the reason, and can be repeated", { timeout: 60_000 }, async () => {

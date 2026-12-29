@@ -1,12 +1,12 @@
 /**
  * A pretend Square. It answers the calls this adapter makes the way Square's documentation and API specification say
- * (version 2026-12-16; src/square.ts names the pages), mistakes included, for the shops it is given
- * (shops.ts). No network and no account: `npm test`, `npm run demo` and `npm run try` run on this.
- * `npm run sandbox` asks Square's own sandbox the same questions.
+ * (version 2026-12-16; src/square.ts names the pages), mistakes included, for the shops it is given (shops.ts), and the
+ * way Square's sandbox did in December 2026 where that was something else. No network and no account: `npm test`,
+ * `npm run demo` and `npm run try` run on this. `npm run sandbox` asks the sandbox itself.
  *
  * What it takes care to do as the real one does:
  *   - an empty list is left out of an answer, so "nothing found" is `{}`
- *   - related objects go one level deep, and only the kinds the documentation names
+ *   - related objects go one level deep, and not even all of those come: `related` below
  *   - money is whole minor units: discounts, then service charges, then taxes, rounded half to even
  *   - the order behind a payment link is a DRAFT until somebody pays, then OPEN. A refused card makes it OPEN as well,
  *     with a tender that says FAILED. Deleting the link cancels a DRAFT and nothing else: after a refused card the page
@@ -185,7 +185,7 @@ export function fakeSquare(o: Options = {}) {
         take: (t: Json, amount: number) => {
           if (t.tax_data.inclusion_type === "INCLUSIVE") l.inside += amount;
           else l.added += amount;
-          l.taxes.push({ uid: uid("applied tax", `${t.id}${l.v.id}`), tax_uid: uid("tax", t.id), applied_money: money(amount), auto_applied: true });
+          l.taxes.push({ uid: uid("applied tax", `${t.id}${l.v.id}`), tax_uid: uid("tax", t.id), applied_money: money(amount) });
         },
       })),
       ...charges.map((c) => ({ amount: c.applied, ids: c.c.taxed ?? [], take: (t: Json, amount: number) => void (t.tax_data.inclusion_type === "INCLUSIVE" ? (c.inside += amount) : (c.added += amount)) })),
@@ -260,7 +260,7 @@ export function fakeSquare(o: Options = {}) {
     if ((p.note?.length ?? 0) > 500) throw new No(400, "VALUE_TOO_LONG", "Too long.", "order.fulfillments[0].pickup_details.note");
     const phone = p.recipient?.phone_number;
     if (phone !== undefined && !/^\+?[\d\s().-]{7,18}$/.test(phone)) throw new No(400, "INVALID_PHONE_NUMBER", "Not a phone number.", "order.fulfillments[0].pickup_details.recipient.phone_number");
-    return { uid: `f${++serial}`, type: "PICKUP", state: "PROPOSED", pickup_details: { ...p, schedule_type: kind, pickup_at: p.pickup_at ?? iso(now() + Number(prep![1]) * 60_000), placed_at: iso(now()) } };
+    return { uid: `f${++serial}`, type: "PICKUP", state: "PROPOSED", pickup_details: { ...p, schedule_type: kind, pickup_at: p.pickup_at ?? iso(now() + Number(prep![1]) * 60_000) } };
   }
 
   // ---------- payment links: Checkout API ----------
@@ -277,7 +277,7 @@ export function fakeSquare(o: Options = {}) {
     const id = `${oid(`order ${++serial} ${now()}`, 20)}pretendYY`;
     const order = { id, ...priced, fulfillments, state: "DRAFT", version: 1, created_at: iso(now()), updated_at: iso(now()) };
     const linkId = oid(`link ${serial} ${now()}`, 16);
-    const link = { id: linkId, version: 1, description: b.description, order_id: id, checkout_options: { allow_tipping: false, ask_for_shipping_address: false, ...b.checkout_options }, url: `https://sandbox.square.link/u/${oid(`url ${serial}`, 8)}`, long_url: `https://sandbox.square.link/merchant/${shop.merchant}/order/${id}`, created_at: iso(now()), payment_note: b.payment_note };
+    const link = { id: linkId, version: 1, description: b.description, order_id: id, checkout_options: { allow_tipping: false, ...b.checkout_options }, url: `https://sandbox.square.link/u/${oid(`url ${serial}`, 8)}`, long_url: `https://sandbox.square.link/merchant/${shop.merchant}/order/${id}`, created_at: iso(now()), payment_note: b.payment_note };
     orders.set(id, order);
     links.set(linkId, { link, merchant: shop.merchant });
     return { payment_link: link, related_resources: { orders: [order] } };
@@ -285,13 +285,18 @@ export function fakeSquare(o: Options = {}) {
 
   // ---------- the catalog: Catalog API ----------
 
-  /** What an item names by id, one level deep: its categories, taxes, images and modifier lists. Nothing else comes along. */
+  /**
+   * What comes along with an item: its taxes, images and modifier lists, and of its categories the one for reports. The
+   * documentation says all of them; the sandbox left out the others, its menus and its options (December 2026). With a
+   * category come its hours.
+   */
   function related(shop: Shop, found: Json[]): Json[] {
     const ids = new Set<string>();
     for (const x of found) {
+      for (const id of x.category_data?.availability_period_ids ?? []) ids.add(id);
       const d = x.item_data;
       if (x.type !== "ITEM" || !d) continue;
-      for (const c of [...(d.categories ?? []), ...(d.reporting_category ? [d.reporting_category] : [])]) ids.add(c.id);
+      if (d.reporting_category) ids.add(d.reporting_category.id);
       for (const t of d.tax_ids ?? []) ids.add(t);
       for (const i of [...(d.image_ids ?? []), ...d.variations.flatMap((v: Json) => v.item_variation_data.image_ids ?? [])]) ids.add(i);
       for (const m of d.modifier_list_info ?? []) ids.add(m.modifier_list_id);
@@ -551,10 +556,10 @@ export function fakeSquare(o: Options = {}) {
   };
   const payable = (order: Json) => order.state === "DRAFT" || (order.state === "OPEN" && order.net_amount_due_money.amount > 0);
   /** What a card did to an order: every try is written on it, also one the bank refused. */
-  function charge(order: Json, status: "CAPTURED" | "FAILED", tip = 0, note?: string) {
+  function charge(order: Json, status: "CAPTURED" | "FAILED", tip = 0) {
     const money = (amount: number) => ({ amount, currency: order.total_money.currency });
     const all = order.total_money.amount + tip;
-    const tender = { id: oid(`tender ${++serial}`), created_at: iso(now()), amount_money: money(all), tip_money: money(tip), type: "CARD", card_details: { status }, payment_id: oid(`payment ${serial}`), note };
+    const tender = { id: oid(`tender ${++serial}`), created_at: iso(now()), amount_money: money(all), ...(tip ? { tip_money: money(tip) } : {}), type: "CARD", card_details: { status }, payment_id: oid(`payment ${serial}`) };
     Object.assign(order, { state: "OPEN", version: order.version + 1, updated_at: iso(now()), tenders: [...(order.tenders ?? []), tender] });
     if (status === "CAPTURED") Object.assign(order, { total_money: money(all), total_tip_money: money(tip), net_amount_due_money: money(0) });
   }
@@ -562,27 +567,28 @@ export function fakeSquare(o: Options = {}) {
   function refuse(url: string) {
     const c = checkout(url);
     if (!c || !payable(c.order)) throw new Error("There is nothing to pay on this page.");
-    charge(c.order, "FAILED", 0, c.link.payment_note);
+    charge(c.order, "FAILED");
   }
   /** The customer pays: the address Square's page sends them on to, or null when there is nothing left to pay. */
   function pay(url: string, by: { name?: string; email?: string; phone?: string; tip?: number } = {}): string | null {
     const c = checkout(url);
     if (!c || !payable(c.order)) return null;
     const { order, link } = c;
-    charge(order, "CAPTURED", by.tip, link.payment_note);
+    charge(order, "CAPTURED", by.tip);
     const f = order.fulfillments[0];
+    if (f) f.pickup_details.placed_at = iso(now());
     if (f) f.pickup_details.recipient = { ...f.pickup_details.recipient, display_name: by.name ?? "Ana Silva", email_address: by.email ?? "ana@example.com", phone_number: by.phone ?? "+12065550100" };
     return link.checkout_options.redirect_url ?? null;
   }
   const STEPS = { accept: ["RESERVED", "accepted_at"], ready: ["PREPARED", "ready_at"], collected: ["COMPLETED", "picked_up_at"], cancel: ["CANCELED", "canceled_at"], fail: ["FAILED", "rejected_at"] } as const;
-  /** The staff move the order on, on Square Point of Sale. */
+  /** The staff move the order on. Picked up or cancelled, Square closes it: as COMPLETED, whichever it was. */
   function counter(orderId: string, step: keyof typeof STEPS, reason?: string) {
     const order = orders.get(orderId);
     const f = order.fulfillments[0];
     f.state = STEPS[step][0];
     f.pickup_details[STEPS[step][1]] = iso(now());
     if (reason) f.pickup_details.cancel_reason = reason;
-    Object.assign(order, { version: order.version + 1, updated_at: iso(now()), ...(step === "collected" ? { state: "COMPLETED", closed_at: iso(now()) } : {}) });
+    Object.assign(order, { version: order.version + 1, updated_at: iso(now()), ...(step === "collected" || step === "cancel" ? { state: "COMPLETED", closed_at: iso(now()) } : {}) });
   }
 
   return {

@@ -11,9 +11,12 @@ const variation = (id: string, data: object = {}): CatalogObject => ({ type: "IT
 const item = (id: string, data: Item = {}): CatalogObject => ({ type: "ITEM", id, item_data: { name: id, variations: [variation(`${id}1`)], ...data } });
 const items = (n: number, name: string, data?: Item) => Array.from({ length: n }, (_, i) => item(`${name}${i}`, data));
 
-type Given = { pages?: Shelf[]; found?: string[][]; objects?: CatalogObject[]; counts?: Record<string, number>; slow?: (page: number) => Promise<void> };
-/** A Square with these pages of items, these pages of ids found, these objects and these counts, and what it was asked. `slow`: what a page waits for. */
-function square({ pages = [], found = [], objects = [], counts = {}, slow = async () => {} }: Given) {
+type Given = { pages?: Shelf[]; found?: string[][]; objects?: CatalogObject[]; along?: Record<string, CatalogObject[]>; counts?: Record<string, number>; slow?: (page: number) => Promise<void> };
+/**
+ * A Square with these pages of items, these pages of ids found, these objects, what comes along with each, and these
+ * counts, and what it was asked. `slow`: what a page waits for.
+ */
+function square({ pages = [], found = [], objects = [], along = {}, counts = {}, slow = async () => {} }: Given) {
   const asked: string[] = [];
   const next = (all: unknown[], i: number) => (i + 1 < all.length ? String(i + 1) : undefined);
   const answers: Pick<Square, "items" | "find" | "objects" | "counts"> = {
@@ -29,7 +32,7 @@ function square({ pages = [], found = [], objects = [], counts = {}, slow = asyn
     },
     async objects(ids, related = false) {
       asked.push(`${ids.join()}${related ? " with all they name" : ""}`);
-      return { objects: objects.filter((o) => ids.includes(o.id!)), related: [] };
+      return { objects: objects.filter((o) => ids.includes(o.id!)), related: related ? ids.flatMap((id) => along[id] ?? []) : [] };
     },
     async counts(ids, location) {
       asked.push(`counts of ${ids.join()} at ${location}`);
@@ -53,10 +56,26 @@ test("a menu is one question, and a second round only for what is counted or did
   };
   assert.deepEqual((await ask(page([item("TEA")]))).asked, []);
   assert.deepEqual((await ask(page([latte], [morning, milk, period, inner, kind]))).asked, []);
-  const latter = await ask(page([latte], [morning, milk]), { objects: [period, inner, kind] });
-  assert.deepEqual(latter.asked, ["AM,SYRUPS,SIZE"]);
+  // Square sends neither an item's menus along nor its options, and nothing of what is inside its choices. With a menu come its hours.
+  const latter = await ask(page([latte], [milk]), { objects: [morning, inner, kind], along: { BREAKFAST: [period] } });
+  assert.deepEqual(latter.asked, ["BREAKFAST,SIZE,SYRUPS with all they name"]);
   // What came later counts like what came along.
-  assert.deepEqual([latter.dishes[0].served, latter.dishes[0].groups[0].choices.length], [{ mon: [[420, 660]] }, 1]);
+  assert.deepEqual([latter.dishes[0].sections[0].name, latter.dishes[0].served, latter.dishes[0].groups[0].choices.length], ["Breakfast", { mon: [[420, 660]] }, 1]);
+  // If its hours did not come, breakfast would be sold all day: they are asked for. What Square no longer has is asked for once.
+  const last = await ask(page([latte], [milk]), { objects: [morning, period, kind] });
+  assert.deepEqual([last.asked, last.dishes[0].served], [["BREAKFAST,SIZE,SYRUPS with all they name", "AM with all they name"], { mon: [[420, 660]] }]);
+
+  // Whatever else an item names, should it ever not come along.
+  const named: [string, Item][] = [
+    ["OLD_CATEGORY", { category_id: "OLD_CATEGORY" }],
+    ["FOR_REPORTS", { reporting_category: { id: "FOR_REPORTS" } }],
+    ["BREAKFAST", { categories: [{ id: "BREAKFAST" }, {}], reporting_category: { id: "FOR_REPORTS" } }],
+    ["VAT", { tax_ids: ["VAT"] }],
+    ["PHOTO", { image_ids: ["PHOTO"] }],
+    ["CLOSE_UP", { variations: [variation("S", { image_ids: ["CLOSE_UP"] })] }],
+    ["MILK", { modifier_list_info: [{ modifier_list_id: "MILK" }, {}] }],
+  ];
+  for (const [id, data] of named) assert.deepEqual((await ask(page([item("TEA", data)]))).asked, [`${id} with all they name`], id);
 
   // Counted, and on this menu: the others are nobody's question.
   const bagels = item("BAGEL", { variations: [variation("PLAIN", { track_inventory: true }), variation("SESAME"), { type: "ITEM_VARIATION" }] });

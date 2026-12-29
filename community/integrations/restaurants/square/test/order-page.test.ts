@@ -348,7 +348,7 @@ test("the shop disconnects, or takes its permission back at Square: who has paid
     const page = await o.look();
     if (how === "disconnects in BizPlug") assert.equal(o.app.square.calls.length, asked, "Square is asked nothing for a shop that left");
     assert.equal(page.status, 200, how);
-    for (const said of ["We can no longer follow this order", "Say your code at the counter", o.code, "1401 11th Ave", "Call"]) assert.ok(page.words.includes(said), `${how}, ${said}: ${page.words}`);
+    for (const said of ["We can no longer follow this order", "Say your name and your code at the counter", o.code, "1401 11th Ave", "Call"]) assert.ok(page.words.includes(said), `${how}, ${said}: ${page.words}`);
     assert.equal(again(page.text), null, how);
     assert.match((await o.look("fr")).words, new RegExp(`plus suivre cette commande.*${o.code}`));
   }

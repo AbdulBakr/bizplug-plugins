@@ -18,8 +18,9 @@ type Span = [day: number, from: number, to: number];
 const across = (day: number, from: number, to: number): Span[] => (to > from ? [[day, from, to]] : ([[day, from, 1440], [(day + 1) % 7, 0, to]] as Span[]).filter(([, a, b]) => a < b));
 
 /**
- * Periods as Square writes them, a location's hours or a menu's. One that ends at or before its start runs into the
- * next day: Square does not say how it writes a bar's hours, and no shop is open for less than nothing. Null: no hours.
+ * Periods as Square writes them, a location's hours or a menu's. Its Dashboard makes two of a bar's night, to 24:00 and
+ * from 00:00 the next day. One that ends at or before its start is read the same way: no shop is open for less than
+ * nothing. Null: no hours.
  */
 export function hoursOf(periods: Period[] | undefined): Hours | null {
   const spans: Span[] = [];

@@ -34,6 +34,8 @@ const WRITE_MS = 16_500;
 const RETRY_MS = 1_000;
 /** What the customer says at the counter: no vowels, so no words, and nothing that looks like something else. */
 const CODE = "BCDGHJMPQRTVXY2346789";
+/** What Square takes as a note, and as much as a customer may write (order/1 §7). */
+const NOTE = 500;
 
 export function createOrders(kit: Kit<Connection>, shop: Shop, name: string) {
   const { now, store } = kit;
@@ -86,9 +88,13 @@ export function createOrders(kit: Kit<Connection>, shop: Shop, name: string) {
     // Everything Square is sent comes from the signed offer and the call: a repeat sends the same, to the letter.
     const code = codeOf(key);
     const title = `BizPlug ${code}`;
+    // In the shop's list an order goes by the customer's name, and this note is the one place where its code can be read
+    // (README: How orders arrive). The customer's own words are never cut short for it: they may name an allergy.
+    const both = said.note ? `${title}: ${said.note}` : title;
+    const note = both.length <= NOTE ? both : said.note;
     const follow = kit.secrets.name("order page", key);
     const link = (recipient?: object) => {
-      const order = orderOf(conn, basket, held.picks, { notes: said.lineNotes, pickup: { recipient, note: said.note || undefined } });
+      const order = orderOf(conn, basket, held.picks, { notes: said.lineNotes, pickup: { recipient, note } });
       return {
         order: { ...order, reference_id: title, ticket_name: title, source: { name: "BizPlug" } },
         checkout_options: {

@@ -1,5 +1,5 @@
 /** What to ask Square for a menu, a search and a basket: one question for the items, then one round for all they leave open. */
-import { GOODS, MAX_ITEMS, isCounted, leftOut, readItem, type At, type Dish, type Known, type Left } from "./menu.ts";
+import { GOODS, MAX_ITEMS, categoriesOf, isCounted, leftOut, readItem, type At, type Dish, type Known, type Left } from "./menu.ts";
 import type { CatalogObject, Shelf, Square } from "./square.ts";
 
 /** Items looked through for one menu: `PAGE` at a time, so many pages at most, and for so long that a chat still gets its answer. */
@@ -12,26 +12,46 @@ const FOUND_MS = 2_500;
 
 export type Menu = { dishes: Dish[]; left: Left[]; more: boolean };
 
-/** Ids the items' own objects name, which Square does not send along: it looks one level deep. */
-function deeper(items: CatalogObject[], related: CatalogObject[]): string[] {
-  const ids = new Set<string>();
-  for (const x of related) {
-    for (const id of x.category_data?.availability_period_ids ?? []) ids.add(id);
-    for (const m of x.modifier_list_data?.modifiers ?? []) for (const id of m.modifier_data?.child_modifier_list_ids ?? []) ids.add(id);
+/** The ids of all that items name, and of what is inside that: a menu's hours, and the lists a choice opens. */
+function named(items: CatalogObject[], by: Known["by"]): string[] {
+  const own = items.flatMap(({ item_data: d = {} }) => [
+    ...categoriesOf(d),
+    ...(d.item_options ?? []).map((o) => o.item_option_id),
+    ...(d.modifier_list_info ?? []).map((m) => m.modifier_list_id),
+    ...(d.tax_ids ?? []),
+    ...(d.image_ids ?? []),
+    ...(d.variations ?? []).flatMap((v) => v.item_variation_data?.image_ids ?? []),
+  ]);
+  const inside = [...new Set(own)].flatMap((id) => {
+    const { category_data: c, modifier_list_data: l } = by.get(id ?? "") ?? {};
+    return [...(c?.availability_period_ids ?? []), ...(l?.modifiers ?? []).flatMap((m) => m.modifier_data?.child_modifier_list_ids ?? [])];
+  });
+  return [...new Set([...own, ...inside])].filter((id): id is string => Boolean(id));
+}
+
+/**
+ * Asks for whatever is named and did not come along. Square's documentation says that an item's categories do; its sandbox
+ * sent only the one for reports (December 2026), so neither the other parts of a menu nor the hours breakfast is served.
+ * With a category it does send its hours. The second round is for the case that it does not.
+ */
+async function complete(square: Square, items: CatalogObject[], by: Known["by"]): Promise<void> {
+  const asked = new Set<string>();
+  for (let round = 0; round < 2; round++) {
+    const missing = named(items, by).filter((id) => !by.has(id) && !asked.has(id));
+    if (!missing.length) return;
+    for (const id of missing) asked.add(id);
+    const { objects, related } = await square.objects(missing, true);
+    for (const x of [...related, ...objects]) if (x.id) by.set(x.id, x);
   }
-  for (const x of items) for (const o of x.item_data?.item_options ?? []) if (o.item_option_id) ids.add(o.item_option_id);
-  for (const x of related) ids.delete(x.id ?? "");
-  return [...ids];
 }
 
 /** The items read, after everything they name was asked for at once. */
 export async function read(square: Square, at: At, { objects, related }: Shelf): Promise<{ dishes: Dish[]; left: Left[] }> {
   const items = objects.filter((x) => !leftOut(x, at));
   const counted = items.flatMap((x) => x.item_data!.variations ?? []).flatMap((v) => (v.id && isCounted(v, at.place) ? [v.id] : []));
-  const missing = deeper(items, related);
-  const [counts, more] = await Promise.all([counted.length ? square.counts(counted, at.place) : new Map<string, number>(), missing.length ? square.objects(missing) : { objects: [] }]);
-  const known: Known = { by: new Map([...related, ...more.objects].flatMap((x) => (x.id ? [[x.id, x] as const] : []))), counts };
-  const all = objects.map((x) => readItem(x, known, at)).filter((x) => x !== "forgotten");
+  const by: Known["by"] = new Map(related.flatMap((x) => (x.id ? [[x.id, x] as const] : [])));
+  const [counts] = await Promise.all([counted.length ? square.counts(counted, at.place) : new Map<string, number>(), complete(square, items, by)]);
+  const all = objects.map((x) => readItem(x, { by, counts }, at)).filter((x) => x !== "forgotten");
   return { dishes: all.filter((x): x is Dish => "sizes" in x), left: all.filter((x): x is Left => "because" in x) };
 }
 
