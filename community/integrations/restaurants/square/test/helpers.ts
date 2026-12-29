@@ -9,9 +9,13 @@ import { id, juniper } from "./shops.ts";
 import { APPLICATION_ID, APPLICATION_SECRET, fakeSquare, type FakeSquare, type Json, type Shop } from "./square.ts";
 
 // A mistake in the adapter's own code answers 503, just as a Square that does not answer does. No test may take one for
-// the other: whatever the adapter or the pretend Square reports as unexpected fails the test it happened in.
+// the other: whatever the adapter or the pretend Square reports as unexpected fails the test it happened in. Node 22 says
+// there too, once, that its own clock for tests is experimental: that is nobody's mistake.
 const unexpected: unknown[][] = [];
-console.error = (...what: unknown[]) => void unexpected.push(what);
+const NODE_ON_ITS_CLOCK = /^\(node:\d+\) ExperimentalWarning: The MockTimers API /;
+console.error = (...what: unknown[]) => {
+  if (!NODE_ON_ITS_CLOCK.test(String(what[0]))) unexpected.push(what);
+};
 afterEach(() => assert.deepEqual(unexpected.splice(0), []));
 /** What was reported since, for a test that breaks something on purpose. */
 export const reported = () => unexpected.splice(0).map((what) => what.join(" "));
