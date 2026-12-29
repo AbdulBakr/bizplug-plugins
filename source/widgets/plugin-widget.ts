@@ -398,13 +398,6 @@ label.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6p
 .tbl td .link{white-space:normal;overflow-wrap:anywhere;font-size:inherit;letter-spacing:0;text-transform:none}
 .sent ol{padding-left:18px;display:grid;gap:4px;font-size:13px;margin-top:6px}
 .sent strong{color:var(--fg)}
-.pay{margin-top:12px;padding:14px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(135deg,var(--glow),transparent)}
-.pay .amt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.pay .amt b{font-size:22px}
-.pay .amt span{color:var(--muted);font-size:12.5px}
-.pay .tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em;background:#f5b94233;color:#f5b942}
-.pay .actions{margin-top:10px}
-.pay p{color:var(--muted);font-size:12.5px;margin-top:8px}
 .paid{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-weight:700;font-size:13px;background:#2fbf7133;color:#2fbf71}
 .wait{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-weight:700;font-size:13px;background:var(--card);color:var(--muted);border:1px solid var(--line)}
 .actions.sticky{margin-top:12px}
@@ -842,6 +835,7 @@ const quick = () => (nav() && p().quick) || {};
 // ---- 0.38.0: card languages (card-languages.ts). The business's data comes translated from the server when a call
 // carries \`language\`; the card's own words are swapped after each draw from UI_LANG (card-ui-languages.ts). ----
 const UI_LANG = __UI_LANG__;
+const PAY = __PAY__;
 const langs = () => p().languages || [];
 // The customer's choice, else the host's language when the card offers it, else English.
 function curLang() {
@@ -2498,7 +2492,7 @@ const stayStatus = (t) => (p().steadyStay ? '<div class="note stst" role="status
 // The button that books or requests a home or room, by how the business takes its bookings.
 function roomButton(s, r) {
   const request = opt("request");
-  const label = s.book === "pay" || s.payHere ? "Book & pay " + r.total : s.book === "whatsapp" ? "Book on WhatsApp" : s.book === "site" ? "Book online" : (request ? request.title : "Request the booking");
+  const label = PAY && PAY.here(s) ? PAY.button(r.total) : s.book === "whatsapp" ? "Book on WhatsApp" : s.book === "site" ? "Book online" : (request ? request.title : "Request the booking");
   // 0.105.0: the business's own booking site, opened for this home and these dates; nothing is sent from the card.
   return s.book === "site" ? (r.bookUrl ? '<button class="btn go" data-href="' + esc(addonHref(r)) + '">' + esc(label) + "</button>" : "")
     : s.book === "request" ? '<button class="btn go" data-pick-stay="' + esc(r.id) + '" data-name="' + esc(r.name) + '" data-total="' + esc(r.total) + '">' + esc(label) + "</button>"
@@ -2507,8 +2501,7 @@ function roomButton(s, r) {
 // What the booking button does, the check-in times and the cancellation line, under the homes or rooms.
 function stayPolicies(s, sp, homes, hc) {
   const pol = s.policies || {};
-  const how = s.book === "pay" ? "Book & pay opens " + (s.checkout ? s.checkout.label : "the hotel") + "'s secure page; the " + (homes && hc ? "dates are" : "room is") + " held for 30 minutes while you pay. Card details are never entered here."
-    : s.payHere ? "Book & pay asks for your name and email, then opens a secure Stripe page. The dates are held for 30 minutes while you pay."
+  const how = PAY && PAY.here(s) ? PAY.how(s, homes && hc)
     : s.book === "site" ? "Book online opens " + (p().businessName || "the business") + "'s own booking site with your dates" + ((s.rooms || []).some((r) => r.bookAddons) ? " and the add-ons you chose" : "") + ". You book and pay there; the price on that site is the price, and nothing is booked or paid here."
     : s.book === "whatsapp" ? (sp === "nights" && !s.chat && !s.rooms.some((r) => r.per) ? "Book on WhatsApp opens the hotel's concierge with your visit code; nothing is booked until you pay there." : "Book on WhatsApp opens a chat with " + (p().businessName || "the business") + "; nothing is booked or paid until it is confirmed there.")
     : (sp === "nights" && !homes ? "The hotel" : (p().businessName || "The business")) + " confirms your request by email; nothing is held or charged here." + (sp !== "nights" ? " Prices can differ by day." : "");
@@ -2522,7 +2515,7 @@ function stayScreen() {
   const sp = s.span || "nights", w = stayWords(sp);
   const homes = Boolean(p().homeWords), hc = homeCal(s);
   const intro = '<div class="sum"><div><b>' + esc(w.title) + "</b><span>" + (pol.ratePlan ? esc(pol.ratePlan) + " · " : "") + esc(pol.tax || "") +
-    (s.checkout && s.checkout.testMode ? '<span class="testtag">' + esc(s.checkout.label) + " TEST</span>" : "") + "</span></div></div>";
+    (PAY ? PAY.test(s) : "") + "</span></div></div>";
   // Calendar: the first tap is check-in, the next one after it check-out.
   const first = cal.days.length ? new Date(cal.days[0].date + "T00:00:00Z").getUTCDay() : 0;
   const cells = DOW.map((d) => '<span class="dw">' + d + "</span>").join("") + Array.from({ length: first }, () => '<span class="cd blank"></span>').join("") +
@@ -2754,10 +2747,7 @@ function statusView() {
   const s = state.data.status || {};
   const body = s.missing ? '<div class="sum"><div><b>' + esc(s.ref || "No reference") + "</b><span>" + (trip1() && s.ref && s.ref === state.sentRef ? "Your request was sent. No status is published for it yet. The business replies to requests by email." : "No status is published for this reference. The business replies to requests by email.") + "</span></div></div>"
     : '<div class="sum"><div><b>' + esc(s.status) + "</b><span>" + esc(s.ref) + (s.updated ? " · updated " + esc(s.updated) : "") + "</span></div></div>" + (s.note ? '<div class="note">' + esc(s.note) + "</div>" : "");
-  // 0.13.0: a payment's state, from the provider via the status tool.
-  const pay = s.pay ? '<div style="margin:4px 0 6px">' + (s.pay.paid ? '<span class="paid">\u2713 Paid ' + esc(s.pay.total) + "</span>" : s.pay.waiting ? '<span class="wait">Waiting for payment</span>' : '<span class="wait">Not paid</span>') + "</div>" : "";
-  if (s.pay && s.pay.waiting) state.payRef = s.ref;
-  const again = s.pay && s.pay.waiting ? '<button class="btn" data-act="paid">Check again</button>' : "";
+  const pay = PAY ? PAY.state(s) : "", again = PAY ? PAY.again(s) : "";
   return top("Status") + pay + body + '<div class="actions" style="margin-top:12px">' + again + '<button class="btn" data-act="status">Check another</button></div>' + links("status");
 }
 function linkButtons(list) {
@@ -3216,7 +3206,7 @@ function memberMessagesView() {
 
 // ---- Direct offers (version 0.47.0, vrp.ts) ----
 // The host's own website signed this offer and the server checked it. The card shows only what the offer says and
-// books nothing: Book & pay opens the host's signed booking link, where the guest confirms and pays on the host's site.
+// books nothing: its button opens the host's signed booking link, where the guest confirms on the host's site.
 // An offer is valid for at most 15 minutes; after that the card asks for a new one instead of offering the link.
 const offerOpt = () => state.options.findIndex((o) => o.kind === "directoffer");
 const otherDates = () => { const i = offerOpt(); return i >= 0 ? '<button class="btn" data-open="' + i + '">Check other dates</button>' : ""; };
@@ -3246,7 +3236,7 @@ function directOfferView() {
   const refund = rules.refund ? '<ul style="margin:0;padding-left:18px">' + rules.refund.map((r) => "<li>" + esc(r) + "</li>").join("") + "</ul>" : "<p>Not stated in the offer.</p>";
   const book = expired
     ? '<button class="primary" data-act="oagain">Check the price again</button>'
-    : '<button class="primary" data-href="' + esc(d.bookingUrl) + '">Book &amp; pay on ' + site + "</button>";
+    : '<button class="primary" data-href="' + esc(d.bookingUrl) + '">' + (PAY ? PAY.word : "Book") + " on " + site + "</button>";
   return head +
     '<div class="sent"><b>' + esc(d.total) + "</b><p>Total for " + esc(String(d.nights)) + (d.nights === 1 ? " night" : " nights") + ", " + esc(String(d.guests)) + (d.guests === 1 ? " guest" : " guests") + "</p>" +
       (d.noAddOnFees ? '<p class="note">No booking, service or cleaning fees on top, as the host states.</p>' : "") + "</div>" +
@@ -3277,7 +3267,7 @@ function systemOfferView(d) {
   const nights = (d.nightly || []).map((n) => '<div class="it"><div class="nm"><span>' + esc(n.date) + "</span><b>" + esc(n.rate) + "</b></div></div>").join("") +
     (d.adjustments || []).map((a) => '<div class="it"><div class="nm"><span>' + esc(a.label) + "</span><b>" + esc(a.amount) + "</b></div></div>").join("");
   const refund = rules.refund ? '<ul style="margin:0;padding-left:18px">' + rules.refund.map((r) => "<li>" + esc(r) + "</li>").join("") + "</ul>" : "<p>Not stated in the offer.</p>";
-  const book = !expired && d.bookingUrl ? '<button class="primary" data-href="' + esc(d.bookingUrl) + '">Book &amp; pay</button>' : "";
+  const book = !expired && d.bookingUrl ? '<button class="primary" data-href="' + esc(d.bookingUrl) + '">' + (PAY ? PAY.word : "Book") + "</button>" : "";
   return head +
     '<div class="sent"><b>' + esc(d.total) + "</b><p>Total for " + esc(String(d.nights)) + (d.nights === 1 ? " night" : " nights") + ", " + esc(String(d.guests)) + (d.guests === 1 ? " guest" : " guests") + "</p></div>" +
     (nights ? '<div class="qlabel" style="margin-top:12px">Night by night</div><div class="list">' + nights + "</div>" : "") +
@@ -3842,7 +3832,7 @@ function tripRequestView() {
     box("name", "Full name", { auto: "name" }) + box("email", "Email", { type: "email", auto: "email" }) + box("phone", "Phone or WhatsApp", { type: "tel", auto: "tel", optional: true, placeholder: "+1 555 010 1234" }) + box("arrival", "Arrival time", { optional: true, placeholder: "e.g. 6 pm" }) + box("notes", "Anything else?", { optional: true, area: true }) +
     (plan ? '<label class="check"><input type="checkbox" data-share' + (state.f.share === "no" ? "" : " checked") + "> <span>" + esc(fill("Share my plan and saved picks with the {host}", W())) + '</span></label><details class="note" style="margin:0"><summary>See what is shared</summary><div style="white-space:pre-line">' + esc(plan) + "</div></details>" : "") +
     (trailLines().length ? '<div class="sum trail"><div><b>Sent with your request</b>' + trailLines().map((l) => "<span>" + esc(l) + "</span>").join("") + '<button class="link" data-act="notrail">Leave these out</button></div></div>' : "") + errLine() +
-    '<div class="actions">' + primary("Send request", "trsend") + '<button class="btn" data-act="unpick">Back</button></div><div class="note">' + (((state.data.availability || {}).stay || {}).payHere ? "Next, you pay on a secure Stripe page. The dates are held for 30 minutes while you pay." : "The business confirms every request itself. Nothing is booked, held or charged here.") + "</div></div>";
+    '<div class="actions">' + primary("Send request", "trsend") + '<button class="btn" data-act="unpick">Back</button></div><div class="note">' + (PAY && PAY.next() ? PAY.next() : "The business confirms every request itself. Nothing is booked, held or charged here.") + "</div></div>";
 }
 function sendTrip() {
   const e = {}, ph = v("phone");
@@ -4425,7 +4415,7 @@ function exhibitorView() {
 const TOPICS = ["Exhibiting", "Sponsoring", "Visiting", "Speaking", "Other"];
 // ---- Tickets (version 0.55.0, ticket-tailor.ts) ----
 // The business's upcoming events from its own Ticket Tailor box office: each with its date, place and ticket types.
-// Buy tickets opens the event's own Ticket Tailor checkout (through the site's /tickets address); nothing is sold here.
+// Buy tickets opens the event's own Ticket Tailor page (through the site's /tickets address); nothing is sold here.
 const TT_STATUS = { on_sale: "On sale", sold_out: "Sold out", unavailable: "Not on sale now", locked: "Needs an access code" };
 // ---- My registration (version 0.58.0, registration-self-service.ts) ----
 // The attendee types their email, gets a 6-digit code there, then sees and changes only their own tickets. What they
@@ -4678,16 +4668,7 @@ function requestView() {
     '<div class="actions">' + primary("Send request", "request") + '<button class="btn" data-act="unpick">Back</button></div>' +
     '<div class="note">The business confirms every request itself. Nothing is booked, held or charged here.</div></div>';
 }
-// 0.13.0: the pay step. The total and the provider come from the server; the card only opens the provider's own page
-// (card details are never typed here) and asks the status tool whether it was paid.
-function payBox(s) {
-  const pay = s.pay;
-  if (!pay || !/^https:\/\//.test(pay.url)) return "";
-  state.payRef = s.reference;
-  return '<div class="pay"><div class="amt"><div><span>To pay' + (pay.testMode ? '<span class="tag">TEST</span>' : "") + "</span><b>" + esc(pay.total) + "</b></div><span>" + esc(pay.provider) + " checkout</span></div>" +
-    '<div class="actions"><button class="primary" data-href="' + esc(pay.url) + '"' + (pay.back ? ' data-back="1"' : "") + '>Pay now</button>' + (opt("status") && !pay.door ? '<button class="btn" data-act="paid">I\u2019ve paid</button>' : "") + "</div>" +
-    "<p>You pay on " + esc(pay.provider) + "\u2019s page, in the business\u2019s name. Card details are never entered in the chat." + (pay.testMode ? " Test mode: no real money; use the test card 4242 4242 4242 4242." : "") + " The page stays open for 30 minutes.</p></div>";
-}
+const payBox = (s) => (PAY ? PAY.box(s) : "");
 function sentView() {
   const s = state.data.sent || { lines: [] };
   if (trip1() && s.reference) return tripSentView();
@@ -5469,7 +5450,7 @@ function render() {
   on("[data-oalt]", (b) => { const o = opt("directoffer"), w = b.dataset.oalt.split("|"); run(o && o.tool, offerArgs(w[0], w[1]), (o && o.example) || ""); });
   on("[data-owhen]", (b) => { const w = b.dataset.owhen.split("|"); state.f.start = w[0]; state.f.end = w[1]; render(); });
   on('[data-act="again"]', () => { state.open = state.options.findIndex((x) => x.kind === "lookup"); state.hint = ""; state.view = "form"; state.error = ""; render(); });
-  on('[data-act="paid"]', () => { const st = opt("status"); if (state.payRef && st) run(st.tool, { reference: state.payRef }, "I have paid. What is the status of " + state.payRef + "?"); });
+  if (PAY) PAY.wire(on);
   on('[data-act="status"]', () => { state.open = state.options.findIndex((x) => x.kind === "status"); state.hint = ""; state.view = "form"; state.error = ""; render(); });
   on("[data-more]", (b) => { state.cart[b.dataset.more] = Math.min((state.cart[b.dataset.more] || 0) + 1, 99); render(); });
   on("[data-less]", (b) => { state.cart[b.dataset.less] = Math.max((state.cart[b.dataset.less] || 0) - 1, 0); render(); });
@@ -5938,6 +5919,45 @@ if (!window.openai && window.parent !== window) {
 `;
 
 /**
+ * Everything the card draws about paying, in one piece: the button and wording of a stay paid here (0.150.0), a
+ * payment's state from the provider through the status tool, and the pay step after a request (0.13.0). The total and
+ * the provider come from the server; the card opens the provider's own page, and card details are never typed in it.
+ *
+ * A plugin that takes no payment (NO_PAYMENTS) gets a card without it: `PAY` is null there. Anthropic's directory
+ * refuses a card with payment code or card fields (docs/submission-findings.md), whether or not a business uses it.
+ */
+const PAY_JS = String.raw`{
+  word: "Book &amp; pay",
+  here: (s) => s.book === "pay" || Boolean(s.payHere),
+  button: (total) => "Book & pay " + total,
+  how: (s, dates) => s.book === "pay" ? "Book & pay opens " + (s.checkout ? s.checkout.label : "the hotel") + "'s secure page; the " + (dates ? "dates are" : "room is") + " held for 30 minutes while you pay. Card details are never entered here."
+    : "Book & pay asks for your name and email, then opens a secure Stripe page. The dates are held for 30 minutes while you pay.",
+  next: () => (((state.data.availability || {}).stay || {}).payHere ? "Next, you pay on a secure Stripe page. The dates are held for 30 minutes while you pay." : ""),
+  test: (s) => (s.checkout && s.checkout.testMode ? '<span class="testtag">' + esc(s.checkout.label) + " TEST</span>" : ""),
+  state: (s) => (s.pay ? '<div style="margin:4px 0 6px">' + (s.pay.paid ? '<span class="paid">\u2713 Paid ' + esc(s.pay.total) + "</span>" : s.pay.waiting ? '<span class="wait">Waiting for payment</span>' : '<span class="wait">Not paid</span>') + "</div>" : ""),
+  again: (s) => { if (!s.pay || !s.pay.waiting) return ""; state.payRef = s.ref; return '<button class="btn" data-act="paid">Check again</button>'; },
+  box: (s) => {
+    const pay = s.pay;
+    if (!pay || !/^https:\/\//.test(pay.url)) return "";
+    state.payRef = s.reference;
+    return '<div class="pay"><div class="amt"><div><span>To pay' + (pay.testMode ? '<span class="tag">TEST</span>' : "") + "</span><b>" + esc(pay.total) + "</b></div><span>" + esc(pay.provider) + " checkout</span></div>" +
+      '<div class="actions"><button class="primary" data-href="' + esc(pay.url) + '"' + (pay.back ? ' data-back="1"' : "") + '>Pay now</button>' + (opt("status") && !pay.door ? '<button class="btn" data-act="paid">I\u2019ve paid</button>' : "") + "</div>" +
+      "<p>You pay on " + esc(pay.provider) + "\u2019s page, in the business\u2019s name. Card details are never entered in the chat." + (pay.testMode ? " Test mode: no real money; use the test card 4242 4242 4242 4242." : "") + " The page stays open for 30 minutes.</p></div>";
+  },
+  wire: (on) => on('[data-act="paid"]', () => { const st = opt("status"); if (state.payRef && st) run(st.tool, { reference: state.payRef }, "I have paid. What is the status of " + state.payRef + "?"); }),
+}`;
+const PAY_CSS = `.pay{margin-top:12px;padding:14px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(135deg,var(--glow),transparent)}
+.pay .amt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pay .amt b{font-size:22px}
+.pay .amt span{color:var(--muted);font-size:12.5px}
+.pay .tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em;background:#f5b94233;color:#f5b942}
+.pay .actions{margin-top:10px}
+.pay p{color:var(--muted);font-size:12.5px;margin-top:8px}
+`;
+/** The card's words that belong to paying: a card without PAY_JS does not carry their translations. */
+const PAY_WORDS = /\bbook (&|&amp;) pay\b|\bpay now\b|\bto pay\b|stripe|test card|card details|waiting for payment|\bnot paid\b|\bve paid\b|^✓ paid|\bcheckout\b/i;
+
+/**
  * The card's HTML with a set of layout packages: the built-in ones (layouts.generated.ts) and those the team added
  * in /admin/portal (card-layouts-store.ts, checked with layout-check.ts before they get here). Each package runs in
  * its own function scope; layout-check.ts kept page access, events and timers out of it.
@@ -5946,19 +5966,20 @@ if (!window.openai && window.parent !== window) {
  * 2.1, the painter for it, and the 3D games with their data and pictures. The card of every other plugin has none of it.
  *
  * `languages` are the card languages whose words it carries (cardLanguages below); without it, every one of them.
+ * `payments` false is the card of a plugin that takes no payment (NO_PAYMENTS): it has nothing of PAY_JS.
  */
-function buildCard(packages: LayoutPackage[], games3d = false, languages: readonly string[] | null = null): string {
+function buildCard(packages: LayoutPackage[], games3d = false, languages: readonly string[] | null = null, payments = true): string {
   const code = packages.map((l) => `LAYOUTS[${JSON.stringify(l.meta.id)}] = (function () {\n"use strict";\n${l.js}\nreturn { render: render, own: ${l.meta.ownHeader ? "true" : "false"}, foot: ${l.meta.ownFooter ? "true" : "false"}, inner: ${l.meta.inner ? "true" : "false"}, shell: ${l.meta.shell ? "true" : "false"}, lessons: ${l.meta.lessons ? "true" : "false"}, fonts: ${JSON.stringify(cleanFonts(l.meta.fonts))} };\n})();`).join("\n");
   // 0.122.0: the kit's runtime, then each activity's screen.js as a function of its own, strict, with nothing of the card in reach.
   // 0.139.0: GamezPlug's game kit first (pure helpers, no page access), which the runtime hands to every game as ctx.kit.
   const acts = `${games3d ? `${GAME_KIT_3D_JS}\n${GAME_3D_JS}` : GAME_KIT_JS}\n${ACTIVITY_RUNTIME_JS}\n` + BUILT_ACTIVITIES.filter((b) => b.js).map((b) => `ACT_SCREENS[${JSON.stringify(b.activity.id)}] = (function () {\n"use strict";\n${b.js}\nreturn render;\n})();`).join("\n") + "\n" + BUILT_ACTIVITIES.filter((b) => b.game && (games3d || !b.files)).map((b) => `${b.files ? `ACT_FILES[${JSON.stringify(b.activity.id)}] = ${JSON.stringify(b.files)};\n` : ""}ACT_GAMES[${JSON.stringify(b.activity.id)}] = (function () {\n"use strict";\n${b.game}\nreturn game;\n})();`).join("\n");
-  const script = SCRIPT_SRC.replace("__LEARN__", () => LESSON_JS).replace("__LAYOUTS__", () => code).replace("__ACTIVITIES__", () => acts).replace("__ICONS__", JSON.stringify(ICONS)).replace("__MARK__", JSON.stringify(MARK)).replace("__MAIL__", JSON.stringify(`${siteConfig.url}/connect/email`)).replace("__UI_LANG__", () => JSON.stringify(uiWords(languages))).replace("__BUILD__", () => JSON.stringify(BUILD));
+  const script = SCRIPT_SRC.replace("__LEARN__", () => LESSON_JS).replace("__LAYOUTS__", () => code).replace("__ACTIVITIES__", () => acts).replace("__ICONS__", JSON.stringify(ICONS)).replace("__MARK__", JSON.stringify(MARK)).replace("__MAIL__", JSON.stringify(`${siteConfig.url}/connect/email`)).replace("__UI_LANG__", () => JSON.stringify(uiWords(languages, payments))).replace("__PAY__", () => (payments ? PAY_JS : "null")).replace("__BUILD__", () => JSON.stringify(BUILD));
   // 0.31.0: the layouts' own styles, each scoped under .lay-<id> (layout-check.ts), after the card's. A style
   // closing tag in a layout's CSS would end the style element, so it is taken out.
   const layoutCss = ".lay [hidden]{display:none!important}\n.lay svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n" + packages.map((l) => l.css.replace(/<\/style/gi, "")).join("\n");
   // 0.122.0: the activities' styles: the runtime's (.act…), then each activity's own, scoped under .act-<id> by the kit's checker.
   const activityCss = "\n.actwrap{display:grid;gap:10px}.actbox{padding:2px 0}\n" + [ACTIVITY_RUNTIME_CSS, ...BUILT_ACTIVITIES.map((b) => b.css)].join("\n").replace(/<\/style/gi, "");
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${CSS}${LESSON_CSS}${layoutCss}${activityCss}</style></head><body><div id="app"></div><script type="module">${script.replace(/<\/script/gi, "<\\/script")}</script></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${CSS}${payments ? PAY_CSS : ""}${LESSON_CSS}${layoutCss}${activityCss}</style></head><body><div id="app"></div><script type="module">${script.replace(/<\/script/gi, "<\\/script")}</script></body></html>`;
 }
 const uriOf = (html: string) => `ui://bizplug/plugin-${createHash("sha256").update(html).digest("hex").slice(0, 12)}.html`;
 
@@ -5967,8 +5988,8 @@ const uriOf = (html: string) => `ui://bizplug/plugin-${createHash("sha256").upda
  * nothing to draw says in the host's language (nothingText), because that card never learned what the plugin offers.
  */
 const NOTHING_TO_SHOW = "Nothing to show in this card.";
-const uiWords = (languages: readonly string[] | null): Record<string, Record<string, string>> =>
-  Object.fromEntries(Object.entries(CARD_UI).map(([l, words]) => [l, !languages || languages.includes(l) ? words : { [NOTHING_TO_SHOW]: words[NOTHING_TO_SHOW] }]));
+const uiWords = (languages: readonly string[] | null, payments = true): Record<string, Record<string, string>> =>
+  Object.fromEntries(Object.entries(CARD_UI).map(([l, words]) => [l, !languages || languages.includes(l) ? (payments ? words : Object.fromEntries(Object.entries(words).filter(([k]) => !PAY_WORDS.test(k)))) : { [NOTHING_TO_SHOW]: words[NOTHING_TO_SHOW] }]));
 
 let extraKey = "";
 let inUse = LAYOUT_PACKAGES;
@@ -5979,11 +6000,11 @@ let inUse = LAYOUT_PACKAGES;
 const cards = new Map<string, { html: string; uri: string }>();
 const MAX_CARDS = 24;
 function cardFor(frames: Frames): { html: string; uri: string } {
-  const games3d = hasGames3d(frames), languages = languagesIn(frames);
-  const key = `${games3d ? "3d" : ""}|${languages ? languages.join(",") : "all"}`;
+  const games3d = hasGames3d(frames), languages = languagesIn(frames), payments = !hasNoPayments(frames);
+  const key = `${games3d ? "3d" : ""}${payments ? "" : "nopay"}|${languages ? languages.join(",") : "all"}`;
   let card = cards.get(key);
   if (!card) {
-    const html = buildCard(inUse, games3d, languages);
+    const html = buildCard(inUse, games3d, languages, payments);
     card = { html, uri: uriOf(html) };
     if (cards.size >= MAX_CARDS) cards.delete(cards.keys().next().value!);
     cards.set(key, card);
@@ -6056,6 +6077,11 @@ export const MICROPHONE = "permission:microphone";
  */
 export const GAMES_3D = "card:games-3d";
 /**
+ * Not a permission either: a plugin that takes no payment and books no paid stay (takesNoPayment in plugin-mcp.ts)
+ * reads a card without the pay step. Its address differs because its content does.
+ */
+export const NO_PAYMENTS = "card:no-payments";
+/**
  * Not a permission either: the card languages this plugin offers next to English, and so the only ones whose words its
  * card carries. All sixteen are about 690 KB, and Anthropic's directory refuses a plugin whose card is over 2 MB
  * (docs/submission-findings.md). Without this entry the card carries every language (the previews and the checks).
@@ -6067,9 +6093,10 @@ function languagesIn(frames: Frames): string[] | null {
   return entry === undefined ? null : entry.slice(LANGUAGES.length).split(",").filter(Boolean);
 }
 const hasGames3d = (frames: Frames) => Array.isArray(frames) && frames.includes(GAMES_3D);
+const hasNoPayments = (frames: Frames) => Array.isArray(frames) && frames.includes(NO_PAYMENTS);
 const asksMic = (frames: Frames) => Array.isArray(frames) && frames.includes(MICROPHONE);
 const permissions = (frames: Frames) => (asksMic(frames) ? { permissions: { microphone: {} } } : {});
-export const frameOrigins = (frames: Frames = false): string[] => (frames === true ? [VIDEO_FRAME_ORIGIN] : frames ? [...new Set(frames)].filter((o) => o !== MICROPHONE && o !== GAMES_3D && !o.startsWith(LANGUAGES)) : []);
+export const frameOrigins = (frames: Frames = false): string[] => (frames === true ? [VIDEO_FRAME_ORIGIN] : frames ? [...new Set(frames)].filter((o) => o !== MICROPHONE && o !== GAMES_3D && o !== NO_PAYMENTS && !o.startsWith(LANGUAGES)) : []);
 /** The part of the card's address that names what it may frame: "yt" for YouTube's player, "t" and a hash for tours. */
 function frameTag(frames: Frames): string {
   const all = frameOrigins(frames), rest = all.filter((o) => o !== VIDEO_FRAME_ORIGIN).sort();
