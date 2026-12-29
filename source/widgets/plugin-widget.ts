@@ -5944,13 +5944,15 @@ if (!window.openai && window.parent !== window) {
  *
  * 0.163.0: `games3d` is the card of a plugin with a 3D game switched on (GAMES_3D). It has GamezPlug's kit 2.6 in place of
  * 2.1, the painter for it, and the 3D games with their data and pictures. The card of every other plugin has none of it.
+ *
+ * `languages` are the card languages whose words it carries (cardLanguages below); without it, every one of them.
  */
-function buildCard(packages: LayoutPackage[], games3d = false): string {
+function buildCard(packages: LayoutPackage[], games3d = false, languages: readonly string[] | null = null): string {
   const code = packages.map((l) => `LAYOUTS[${JSON.stringify(l.meta.id)}] = (function () {\n"use strict";\n${l.js}\nreturn { render: render, own: ${l.meta.ownHeader ? "true" : "false"}, foot: ${l.meta.ownFooter ? "true" : "false"}, inner: ${l.meta.inner ? "true" : "false"}, shell: ${l.meta.shell ? "true" : "false"}, lessons: ${l.meta.lessons ? "true" : "false"}, fonts: ${JSON.stringify(cleanFonts(l.meta.fonts))} };\n})();`).join("\n");
   // 0.122.0: the kit's runtime, then each activity's screen.js as a function of its own, strict, with nothing of the card in reach.
   // 0.139.0: GamezPlug's game kit first (pure helpers, no page access), which the runtime hands to every game as ctx.kit.
   const acts = `${games3d ? `${GAME_KIT_3D_JS}\n${GAME_3D_JS}` : GAME_KIT_JS}\n${ACTIVITY_RUNTIME_JS}\n` + BUILT_ACTIVITIES.filter((b) => b.js).map((b) => `ACT_SCREENS[${JSON.stringify(b.activity.id)}] = (function () {\n"use strict";\n${b.js}\nreturn render;\n})();`).join("\n") + "\n" + BUILT_ACTIVITIES.filter((b) => b.game && (games3d || !b.files)).map((b) => `${b.files ? `ACT_FILES[${JSON.stringify(b.activity.id)}] = ${JSON.stringify(b.files)};\n` : ""}ACT_GAMES[${JSON.stringify(b.activity.id)}] = (function () {\n"use strict";\n${b.game}\nreturn game;\n})();`).join("\n");
-  const script = SCRIPT_SRC.replace("__LEARN__", () => LESSON_JS).replace("__LAYOUTS__", () => code).replace("__ACTIVITIES__", () => acts).replace("__ICONS__", JSON.stringify(ICONS)).replace("__MARK__", JSON.stringify(MARK)).replace("__MAIL__", JSON.stringify(`${siteConfig.url}/connect/email`)).replace("__UI_LANG__", () => JSON.stringify(CARD_UI)).replace("__BUILD__", () => JSON.stringify(BUILD));
+  const script = SCRIPT_SRC.replace("__LEARN__", () => LESSON_JS).replace("__LAYOUTS__", () => code).replace("__ACTIVITIES__", () => acts).replace("__ICONS__", JSON.stringify(ICONS)).replace("__MARK__", JSON.stringify(MARK)).replace("__MAIL__", JSON.stringify(`${siteConfig.url}/connect/email`)).replace("__UI_LANG__", () => JSON.stringify(uiWords(languages))).replace("__BUILD__", () => JSON.stringify(BUILD));
   // 0.31.0: the layouts' own styles, each scoped under .lay-<id> (layout-check.ts), after the card's. A style
   // closing tag in a layout's CSS would end the style element, so it is taken out.
   const layoutCss = ".lay [hidden]{display:none!important}\n.lay svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n" + packages.map((l) => l.css.replace(/<\/style/gi, "")).join("\n");
@@ -5960,33 +5962,42 @@ function buildCard(packages: LayoutPackage[], games3d = false): string {
 }
 const uriOf = (html: string) => `ui://bizplug/plugin-${createHash("sha256").update(html).digest("hex").slice(0, 12)}.html`;
 
-let PLUGIN_HTML = buildCard(LAYOUT_PACKAGES);
+/**
+ * The card's own words in the languages it carries. A language it does not carry keeps one text, the one a card with
+ * nothing to draw says in the host's language (nothingText), because that card never learned what the plugin offers.
+ */
+const NOTHING_TO_SHOW = "Nothing to show in this card.";
+const uiWords = (languages: readonly string[] | null): Record<string, Record<string, string>> =>
+  Object.fromEntries(Object.entries(CARD_UI).map(([l, words]) => [l, !languages || languages.includes(l) ? words : { [NOTHING_TO_SHOW]: words[NOTHING_TO_SHOW] }]));
+
 let extraKey = "";
 let inUse = LAYOUT_PACKAGES;
-/** 0.163.0: the 3D games' card and its address, built when a plugin first asks for it, with the same layouts. */
-let card3d: { html: string; uri: string } | null = null;
-const games3dCard = () => {
-  if (!card3d) {
-    const html = buildCard(inUse, true);
-    card3d = { html, uri: uriOf(html) };
-  }
-  return card3d;
-};
-
-export const pluginWidgetHtml = (frames: Frames = false) => (hasGames3d(frames) ? games3dCard().html : PLUGIN_HTML);
 /**
- * Content-addressed: a changed card gets a new URI, so ChatGPT never shows a stale copy. It changes with a deploy
- * and when the layouts in use change (withLayouts); `let`, so importers read the current one.
+ * The cards built with the layouts in use, by what they carry: the 3D games or not, and which languages. Each is built
+ * when a plugin first asks for it. The oldest goes when there are many: a card is about 1.3 MB.
  */
-export let PLUGIN_WIDGET_URI = uriOf(PLUGIN_HTML);
+const cards = new Map<string, { html: string; uri: string }>();
+const MAX_CARDS = 24;
+function cardFor(frames: Frames): { html: string; uri: string } {
+  const games3d = hasGames3d(frames), languages = languagesIn(frames);
+  const key = `${games3d ? "3d" : ""}|${languages ? languages.join(",") : "all"}`;
+  let card = cards.get(key);
+  if (!card) {
+    const html = buildCard(inUse, games3d, languages);
+    card = { html, uri: uriOf(html) };
+    if (cards.size >= MAX_CARDS) cards.delete(cards.keys().next().value!);
+    cards.set(key, card);
+  }
+  return card;
+}
+
+/**
+ * The card's address is content-addressed: a changed card gets a new URI, so ChatGPT never shows a stale copy. It
+ * changes with a deploy, when the layouts in use change (withLayouts) and when a plugin offers another card language.
+ */
+export const pluginWidgetHtml = (frames: Frames = false) => cardFor(frames).html;
 /** Any plugin card URI ever published; ChatGPT keeps old URIs for hours and they read the current card. */
 export const isPluginWidgetUri = (uri: unknown): uri is string => typeof uri === "string" && /^ui:\/\/bizplug\/plugin-[0-9a-z]+\.html$/.test(uri);
-
-/**
- * 0.23.0: the same card under its own address for an MCP Apps host (Claude), which reads it as
- * text/html;profile=mcp-app. ChatGPT keeps the address above, so nothing changes there.
- */
-export let PLUGIN_APP_URI = PLUGIN_WIDGET_URI.replace(/\.html$/, ".app.html");
 
 /**
  * Builds the card again with exactly these layout packages, when they differ from the ones it has: the layouts at
@@ -5999,10 +6010,7 @@ export function withLayouts(packages: LayoutPackage[]): void {
   if (key === extraKey) return;
   extraKey = key;
   inUse = uniquePackages(packages);
-  card3d = null;
-  PLUGIN_HTML = buildCard(inUse);
-  PLUGIN_WIDGET_URI = uriOf(PLUGIN_HTML);
-  PLUGIN_APP_URI = PLUGIN_WIDGET_URI.replace(/\.html$/, ".app.html");
+  cards.clear();
 }
 const uniquePackages = (packages: LayoutPackage[]) => packages.filter((l, i) => packages.findIndex((x) => x.meta.id === l.meta.id) === i);
 
@@ -6013,10 +6021,14 @@ let oneOff: { key: string; html: string } | null = null;
  */
 export function cardHtmlWith(packages: LayoutPackage[]): string {
   const key = createHash("sha256").update(JSON.stringify(packages)).digest("hex");
-  if (key === extraKey) return PLUGIN_HTML;
+  if (key === extraKey) return pluginWidgetHtml();
   if (oneOff?.key !== key) oneOff = { key, html: buildCard(uniquePackages(packages)) };
   return oneOff.html;
 }
+/**
+ * 0.23.0: the same card under its own address (`.app.html`) for an MCP Apps host (Claude), which reads it as
+ * text/html;profile=mcp-app. ChatGPT keeps the address without it.
+ */
 export const isPluginAppUri = (uri: unknown): uri is string => typeof uri === "string" && /^ui:\/\/bizplug\/plugin-[0-9a-z]+\.app\.html$/.test(uri);
 
 /**
@@ -6043,10 +6055,21 @@ export const MICROPHONE = "permission:microphone";
  * with a 3D game switched on reads the card that can play it ("g"; buildCard `games3d`). It frames nothing.
  */
 export const GAMES_3D = "card:games-3d";
+/**
+ * Not a permission either: the card languages this plugin offers next to English, and so the only ones whose words its
+ * card carries. All sixteen are about 690 KB, and Anthropic's directory refuses a plugin whose card is over 2 MB
+ * (docs/submission-findings.md). Without this entry the card carries every language (the previews and the checks).
+ */
+const LANGUAGES = "card:languages:";
+export const cardLanguages = (languages: readonly string[]): string => LANGUAGES + [...languages].sort().join(",");
+function languagesIn(frames: Frames): string[] | null {
+  const entry = Array.isArray(frames) ? (frames as readonly string[]).find((f) => f.startsWith(LANGUAGES)) : undefined;
+  return entry === undefined ? null : entry.slice(LANGUAGES.length).split(",").filter(Boolean);
+}
 const hasGames3d = (frames: Frames) => Array.isArray(frames) && frames.includes(GAMES_3D);
 const asksMic = (frames: Frames) => Array.isArray(frames) && frames.includes(MICROPHONE);
 const permissions = (frames: Frames) => (asksMic(frames) ? { permissions: { microphone: {} } } : {});
-export const frameOrigins = (frames: Frames = false): string[] => (frames === true ? [VIDEO_FRAME_ORIGIN] : frames ? [...new Set(frames)].filter((o) => o !== MICROPHONE && o !== GAMES_3D) : []);
+export const frameOrigins = (frames: Frames = false): string[] => (frames === true ? [VIDEO_FRAME_ORIGIN] : frames ? [...new Set(frames)].filter((o) => o !== MICROPHONE && o !== GAMES_3D && !o.startsWith(LANGUAGES)) : []);
 /** The part of the card's address that names what it may frame: "yt" for YouTube's player, "t" and a hash for tours. */
 function frameTag(frames: Frames): string {
   const all = frameOrigins(frames), rest = all.filter((o) => o !== VIDEO_FRAME_ORIGIN).sort();
@@ -6054,7 +6077,7 @@ function frameTag(frames: Frames): string {
   for (const c of rest.join(" ")) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
   return (hasGames3d(frames) ? "g" : "") + (asksMic(frames) ? "m" : "") + (all.includes(VIDEO_FRAME_ORIGIN) ? "yt" : "") + (rest.length ? "t" + h.toString(16).padStart(8, "0") : "");
 }
-const cardUri = (app: boolean, frames: Frames) => (hasGames3d(frames) ? (app ? games3dCard().uri.replace(/\.html$/, ".app.html") : games3dCard().uri) : app ? PLUGIN_APP_URI : PLUGIN_WIDGET_URI);
+const cardUri = (app: boolean, frames: Frames) => (app ? cardFor(frames).uri.replace(/\.html$/, ".app.html") : cardFor(frames).uri);
 export const pluginCardUri = (app = false, frames: Frames = false) => cardUri(app, frames).replace(/^(ui:\/\/bizplug\/plugin-[0-9a-f]+)/, "$1" + frameTag(frames));
 
 /** tools/list _meta for show_menu: the card it renders in. With `app`, the card for an MCP Apps host. */
