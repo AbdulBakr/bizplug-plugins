@@ -1240,7 +1240,7 @@ export type PluginFeatures = {
   /**
    * 0.193.0 (`layoutShell`, plugin-widget.ts `shellFrame`, layout-check.ts `shell`): a menu layout may draw the frame of every
    * screen: the name and tabs on top, the dates and guests, the homes, one home's page with its pictures and the booking
-   * panel, Explore and My trip. Coastal Elegance does. The homes in the card's data say their part of town and how many
+   * panel, Explore and My trip. Website View does. The homes in the card's data say their part of town and how many
    * pictures they have (`photos`). Without the flag such a layout draws the menu only.
    */
   layoutShell: boolean;
@@ -3514,9 +3514,9 @@ export const PLUGIN_VERSIONS: PluginVersion[] = [
   {
     version: "0.193.0",
     date: "2026-12-24",
-    summary: "Vacation rentals: a new menu layout, Coastal Elegance, with your homes on the first screen, a page for each home and My trip.",
+    summary: "Vacation rentals: a new menu layout, Website View, with your homes on the first screen, a page for each home and My trip.",
     notes: [
-      "A new menu layout for vacation rentals, Coastal Elegance: pick it on the Look tab, with any theme. Your name, tabs and My trip stay on top; the dates and guests are under them, and your homes are the first screen, two to a row in the chat and four in full screen.",
+      "A new menu layout for vacation rentals, Website View: pick it on the Look tab, with any theme. Your name, tabs and My trip stay on top; the dates and guests are under them, and your homes are the first screen, two to a row in the chat and four in full screen.",
       "Each home has its own page, with its pictures on the left and the dates, the price and the booking button on the right. Explore shows your places as picture cards, and My trip keeps the homes and places a guest saved, next to their plan.",
       "In the homes file, a home can now have up to 12 pictures (the photos column). Every other layout stays as it is.",
     ],

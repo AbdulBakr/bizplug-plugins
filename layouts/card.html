@@ -1059,7 +1059,7 @@ html.fsapp[dir=rtl] .lnbar{padding-inline:72px 12px}
 @keyframes lay-christmas-swing{0%,100%{transform:rotate(0)}25%{transform:rotate(9deg)}60%{transform:rotate(-6deg)}85%{transform:rotate(3deg)}}
 @keyframes lay-christmas-bob{0%,100%{transform:translateY(0) rotate(6deg)}50%{transform:translateY(-3px) rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){.lay-christmas *,.lay-christmas *::before,.lay-christmas *::after{animation:none !important;transition:none !important}.lay-christmas .lay-christmas-snow{display:none}.lay-christmas .lay-christmas-lights i{opacity:1}}
-/* Coastal Elegance. Arrangement only:every colour is the card's theme (--a1, --atext, --fg, --muted, --line, --card, --bg). */
+/* Website View. Arrangement only:every colour is the card's theme (--a1, --atext, --fg, --muted, --line, --card, --bg). */
 .lay-coastal-elegance{container:lay-ce / inline-size;--serif:var(--fh, ui-serif, "Iowan Old Style", Georgia, "Times New Roman", serif);--mist:color-mix(in srgb, var(--a1) 11%, var(--bg));--edge:color-mix(in srgb, var(--fg) 15%, transparent);--gut:20px;--r:13px;font-size:15px;line-height:1.5;color:var(--fg)}
 .lay-coastal-elegance .ce-root{background:var(--bg)}
 .lay-coastal-elegance button:not(:where(.lay-coastal-elegance-inner *)){font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;text-align:start;cursor:pointer;line-height:1.35}
@@ -3075,7 +3075,7 @@ return { render: render, own: true, foot: false, inner: false, shell: false, les
 })();
 LAYOUTS["coastal-elegance"] = (function () {
 "use strict";
-// Coastal Elegance: the frame of every screen of a vacation rental's card (layout.json "shell"). ctx.shell says which screen it is
+// Website View: the frame of every screen of a vacation rental's card (layout.json "shell"). ctx.shell says which screen it is
 // and brings the homes, the stay, the places and what the guest saved. The calendar, the prices, the booking button, the plan and
 // the guide are the card's own: they go in the empty elements marked data-lay-slot.
 function render(ctx) {

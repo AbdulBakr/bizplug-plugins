@@ -306,7 +306,7 @@
           "required": false,
           "type": "text",
           "example": "",
-          "help": "Optional, from plugin version 0.193.0 (vacation rentals): up to 12 pictures of the home, as https addresses separated by semicolons, the best one first. The Coastal Elegance menu layout shows them on the home's own page."
+          "help": "Optional, from plugin version 0.193.0 (vacation rentals): up to 12 pictures of the home, as https addresses separated by semicolons, the best one first. The Website View menu layout shows them on the home's own page."
         },
         {
           "key": "lat",

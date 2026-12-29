@@ -54,7 +54,7 @@ The versions that changed something for this plugin. A version that only brought
 - **0.204.0** (27 December 2026): After a question is sent to the chat, the card says where the answer is on a phone or a computer.
 - **0.202.0** (27 December 2026): Our plugins: list your other plugins in your card.
 - **0.201.0** (25 December 2026): A button that sends a question to the chat shows that it was sent.
-- **0.193.0** (24 December 2026): Vacation rentals: a new menu layout, Coastal Elegance, with your homes on the first screen, a page for each home and My trip.
+- **0.193.0** (24 December 2026): Vacation rentals: a new menu layout, Website View, with your homes on the first screen, a page for each home and My trip.
 - **0.192.0** (24 December 2026): Vacation rentals: a shorter menu, without the Request a stay and Which home fits buttons.
 - **0.184.0** (22 December 2026): Choose which options your menu offers in ChatGPT and Claude: all of them are on, and you take out or put back any of them.
 - **0.183.0** (22 December 2026): A plugin with lists of its own can remember a returning reader's preferences, with their yes, and tell them what is new since their last visit.

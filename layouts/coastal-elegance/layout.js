@@ -1,4 +1,4 @@
-// Coastal Elegance: the frame of every screen of a vacation rental's card (layout.json "shell"). ctx.shell says which screen it is
+// Website View: the frame of every screen of a vacation rental's card (layout.json "shell"). ctx.shell says which screen it is
 // and brings the homes, the stay, the places and what the guest saved. The calendar, the prices, the booking button, the plan and
 // the guide are the card's own: they go in the empty elements marked data-lay-slot.
 function render(ctx) {

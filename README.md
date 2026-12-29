@@ -190,7 +190,7 @@ All 98 plugins share one version. What changed in each:
 - **0.196.0** (25 December 2026): Lessons: the Academy menu layout opens on the next lesson, then the stars, the favorites and big course covers.
 - **0.195.0** (25 December 2026): Diamond explorer: customers see what each grade does to a diamond, then open and compare the store's own stones.
 - **0.194.0** (24 December 2026): Lessons: learners keep their progress with their email instead of a code to write down.
-- **0.193.0** (24 December 2026): Vacation rentals: a new menu layout, Coastal Elegance, with your homes on the first screen, a page for each home and My trip.
+- **0.193.0** (24 December 2026): Vacation rentals: a new menu layout, Website View, with your homes on the first screen, a page for each home and My trip.
 - **0.192.0** (24 December 2026): Vacation rentals: a shorter menu, without the Request a stay and Which home fits buttons.
 - **0.191.0** (24 December 2026): Lessons: asking for a subject also finds the course named after it.
 - **0.190.0** (24 December 2026): Lessons: a Learners page shows the teacher how many learn and how the class gets on, in totals.
