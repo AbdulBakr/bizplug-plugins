@@ -26,8 +26,8 @@
 .lay-coastal-elegance .ce-brand .ce-nm{min-width:0;overflow-wrap:anywhere}
 .lay-coastal-elegance .ce-logo{flex:none;width:38px;height:38px;border-radius:9px;overflow:hidden;display:grid;place-items:center;font:600 .85rem/1 system-ui, sans-serif;letter-spacing:0}
 .lay-coastal-elegance .ce-logo img{object-fit:contain}
-.lay-coastal-elegance .ce-logo.ce-wide{width:auto;max-width:210px;height:40px}
-.lay-coastal-elegance .ce-logo.ce-wide img{width:auto;max-width:100%}
+.lay-coastal-elegance .ce-logo.ce-wide{display:block;width:auto;max-width:210px;height:48px;border-radius:0}
+.lay-coastal-elegance .ce-logo.ce-wide img{width:auto;max-width:100%;object-position:left center}
 .lay-coastal-elegance .ce-logo.mono{background:var(--mist);color:var(--atext);width:38px}
 .lay-coastal-elegance .ce-ctl{grid-area:ctl;display:flex;align-items:center;gap:8px}
 .lay-coastal-elegance .ce-tripbtn{display:flex;align-items:center;gap:7px;min-height:38px;padding:8px 14px;border:1px solid var(--edge);border-radius:99px;font-size:.9rem;font-weight:600;white-space:nowrap}
@@ -308,7 +308,7 @@
 .lay-coastal-elegance .ce-hd{padding-top:10px}
 .lay-coastal-elegance .ce-brand,.lay-coastal-elegance .ce-full .ce-brand{font-size:1.13rem;gap:7px}
 .lay-coastal-elegance .ce-logo{width:30px;height:30px;border-radius:7px}
-.lay-coastal-elegance .ce-logo.ce-wide{height:32px;max-width:150px}
+.lay-coastal-elegance .ce-logo.ce-wide{height:44px;max-width:150px}
 .lay-coastal-elegance .ce-ctl{gap:4px}
 .lay-coastal-elegance .ce-tripbtn{min-height:35px;padding:7px 10px;font-size:.83rem}
 .lay-coastal-elegance .ce-tripbtn svg,.lay-coastal-elegance .ce-tabs svg{display:none}
@@ -331,7 +331,7 @@
 .lay-coastal-elegance h2:not(:where(.lay-coastal-elegance-inner *)){font-size:1.45rem}
 .lay-coastal-elegance .ce-detail{display:flex;flex-direction:column}
 .lay-coastal-elegance .ce-detail > .ce-back{align-self:flex-start}
-.lay-coastal-elegance .ce-detail > .ce-booking{margin-top:16px}
+.lay-coastal-elegance .ce-detail > .ce-booking{align-self:stretch;margin-top:16px}
 .lay-coastal-elegance .ce-dtop{margin-bottom:15px}
 .lay-coastal-elegance .ce-gallery{height:244px}
 .lay-coastal-elegance .ce-savebig{width:43px;min-height:43px;padding:0;justify-content:center;border-radius:50%}

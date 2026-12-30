@@ -1,6 +1,6 @@
 # BizPlug Restaurant Reservations
 
-Version 0.206.0. Table reservations for restaurant reservations businesses.
+Version 0.209.0. Table reservations for restaurant reservations businesses.
 
 - Main function: Table reservations
 - MCP server URL: `https://mcp.bizplug.ai/plugin/restaurant-reservations` (streamable HTTP, no sign-in)
@@ -37,6 +37,8 @@ Version 0.206.0. Table reservations for restaurant reservations businesses.
 
 The versions that changed something for this plugin. A version that only brought another industry something is left out.
 
+- **0.209.0** (30 December 2026): In full screen, tapping a month, a date or a panel no longer sends the customer back to the top of the card.
+- **0.208.0** (29 December 2026): On a phone in ChatGPT, the first tap opens what was tapped and the card keeps its place in full screen.
 - **0.206.0** (28 December 2026): Choose the fonts of your card: one for headings and one for text.
 - **0.204.0** (27 December 2026): After a question is sent to the chat, the card says where the answer is on a phone or a computer.
 - **0.202.0** (27 December 2026): Our plugins: list your other plugins in your card.

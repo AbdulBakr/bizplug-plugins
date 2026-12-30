@@ -608,6 +608,22 @@ const BOOKING_SITE: Addon = {
   link: { label: "How your booking site works", href: "/how-to/plug-in/booking-site" },
 };
 
+// Each home's blocked dates read from its own calendar (plugin 0.207.0, availability-sync.ts): vacation rentals only.
+const BLOCKED_DATES: Addon = {
+  id: "blocked-dates", name: "Blocked dates & availability", group: "website", status: "included",
+  what: "Sync unavailable dates from your booking website or calendar links and show them in your plugin's calendar. No PMS connection required.",
+  needs: ["Each home's calendar link (iCal, .ics) from your booking system, unless your booking pages name it themselves."],
+  steps: [
+    "The addresses saved under Your booking site are filled in. Press Fetch availability: for each home you see the nights that are taken, or that no calendar was detected.",
+    "For a home without a detected calendar, replace its line with its calendar link: in your booking system look for iCal, calendar export or calendar sync. Then fetch again.",
+    "Check the dates and press Save & enable sync. A home that cannot be read does not stop the others.",
+    "Press Sync now whenever your bookings change: every home is read again, new bookings appear and cancelled ones are released. Dates are not read by themselves. The dates you uploaded in blocked-dates.csv always stay. If a calendar cannot be read, its last dates stay. 6 hours after its last sync, a home's free dates show as not confirmed.",
+    "Only dates are kept, never your guests' details. A booking made since the last sync can still show as free, so your booking site makes the final check.",
+    "Your guests see it from plugin version 0.207.0. If your plugin runs an older version, press Upgrade on its Overview tab.",
+  ],
+  link: { label: "How synced dates work", href: "/how-to/plug-in/blocked-dates" },
+};
+
 // Direct offers by the Vacation Rental Protocol (plugin 0.46.0, vrp.ts): booked by the night only.
 const DIRECT_OFFERS: Addon = {
   id: "vrp", name: "Vacation Rental Protocol", group: "website", status: "included",
@@ -975,7 +991,7 @@ const ACTIVITY_IDEAS: Addon[] = [
 ];
 
 /** The add-ons offered for a plugin, by what its engine does. */
-export function addonsFor(engine: Engine, span?: Span, show?: boolean, reservations?: boolean): Addon[] {
+export function addonsFor(engine: Engine, span?: Span, show?: boolean, reservations?: boolean, homes?: boolean): Addon[] {
   // Slack, the WhatsApp button and the msg2ai assistant's number and join code are set up by the client alone. Ordering and booking on WhatsApp (msg2ai) already
   // runs for pickup orders and room nights; for other plugin types it needs building.
   const concierge = engine === "order" || (engine === "stay" && span === "nights") ? WHATSAPP_READY : MSG2AI_ASSISTANT;
@@ -983,7 +999,7 @@ export function addonsFor(engine: Engine, span?: Span, show?: boolean, reservati
   // Events take no payment for now (show; client-integrations.ts keeps payments off for them too).
   const checkout = !show && (engine === "order" || engine === "appt" || engine === "stay") ? [STRIPE_CHECKOUT, CHECKOUT_COM, SKIPCASH, XENDIT] : [];
   const links = show ? LINK_ADDONS.filter((a) => a.group !== "payments") : LINK_ADDONS;
-  const direct = [...(engine === "stay" && span === "nights" ? [BOOKING_SITE, DIRECT_OFFERS] : []), ...partnerAddon(engine, span, reservations, show)];
+  const direct = [...(engine === "stay" && span === "nights" ? [BOOKING_SITE, ...(homes ? [BLOCKED_DATES] : []), DIRECT_OFFERS] : []), ...partnerAddon(engine, span, reservations, show)];
   // Events (industry-functions.ts \`show\`): their own Ticket Tailor box office.
   const ticketing = show ? [EVENT_MEETINGS, TICKET_TAILOR, HUMANITIX, MY_REGISTRATION, LINKEDIN_APIFY] : [];
   const base = [...ALWAYS, ...WORKFLOW_ADDONS, ...ACTIVITY_ADDONS, ...ACTIVITY_IDEAS, SLACK, TEAMS, HUBSPOT, TWENTY, NOTION, TRELLO, AIRTABLE, SUPABASE, CONVEX, OBSIDIAN, TWILIO, VONAGE, WHATSAPP_DIRECT, WHATSAPP, concierge, WA_SURVEYS, ...direct, ...ticketing, FORMS, ...checkout, ...links, PASSWORD_SIGN_IN, CLERK_SIGN_IN];
@@ -993,7 +1009,7 @@ export function addonsFor(engine: Engine, span?: Span, show?: boolean, reservati
 /** The id of every add-on tile, on any plugin: a partner listing may not take one (integration-listings.ts). */
 export function allAddonIds(): string[] {
   const engines: Engine[] = ["order", "stay", "appt", "quote", "track"];
-  return [...new Set(engines.flatMap((e) => [...addonsFor(e, "nights", true, true), ...addonsFor(e, "days", true, true), ...addonsFor(e, "single", true, true)]).map((a) => a.id))];
+  return [...new Set(engines.flatMap((e) => [...addonsFor(e, "nights", true, true, true), ...addonsFor(e, "days", true, true), ...addonsFor(e, "single", true, true)]).map((a) => a.id))];
 }
 
 export const addonGroups = (list: Addon[]) => (Object.keys(ADDON_GROUP_LABEL) as AddonGroup[]).map((g) => ({ group: g, label: ADDON_GROUP_LABEL[g], addons: list.filter((a) => a.group === g) })).filter((g) => g.addons.length);

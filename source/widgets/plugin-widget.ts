@@ -487,6 +487,7 @@ label.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6p
 .cd.past,.cd.closed{opacity:.3;cursor:default}
 .cd.soldout{opacity:.45;cursor:default;text-decoration:line-through}
 .cal.hc .cd.soldout{opacity:.5;text-decoration:none;background:var(--line);border-color:transparent;color:var(--muted)}.cal.hc .cd.soldout[data-ends]{cursor:pointer;opacity:.75}
+.cal.sd .cd.soldout{opacity:.8;text-decoration:line-through;background:color-mix(in srgb,#dc2626 14%,var(--card));color:color-mix(in srgb,#ef4444 60%,var(--fg))}.cal.sd .cd.soldout small{color:inherit}.cal.sd .cd.unsure{border-style:dashed;border-color:var(--muted)}
 .cd.in,.cal.hc .cd.in{background:var(--glow);border-color:var(--a2)}
 .cd.start,.cd.end{color:var(--ink);background:linear-gradient(110deg,var(--a1),var(--a2));border-color:transparent}
 .cd.start small,.cd.end small{color:var(--ink);opacity:.8}
@@ -815,8 +816,8 @@ const state = { closed: [], plugin: null, options: [], view: "loading", nothing:
   // 0.38.0: the language the customer chose on the card, and whether the menu was already asked for in the host's.
   lang: "", langAsked: false };
 const p = () => state.plugin || {};
-function save() { try { oa() && oa().setWidgetState && oa().setWidgetState({ f: state.f, business: state.business, bizName: state.bizName, lang: state.lang, trip: state.trip || [], ...((state.favs || []).length ? { favs: state.favs } : {}), party: state.party || null, closed: state.closed || [], qlog: state.qlog || [], seen: state.seen || [], noTrail: Boolean(state.noTrail), ...(state.phone ? { phone: state.phone } : {}), ...(state.learn ? { learn: state.learn } : {}) }); } catch (e) {} }
-function load() { const ws = oa() && oa().widgetState; if (ws && ws.learn && ws.learn.done) state.learn = { done: Object.assign({}, ws.learn.done), missed: (ws.learn.missed || []).slice(-60), code: String(ws.learn.code || ""), kept: Boolean(ws.learn.kept), fav: (ws.learn.fav || []).slice(0, 200), begun: (ws.learn.begun || []).slice(0, 500), ...(ws.learn.byMail ? { byMail: true, key: String(ws.learn.key || "") } : {}), ...(ws.learn.mail ? { mail: { email: String(ws.learn.mail.email || ""), at: Number(ws.learn.mail.at) || 0 } } : {}) }; if (ws && ws.phone) state.phone = ws.phone === "asked" ? "asked" : "left"; if (ws && Array.isArray(ws.qlog)) state.qlog = ws.qlog.filter((x) => typeof x === "string").slice(-10); if (ws && Array.isArray(ws.seen)) state.seen = ws.seen.filter((x) => typeof x === "string").slice(-10); if (ws && ws.noTrail) state.noTrail = true; if (ws && ws.f) state.f = Object.assign(state.f, ws.f); if (ws && ws.business) state.business = ws.business; if (ws && ws.bizName) state.bizName = ws.bizName; if (ws && ws.lang) state.lang = ws.lang; if (ws && Array.isArray(ws.favs)) state.favs = ws.favs.filter((x) => typeof x === "string").slice(0, 30); if (ws && Array.isArray(ws.trip)) state.trip = ws.trip.filter((x) => typeof x === "string").slice(0, 30); if (ws && ws.party && typeof ws.party === "object") state.party = { adults: Number(ws.party.adults) || 2, children: Number(ws.party.children) || 0, dogs: Number(ws.party.dogs) || 0 }; if (ws && Array.isArray(ws.closed)) state.closed = ws.closed.filter((x) => typeof x === "string").slice(0, 30); }
+function save() { try { oa() && oa().setWidgetState && oa().setWidgetState({ f: state.f, business: state.business, bizName: state.bizName, lang: state.lang, trip: state.trip || [], ...((state.favs || []).length ? { favs: state.favs } : {}), party: state.party || null, closed: state.closed || [], qlog: state.qlog || [], seen: state.seen || [], noTrail: Boolean(state.noTrail), ...(state.phone ? { phone: state.phone } : {}), ...(state.tap && Date.now() - state.tap.at < TAP_KEPT ? { tap: state.tap } : {}), ...(state.learn ? { learn: state.learn } : {}) }); } catch (e) {} }
+function load() { const ws = oa() && oa().widgetState; if (ws && ws.learn && ws.learn.done) state.learn = { done: Object.assign({}, ws.learn.done), missed: (ws.learn.missed || []).slice(-60), code: String(ws.learn.code || ""), kept: Boolean(ws.learn.kept), fav: (ws.learn.fav || []).slice(0, 200), begun: (ws.learn.begun || []).slice(0, 500), ...(ws.learn.byMail ? { byMail: true, key: String(ws.learn.key || "") } : {}), ...(ws.learn.mail ? { mail: { email: String(ws.learn.mail.email || ""), at: Number(ws.learn.mail.at) || 0 } } : {}) }; if (ws && ws.phone) state.phone = ws.phone === "asked" ? "asked" : "left"; if (ws && ws.tap && ws.tap.own && Date.now() - ws.tap.at < TAP_KEPT) state.tapBack = ws.tap; if (ws && Array.isArray(ws.qlog)) state.qlog = ws.qlog.filter((x) => typeof x === "string").slice(-10); if (ws && Array.isArray(ws.seen)) state.seen = ws.seen.filter((x) => typeof x === "string").slice(-10); if (ws && ws.noTrail) state.noTrail = true; if (ws && ws.f) state.f = Object.assign(state.f, ws.f); if (ws && ws.business) state.business = ws.business; if (ws && ws.bizName) state.bizName = ws.bizName; if (ws && ws.lang) state.lang = ws.lang; if (ws && Array.isArray(ws.favs)) state.favs = ws.favs.filter((x) => typeof x === "string").slice(0, 30); if (ws && Array.isArray(ws.trip)) state.trip = ws.trip.filter((x) => typeof x === "string").slice(0, 30); if (ws && ws.party && typeof ws.party === "object") state.party = { adults: Number(ws.party.adults) || 2, children: Number(ws.party.children) || 0, dogs: Number(ws.party.dogs) || 0 }; if (ws && Array.isArray(ws.closed)) state.closed = ws.closed.filter((x) => typeof x === "string").slice(0, 30); }
 const opt = (kind) => state.options.find((o) => o.kind === kind) || null;
 // 0.131.0 (askedNotes): what the customer asked from this card and which items they opened, kept in the card only.
 // The request form lists them and sends them with the request as part of its notes, unless the customer leaves them
@@ -1091,12 +1092,62 @@ const pageTop = () => (window.scrollY || 0) + (document.body.scrollTop || 0);
 function toTop() { window.scrollTo(0, 0); if (document.body) document.body.scrollTop = 0; }
 const answerWhere = () => tr(inFull() ? "The answer appears in the chat." : "The answer appears in the chat below this card.");
 const askedFull = () => tr("Asked \u2713") + " " + tr("The answer appears in the chat.");
-function phoneFull(tapped) {
+// ---- 0.208.0 (phoneKeep): the tap that opens full screen is not lost, and the customer stays where they were ----
+// The first tap asks ChatGPT for full screen (phoneFull). The card then starts at its top there, and where the host loads
+// it again for full screen it starts on its first screen, so the tap seemed to do nothing. The button that was tapped is
+// remembered before the host is asked, for a few seconds and with the card's saved state: in full screen the card scrolls
+// to it, unless the tap opened another screen (which opens at its top), and a card that was loaded again opens what was
+// tapped. Only what opens a screen or a panel is tapped again (tapAgain): nothing that saves, asks, sends or books.
+const TAP_KEPT = 8000;
+const TAP_KINDS = ["lookup", "homes", "explore", "house", "area", "plan", "match", "agenda", "speakers", "exhibitors", "features", "guides", "pricing"];
+const TAP_SHELL = ["home", "homes", "more", "trip", "panel", "all"];
+const hereKey = () => [screenKey(), state.homePick || "", (state.lay || {}).more || ""].join("|");
+/** A button by its own data attributes, and which of those with the same ones it is. */
+function tapName(b) {
+  const at = Array.from(b.attributes).filter((x) => x.name.indexOf("data-") === 0);
+  if (!at.length || at.some((x) => x.value.length > 200)) return null;
+  const s = "button" + at.map((x) => "[" + x.name + "=" + JSON.stringify(x.value) + "]").join("");
+  try { return { s: s, n: Array.from(document.querySelectorAll(s)).indexOf(b) }; } catch (e) { return null; }
+}
+/** The tapped button, with the home or option before it for when full screen does not draw that button. */
+function tapOf(b) {
+  const own = tapName(b);
+  if (!own) return null;
+  const before = Array.from(document.querySelectorAll('#app button[data-shell^="home:"],#app button[data-open]')).filter((x) => x !== b && b.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_PRECEDING).pop();
+  return { own: own, near: before ? tapName(before) : null, at: Date.now(), here: hereKey() };
+}
+const tapFind = (x) => { try { return (x && document.querySelectorAll(x.s)[x.n]) || null; } catch (e) { return null; } };
+function tapAgain(b) {
+  if (b.dataset.shell) return TAP_SHELL.indexOf(b.dataset.shell.split(":")[0]) >= 0;
+  return Boolean(b.dataset.open) && inCard() && TAP_KINDS.indexOf((state.options[Number(b.dataset.open)] || {}).kind) >= 0;
+}
+function tapPlace(t) {
+  const go = () => { const el = hereKey() === t.here ? tapFind(t.own) || tapFind(t.near) : null; if (el) el.scrollIntoView({ block: "center" }); return pageTop(); };
+  const at = go();
+  // Once more when full screen has settled, unless the customer scrolled meanwhile.
+  setTimeout(() => { if (Math.abs(pageTop() - at) < 2) go(); }, 350);
+}
+/** The card is in full screen now: to the tapped button, or, in a card that was loaded again, the tap itself first. */
+function tapLanded() {
+  if (!state.plugin || !p().phoneKeep || curMode() !== "fullscreen") return;
+  const back = state.tapBack, t = back || (state.tapWait ? state.tap : null);
+  state.tapBack = null; state.tapWait = false;
+  if (!t) return;
+  if (back) {
+    // Taken once: loaded another time, the card does not do it again.
+    state.tap = null; save();
+    const b = hereKey() === back.here ? tapFind(back.own) : null;
+    if (b && tapAgain(b)) b.click();
+  }
+  tapPlace(t);
+}
+function phoneFull(tapped, b) {
   if (!state.plugin || !p().phoneFull || !window.openai || !window.openai.requestDisplayMode || !onPhone()) return;
   if (curMode() === "fullscreen") { phoneMode("fullscreen"); return; }
   if (state.phone === "open" || state.phone === "left" || (state.phone === "asked" && !tapped)) return;
+  if (b && p().phoneKeep) { state.tap = tapOf(b); state.tapWait = Boolean(state.tap); }
   state.phone = "asked"; save();
-  try { const r = window.openai.requestDisplayMode({ mode: "fullscreen" }); if (r && r.then) r.then((x) => { if (x && x.mode === "fullscreen") phoneMode("fullscreen"); }, () => {}); } catch (e) {}
+  try { const r = window.openai.requestDisplayMode({ mode: "fullscreen" }); if (r && r.then) r.then((x) => { if (x && x.mode === "fullscreen") { phoneMode("fullscreen"); tapLanded(); } else state.tapWait = false; }, () => { state.tapWait = false; }); } catch (e) {}
 }
 // What ChatGPT says the card's mode is now: full screen once, then inline again, is the customer closing it.
 function phoneMode(mode) {
@@ -1108,7 +1159,8 @@ function phoneMode(mode) {
 // field keeps its focus.
 document.addEventListener("click", (e) => {
   const b = e.target && e.target.closest && e.target.closest("button");
-  if (b && !b.matches('[data-href],[data-tour],[data-act="fullscreen"]')) phoneFull(true);
+  if (b) { state.tap = null; state.tapWait = false; }
+  if (b && !b.matches('[data-href],[data-tour],[data-act="fullscreen"]')) phoneFull(true, b);
 }, { capture: true, passive: true });
 function askOwn(prompt, b) {
   if (askTwice(prompt)) return;
@@ -2328,10 +2380,10 @@ function aheadMonth(month) {
   // No home for the party: what to say about that is the server's.
   if (!fit.length) return null;
   const at = dayDiff(d.from, month + "-01"), n = dayDiff(month + "-01", monthBy(month, 1) + "-01");
-  const homes = fit.map((h) => ({ id: h.id, name: h.name, free: h.free.slice(at, at + n).map((x) => (x < 0 ? null : d.prices[x])) }));
+  const homes = fit.map((h) => ({ id: h.id, name: h.name, unsure: h.unsure, free: h.free.slice(at, at + n).map((x) => (x < 0 ? null : d.prices[x])) }));
   const days = Array.from({ length: n }, (_, i) => {
     const date = month + "-" + String(i + 1).padStart(2, "0"), own = homes.filter((h) => h.free[i] !== null)[0];
-    return { date: date, state: date < today ? "past" : own ? "open" : "soldout", from: own && date >= today && !d.pricesByHome ? own.free[i] : null };
+    return Object.assign({ date: date, state: date < today ? "past" : own ? "open" : "soldout", from: own && date >= today && !d.pricesByHome ? own.free[i] : null }, own && !homes.some((h) => h.free[i] !== null && !h.unsure) ? { unsure: true } : {});
   });
   const query = Object.assign({}, s.query, { start: "", end: "", nights: 0, month: month, adults: q.adults, children: q.children, rooms: q.rooms }, trip1() ? { dogs: q.dogs } : {});
   const stay = Object.assign({}, s, { query: query, problem: null, rooms: [], soldOut: [], tooSmall: d.homes.filter((h) => fit.indexOf(h) < 0).map((h) => h.name), noDogs: [], homes: homes, pricesByHome: d.pricesByHome,
@@ -2474,18 +2526,42 @@ function homeDays(s, id) {
     const own = id ? list[0] : null, free = open(own, i) && d.state !== "past" && d.state !== "closed";
     const ends = Boolean(q.start && !q.end && d.date > q.start) && (list.length ? list : [null]).some((h) => days.every((x, j) => j >= i || x.date < q.start || open(h, j)));
     if (d.state === "wait") return { date: d.date, state: "wait", from: "", ends: false };
-    return { date: d.date, state: d.state === "past" || d.state === "closed" ? d.state : free ? "open" : "soldout", from: free ? (own ? own.free[i] : d.from) : "", ends };
+    return { date: d.date, state: d.state === "past" || d.state === "closed" ? d.state : free ? "open" : "soldout", from: free ? (own ? own.free[i] : d.from) : "", ends, unsure: Boolean(p().syncedDates && free && (own ? own.unsure : d.unsure)) };
   });
 }
 function homeGrid(s, id) {
   const q = stayQ(), cal = s.calendar || {}, days = homeDays(s, id), first = days.length ? new Date(days[0].date + "T00:00:00Z").getUTCDay() : 0;
   const nav = (m, sign, label) => '<button class="calnav" data-smonth="' + esc(m || "") + '" data-shome="' + esc(id) + '"' + (m ? "" : " disabled") + ' aria-label="' + label + '">' + sign + "</button>";
-  return '<div class="calhd">' + nav(cal.prev, "‹", "Previous month") + "<b>" + esc(monthName(cal.month)) + "</b>" + nav(cal.next, "›", "Next month") + '</div><div class="cal hc">' +
+  return '<div class="calhd">' + nav(cal.prev, "‹", "Previous month") + "<b>" + esc(monthName(cal.month)) + "</b>" + nav(cal.next, "›", "Next month") + '</div><div class="cal hc' + (p().syncedDates ? " sd" : "") + '">' +
     DOW.map((d) => '<span class="dw">' + d + "</span>").join("") + Array.from({ length: first }, () => '<span class="cd blank"></span>').join("") +
     days.map((d) => {
-      const cls = ["cd", d.state, d.date === q.start ? "start" : "", d.date === q.end ? "end" : "", q.start && q.end && d.date > q.start && d.date < q.end ? "in" : ""].join(" ");
+      const cls = ["cd", d.state, d.date === q.start ? "start" : "", d.date === q.end ? "end" : "", q.start && q.end && d.date > q.start && d.date < q.end ? "in" : "", d.unsure ? "unsure" : ""].join(" ");
       return '<button class="' + cls + '" data-sday="' + esc(d.date) + '" data-shome="' + esc(id) + '"' + (d.ends ? ' data-ends="1"' : "") + (d.state === "open" || d.ends ? "" : " disabled") + "><b>" + Number(d.date.slice(8)) + "</b>" + (d.state === "open" && d.from ? "<small>" + esc(String(d.from).replace(/\.00$/, "")) + "</small>" : d.state === "soldout" ? "<small>Full</small>" : "") + "</button>";
-    }).join("") + "</div>";
+    }).join("") + "</div>" + (days.some((d) => d.unsure) ? '<div class="note">' + unsureText(s) + "</div>" : "");
+}
+// 0.207.0 (syncedDates): what to do about nights that are free by dates that were not read for a while.
+const unsureText = (s) => (s.book === "site" ? "Dates with a dashed border are not confirmed. Check them on the booking site before you book." : "Dates with a dashed border are not confirmed. Check them with the business before you book.");
+const TAKEN = "This property is unavailable for some of your selected dates. Please choose another date range.";
+/** Book online looks once more whether the home is still free; when that cannot be told in a few seconds, the booking site says. */
+async function openSite(b) {
+  const id = b.dataset.recheck, href = b.dataset.href, lookup = opt("lookup"), av = state.data.availability, q = ((av || {}).stay || {}).query, view = state.view, home = state.homePick;
+  if (!p().syncedDates || !inCard() || !lookup || !q || !q.start || !q.end) { openLink(href); return; }
+  if (state.siteBusy) return;
+  state.siteBusy = true; b.disabled = true;
+  let sc = null;
+  try {
+    const call = callFirst(lookup.tool, withLang(Object.assign({}, biz(), stayCallArgs(stayQ()))));
+    call.catch(() => {});
+    sc = pickStructured(await Promise.race([call, new Promise((ok) => setTimeout(() => ok(null), 4000))]));
+  } catch (e) { sc = null; }
+  state.siteBusy = false; b.disabled = false;
+  // The customer changed the dates or went elsewhere meanwhile.
+  if (state.data.availability !== av || state.view !== view || state.homePick !== home) return;
+  const now = sc && sc.availability && sc.availability.stay;
+  if (!now || (now.rooms || []).some((r) => r.id === id)) { openLink(href); return; }
+  state.data.availability = sc.availability; months.clear(); ahead = null;
+  state.error = TAKEN; render();
+  const said = app.querySelector(".err"); if (said && said.scrollIntoView) said.scrollIntoView({ block: "center" });
 }
 // 0.176.0 (steadyStay): the line that says the screen is checking keeps its place when it is empty, so nothing below moves.
 const stayStatus = (t) => (p().steadyStay ? '<div class="note stst" role="status">' + (state.busy ? t : "") + "</div>" : state.busy ? '<div class="note">' + t + "</div>" : "");
@@ -2494,7 +2570,7 @@ function roomButton(s, r) {
   const request = opt("request");
   const label = PAY && PAY.here(s) ? PAY.button(r.total) : s.book === "whatsapp" ? "Book on WhatsApp" : s.book === "site" ? "Book online" : (request ? request.title : "Request the booking");
   // 0.105.0: the business's own booking site, opened for this home and these dates; nothing is sent from the card.
-  return s.book === "site" ? (r.bookUrl ? '<button class="btn go" data-href="' + esc(addonHref(r)) + '">' + esc(label) + "</button>" : "")
+  return s.book === "site" ? (r.bookUrl ? '<button class="btn go"' + (p().syncedDates ? ' data-recheck="' + esc(r.id) + '"' : "") + ' data-href="' + esc(addonHref(r)) + '">' + esc(label) + "</button>" : "")
     : s.book === "request" ? '<button class="btn go" data-pick-stay="' + esc(r.id) + '" data-name="' + esc(r.name) + '" data-total="' + esc(r.total) + '">' + esc(label) + "</button>"
     : '<button class="' + (s.book === "whatsapp" ? "btn wa" : "btn go") + '" data-book-room="' + esc(r.id) + '" data-name="' + esc(r.name) + '"' + (state.busy ? " disabled" : "") + ">" + (s.book === "whatsapp" ? icon("whatsapp") : "") + esc(label) + "</button>";
 }
@@ -2557,7 +2633,7 @@ function stayScreen() {
       // sleeps and what it offers, so those chips go. Drawn from the same listing (homeList): the look-up's answer has no
       // amenities. A stay's extra (r.per) keeps its line of text.
       const parts = homes && p().ratesDetails && !r.per;
-      const chips = [r.view ? r.view + " view" : "", r.bed, r.max && !parts ? "Up to " + r.max + " people" : ""].filter(Boolean).map((c) => '<span class="chip">' + esc(c) + "</span>").join("") +
+      const chips = [p().syncedDates && r.unsure ? "Dates not confirmed" : "", r.view ? r.view + " view" : "", r.bed, r.max && !parts ? "Up to " + r.max + " people" : ""].filter(Boolean).map((c) => '<span class="chip">' + esc(c) + "</span>").join("") +
         (r.left != null && r.left <= 3 && !hc ? '<span class="chip left">Only ' + r.left + " left</span>" : "") + (parts ? [] : r.amenities || []).map((c) => '<span class="chip">' + esc(c) + "</span>").join("");
       const nights = w.breakdown && r.nightly && r.nightly.length > 1 ? "<details" + (focus ? " open" : "") + "><summary>" + esc(w.breakdown) + "</summary>" + r.nightly.map((n) => "<div><span>" + esc(shortDay(n.date)) + "</span><span>" + esc(n.rate) + "</span></div>").join("") + "</details>" : "";
       // 0.150.0 (homeCalendars): the home's own month, at its own prices, open on the first home; a booking that could
@@ -2576,8 +2652,10 @@ function stayScreen() {
   const concierge = s.concierge ? '<div class="actions" style="margin-top:12px"><button class="btn wa" data-href="' + esc(s.concierge) + '">' + icon("whatsapp") + "Questions? Chat with the concierge</button></div>" : "";
   // 0.121.0: the home chosen in All property listings, named above the calendar.
   const picked = (p().homeList || []).filter((h) => h.id === state.homePick)[0];
+  const lost = Boolean(p().syncedDates && hc && asked && !s.problem && !s.dogsTaken && !s.rooms.length && (s.soldOut || []).length && (picked ? s.soldOut.indexOf(picked.name) >= 0 : (p().homeList || []).length === 1));
+  if (lost) rooms = state.error === TAKEN ? "" : '<div class="empty">' + TAKEN + "</div>";
   const missed = hc && listed && picked && !focus && !s.rooms.some((r) => r.id === picked.id);
-  const chosen = missed ? '<div class="note">' + esc(fill("{home} is not free on every night you chose.", { home: picked.name })) + "</div>"
+  const chosen = missed ? '<div class="note">' + esc(p().syncedDates ? TAKEN : fill("{home} is not free on every night you chose.", { home: picked.name })) + "</div>"
     : picked && !focus && !(hc && asked) ? '<div class="note">Choose your dates for <b>' + esc(picked.name) + "</b>.</div>" : "";
   if (hc) {
     const top1 = state.error && shown.some((r) => r.id === state.bookTry) && listed ? "" : errLine();
@@ -5164,8 +5242,21 @@ function busyMark() {
 // 0.176.0 (hostOnce): in full screen each side scrolls itself, and drawing the card again put both back to their top.
 const paneTops = () => [".pane.l", ".pane.r"].map((x) => { const el = document.querySelector("#app>.split>" + x); return el ? el.scrollTop : 0; });
 const screenKey = () => [state.view, state.open, state.sel].join("|");
+// 0.209.0 (screenKeep): what the customer sees as one screen. In a layout with its own frame, the homes list and a home's
+// page stay the same screen when their dates load, though the card's own view changes from the menu to the availability.
+function placeKey() {
+  const s = shellOn() ? shellScreen() : "card";
+  return s === "card" ? "view:" + state.view : ["lay", s, state.homePick || ""].join(":");
+}
+/** Back to where the card was scrolled to: the window scrolls on an iPhone, the page's body in Chrome. */
+function backTo(y) {
+  if (y <= 0 || Math.abs(pageTop() - y) < 2) return;
+  window.scrollTo(0, y);
+  if (Math.abs(pageTop() - y) >= 2) document.body.scrollTop = y;
+}
 function render() {
   const tops = p().hostOnce ? paneTops() : null;
+  const keepY = p().screenKeep ? pageTop() : 0;
   busyMark();
   fitRoom();
   const t0 = p() && p().theme;
@@ -5229,7 +5320,12 @@ function render() {
   // the card scrolls itself; inline its frame is as tall as the card and this does nothing).
   if (tops && (tops[0] || tops[1])) [".pane.l", ".pane.r"].forEach((x, i) => { const el = app.querySelector(".split>" + x); if (el && tops[i] && (i === 0 || (state.shownKey === screenKey() && (state.view === "availability" || state.shownData === state.data[state.view])))) el.scrollTop = tops[i]; });
   state.shownKey = screenKey(); state.shownData = state.data[state.view];
-  if (p() && p().homeFocus && state.view !== state.shownView) toTop();
+  // 0.209.0 (screenKeep): the same screen drawn again (a month, a date, a panel) stays where it was. Safari's engine goes to
+  // the top when the card's content is replaced, so an iPhone needs it put back.
+  const place = p().screenKeep ? placeKey() : "";
+  if (p() && p().homeFocus && state.view !== state.shownView && !(place && place === state.shownPlace)) toTop();
+  else if (place) backTo(keepY);
+  state.shownPlace = place;
   state.shownView = state.view;
   placeSpot();
   placeSheet(app.querySelector(".fly .sheet"));
@@ -5373,7 +5469,7 @@ function render() {
   if (layFilter) wireLayoutFilter(layFilter.closest(".lay"), layFilter);
   // 0.182.0 (calendarFeed): Subscribe to calendar and a list entry's Add to calendar are counted, by the entry's own key.
   on("[data-waopen]", () => { state.error = ""; state.view = "waassistant"; toTop(); render(); });
-  on("[data-href]", (b) => { if (b.dataset.feed) tap("feed", "calendar"); else if (b.dataset.cal) tap("cal", b.dataset.cal); openLink(b.dataset.href, b.dataset.back === "1"); });
+  on("[data-href]", (b) => { if (b.dataset.feed) tap("feed", "calendar"); else if (b.dataset.cal) tap("cal", b.dataset.cal); if (b.dataset.recheck) { openSite(b); return; } openLink(b.dataset.href, b.dataset.back === "1"); });
   // 0.134.0 (tourPopup): the tour opens over the card, and follows the card when the host changes its size.
   on("[data-tour]", (b) => openTour(b.dataset.tour, b.dataset.name || "", b));
   placeTour();
@@ -5479,6 +5575,8 @@ function render() {
     if (homeCal((state.data.availability || {}).stay || {})) {
       if (b.dataset.shome) state.homePick = b.dataset.shome;
       if (b.dataset.ends) { q.end = d; stayAsk(); return; }
+      // 0.207.0: a later day that the home cannot be stayed in until starts a new stay, and the card says why.
+      if (p().syncedDates && q.start && !q.end && d > q.start) state.error = b.dataset.shome ? TAKEN : stayWords("nights").none;
       q.start = d; q.end = ""; render(); return;
     }
     if (q.start && !q.end && (sp === "days" ? d >= q.start : d > q.start)) { q.end = d; stayAsk(); return; }
@@ -5809,6 +5907,7 @@ if (window.openai) {
   load();
   hostOutput(oa().toolOutput);
   phoneFull();
+  tapLanded();
   if (!state.plugin) nothingSoon();
   // ChatGPT sends this whenever any of its globals changes, many times while a card is open (its height, its
   // safe area, the card's own saved state). The card is drawn again only for what it reads: new tool output, the
@@ -5834,6 +5933,7 @@ if (window.openai) {
       receive(gl.toolOutput); firstScreen(); phoneFull();
     }
     else if ("theme" in gl || "locale" in gl || "displayMode" in gl) render();
+    if (gl.displayMode || gl.toolOutput) tapLanded();
   }, { passive: true });
 }
 // The layout depends on the width only (side by side from 640 px, split in full screen from 900 px); a change of

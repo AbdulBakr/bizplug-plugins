@@ -27,6 +27,8 @@
     "askHint": true,
     "homeFocus": true,
     "phoneRoom": true,
+    "phoneKeep": true,
+    "screenKeep": true,
     "progressSolid": true,
     "hostResend": true,
     "tabLoading": true,
