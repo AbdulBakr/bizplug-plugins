@@ -1,6 +1,6 @@
 # BizPlug Vacation Rentals
 
-Version 0.209.0. Home availability, nightly rates and booking for vacation rentals businesses.
+Version 0.210.0. Home availability, nightly rates and booking for vacation rentals businesses.
 
 - Main function: Home availability, nightly rates and booking
 - MCP server URL: `https://mcp.bizplug.ai/plugin/vacation-rentals` (streamable HTTP, no sign-in)
@@ -48,6 +48,7 @@ Version 0.209.0. Home availability, nightly rates and booking for vacation renta
 
 The versions that changed something for this plugin. A version that only brought another industry something is left out.
 
+- **0.210.0** (30 December 2026): In full screen in ChatGPT's phone app, the card starts below the phone's status bar and ChatGPT's close button.
 - **0.209.0** (30 December 2026): In full screen, tapping a month, a date or a panel no longer sends the customer back to the top of the card.
 - **0.208.0** (29 December 2026): On a phone in ChatGPT, the first tap opens what was tapped and the card keeps its place in full screen.
 - **0.207.0** (29 December 2026): Vacation rentals: nights booked elsewhere are blocked in your plugin's calendar, read from each home's booking calendar when you press Sync now.

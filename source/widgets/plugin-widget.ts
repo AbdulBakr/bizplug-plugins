@@ -160,7 +160,7 @@ html,body{background:var(--bg);color:var(--fg);font:15px/1.4 var(--ft,ui-sans-se
 :root[data-fh] :is(h1,h2,h3,h4,.head .t,.lay-ask-id>b,.lay-app-nm>b,.lay-christmas-nm>b,.lay-gallery-nm>b,.lay-academy header>b){font-family:var(--fh)}
 #app{padding:18px;position:relative;overflow:hidden}
 /* 0.169.0 (phoneRoom): full screen on a phone. The card scrolls inside its own body, and its end clears ChatGPT's message box. */
-html.fsroom,html.fsroom body{height:100%}html.fsroom body{overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}html.fsroom #app{padding-bottom:calc(var(--safe-b,0px) + var(--room,150px))}
+html.fsroom,html.fsroom body{height:100%}html.fsroom body{overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}html.fsroom #app{padding-bottom:calc(var(--safe-b,0px) + var(--room,150px));padding-top:calc(18px + var(--room-t,0px))}html.fsroom #app.is-shell{padding-top:var(--room-t,0px)}html.fsroom .fly .sheet{padding-top:calc(18px + var(--room-t,0px))}html.fsroom #busy span{top:calc(14px + var(--room-t,0px))}
 /* 0.193.0 (layoutShell): a layout that draws the frame of every screen sets its own edges. */
 #app.is-shell{padding:0}.is-shell>.dec.top,.is-shell>.dec.bot,.is-shell>.btop,.is-shell .btop .banner{margin:0;width:100%}.shend{padding:0 20px 18px}@media(min-width:1000px){.shend{padding-inline:clamp(24px,5.65vw,104px)}}.shend:empty{display:none}.shend .contact,.shend .cfoot{margin-top:12px}
 #app{z-index:1}#fx{position:fixed;inset:0;pointer-events:none;z-index:0;display:none;overflow:hidden}#fx svg{width:100%;height:100%;display:block}
@@ -1079,6 +1079,22 @@ const appOver = () => {
   const a = Number(screen.width) || 0, b = Number(screen.height) || 0, tall = window.innerWidth > window.innerHeight ? Math.min(a, b) : Math.max(a, b);
   return tall > 0 && window.innerHeight / tall > 0.82;
 };
+// 0.210.0 (phoneTop): in ChatGPT's app the full screen starts at the very top of the phone, so the clock, the battery and
+// ChatGPT's row with its round close button lie over the card's own header, which could not be read or tapped there. The
+// card starts below them: the phone's own bar (safeArea, else the usual height), then ChatGPT's row. A frame that is
+// shorter than the screen already starts lower, and gets nothing.
+const TOP_ROW = 46;
+function roomTop(over, top) {
+  if (!over) { state.toEdge = false; return 0; }
+  const a = Number(screen.width) || 0, b = Number(screen.height) || 0, wide = window.innerWidth > window.innerHeight, tall = wide ? Math.min(a, b) : Math.max(a, b);
+  // Kept while full screen lasts: the keyboard makes the frame shorter for a moment.
+  if (tall > 0 && window.innerHeight >= tall - 8) state.toEdge = true;
+  if (!state.toEdge) return 0;
+  if (top >= 90) return Math.round(top); // ChatGPT's row is already counted
+  if (top > 0) return Math.round(top) + TOP_ROW;
+  // Not told: an iPhone's own bar, or 40 for Android, whose bars differ by phone (about 24 to 50).
+  return (wide ? 0 : !/iPhone|iPod/.test(navigator.userAgent || "") ? 40 : tall >= 812 ? 59 : 20) + TOP_ROW;
+}
 function fitRoom() {
   const on = roomOn(), el = document.documentElement;
   const over = on && appOver();
@@ -1086,6 +1102,8 @@ function fitRoom() {
   el.classList.toggle("fsapp", over);
   if (on) el.style.setProperty("--room", over ? "150px" : "16px"); else el.style.removeProperty("--room");
   const ins = (((window.openai || {}).safeArea || {}).insets || {});
+  const top = p().phoneTop ? roomTop(over, Number(ins.top) || 0) : 0;
+  if (top) el.style.setProperty("--room-t", top + "px"); else el.style.removeProperty("--room-t");
   el.style.setProperty("--safe-b", (on && Number(ins.bottom) > 0 ? Math.round(Number(ins.bottom)) : 0) + "px");
 }
 const pageTop = () => (window.scrollY || 0) + (document.body.scrollTop || 0);
@@ -1114,7 +1132,7 @@ function tapOf(b) {
   const own = tapName(b);
   if (!own) return null;
   const before = Array.from(document.querySelectorAll('#app button[data-shell^="home:"],#app button[data-open]')).filter((x) => x !== b && b.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_PRECEDING).pop();
-  return { own: own, near: before ? tapName(before) : null, at: Date.now(), here: hereKey() };
+  return { own: own, near: before ? tapName(before) : null, at: Date.now(), here: hereKey(), ...(p().phoneTop && b.dataset.shell === "all" ? { top: true } : {}) };
 }
 const tapFind = (x) => { try { return (x && document.querySelectorAll(x.s)[x.n]) || null; } catch (e) { return null; } };
 function tapAgain(b) {
@@ -1122,6 +1140,8 @@ function tapAgain(b) {
   return Boolean(b.dataset.open) && inCard() && TAP_KINDS.indexOf((state.options[Number(b.dataset.open)] || {}).kind) >= 0;
 }
 function tapPlace(t) {
+  // 0.210.0 (phoneTop): See all homes opens the whole list, so it starts at its top.
+  if (t.top) { toTop(); return; }
   const go = () => { const el = hereKey() === t.here ? tapFind(t.own) || tapFind(t.near) : null; if (el) el.scrollIntoView({ block: "center" }); return pageTop(); };
   const at = go();
   // Once more when full screen has settled, unless the customer scrolled meanwhile.
@@ -2055,7 +2075,7 @@ function shellHandlers(on) {
     }
     if (act === "undate") { const q = stayQ(); q.start = ""; q.end = ""; state.sqKeep = ""; state.f.start = ""; state.f.end = ""; state.error = ""; save(); render(); return; }
     if (act === "search") { delete ui.panel; if (datesOk() && !pricedStay()) { runStay(); return; } if (!datesOk()) { ui.panel = "dates"; if (!stayNow()) { runStay(); return; } } render(); return; }
-    if (act === "all") { ui.all = "1"; if (canMode() && curMode() !== "fullscreen") { displayMode("fullscreen"); state.full = true; setTimeout(render, 250); } render(); return; }
+    if (act === "all") { ui.all = "1"; if (canMode() && curMode() !== "fullscreen") { displayMode("fullscreen"); state.full = true; setTimeout(render, 250); } render(); if (p().phoneTop) toTop(); return; }
     if (act === "exit") { delete ui.all; displayMode("inline"); state.full = false; setTimeout(render, 250); return; }
     delete ui.panel; delete ui.photo; delete ui.more;
     if (act === "home") { state.homePick = arg; if (homeOf(arg)) { setHome(arg); save(); } go(stayNow() ? "availability" : "menu"); if (inCard() && datesOk() && !pricedStay() && !state.busy) { runStay(); toTop(); return; } }

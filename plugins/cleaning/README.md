@@ -1,6 +1,6 @@
 # BizPlug Cleaning Services
 
-Version 0.209.0. Price a clean by home size and book for cleaning services businesses.
+Version 0.210.0. Price a clean by home size and book for cleaning services businesses.
 
 - Main function: Price a clean by home size and book
 - MCP server URL: `https://mcp.bizplug.ai/plugin/cleaning` (streamable HTTP, no sign-in)
@@ -37,6 +37,7 @@ Version 0.209.0. Price a clean by home size and book for cleaning services busin
 
 The versions that changed something for this plugin. A version that only brought another industry something is left out.
 
+- **0.210.0** (30 December 2026): In full screen in ChatGPT's phone app, the card starts below the phone's status bar and ChatGPT's close button.
 - **0.209.0** (30 December 2026): In full screen, tapping a month, a date or a panel no longer sends the customer back to the top of the card.
 - **0.208.0** (29 December 2026): On a phone in ChatGPT, the first tap opens what was tapped and the card keeps its place in full screen.
 - **0.206.0** (28 December 2026): Choose the fonts of your card: one for headings and one for text.

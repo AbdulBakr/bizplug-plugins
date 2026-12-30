@@ -29,6 +29,7 @@
     "phoneRoom": true,
     "phoneKeep": true,
     "screenKeep": true,
+    "phoneTop": true,
     "progressSolid": true,
     "hostResend": true,
     "tabLoading": true,
