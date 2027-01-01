@@ -816,15 +816,16 @@ const state = { closed: [], plugin: null, options: [], view: "loading", nothing:
   // 0.38.0: the language the customer chose on the card, and whether the menu was already asked for in the host's.
   lang: "", langAsked: false };
 const p = () => state.plugin || {};
-function save() { try { oa() && oa().setWidgetState && oa().setWidgetState({ f: state.f, business: state.business, bizName: state.bizName, lang: state.lang, trip: state.trip || [], ...((state.favs || []).length ? { favs: state.favs } : {}), party: state.party || null, closed: state.closed || [], qlog: state.qlog || [], seen: state.seen || [], noTrail: Boolean(state.noTrail), ...(state.phone ? { phone: state.phone } : {}), ...(state.tap && Date.now() - state.tap.at < TAP_KEPT ? { tap: state.tap } : {}), ...(state.learn ? { learn: state.learn } : {}) }); } catch (e) {} }
-function load() { const ws = oa() && oa().widgetState; if (ws && ws.learn && ws.learn.done) state.learn = { done: Object.assign({}, ws.learn.done), missed: (ws.learn.missed || []).slice(-60), code: String(ws.learn.code || ""), kept: Boolean(ws.learn.kept), fav: (ws.learn.fav || []).slice(0, 200), begun: (ws.learn.begun || []).slice(0, 500), ...(ws.learn.byMail ? { byMail: true, key: String(ws.learn.key || "") } : {}), ...(ws.learn.mail ? { mail: { email: String(ws.learn.mail.email || ""), at: Number(ws.learn.mail.at) || 0 } } : {}) }; if (ws && ws.phone) state.phone = ws.phone === "asked" ? "asked" : "left"; if (ws && ws.tap && ws.tap.own && Date.now() - ws.tap.at < TAP_KEPT) state.tapBack = ws.tap; if (ws && Array.isArray(ws.qlog)) state.qlog = ws.qlog.filter((x) => typeof x === "string").slice(-10); if (ws && Array.isArray(ws.seen)) state.seen = ws.seen.filter((x) => typeof x === "string").slice(-10); if (ws && ws.noTrail) state.noTrail = true; if (ws && ws.f) state.f = Object.assign(state.f, ws.f); if (ws && ws.business) state.business = ws.business; if (ws && ws.bizName) state.bizName = ws.bizName; if (ws && ws.lang) state.lang = ws.lang; if (ws && Array.isArray(ws.favs)) state.favs = ws.favs.filter((x) => typeof x === "string").slice(0, 30); if (ws && Array.isArray(ws.trip)) state.trip = ws.trip.filter((x) => typeof x === "string").slice(0, 30); if (ws && ws.party && typeof ws.party === "object") state.party = { adults: Number(ws.party.adults) || 2, children: Number(ws.party.children) || 0, dogs: Number(ws.party.dogs) || 0 }; if (ws && Array.isArray(ws.closed)) state.closed = ws.closed.filter((x) => typeof x === "string").slice(0, 30); }
+function save() { try { oa() && oa().setWidgetState && oa().setWidgetState({ f: state.f, business: state.business, bizName: state.bizName, lang: state.lang, trip: state.trip || [], ...((state.favs || []).length ? { favs: state.favs } : {}), party: state.party || null, closed: state.closed || [], qlog: state.qlog || [], seen: state.seen || [], noTrail: Boolean(state.noTrail), ...(state.phone ? { phone: state.phone } : {}), ...(state.tap && Date.now() - state.tap.at < TAP_KEPT ? { tap: state.tap } : {}), ...(state.learn ? { learn: state.learn } : {}), ...(bkOn() ? { bk: { picks: state.bk || [], lay: Object.fromEntries(Object.entries(state.lay || {}).filter(([k]) => k.indexOf("note-") !== 0)) } } : {}) }); } catch (e) {} }
+function load() { const ws = oa() && oa().widgetState; if (ws && ws.bk) { state.bk = (ws.bk.picks || []).filter((x) => typeof x === "string").slice(0, 3); state.lay = Object.assign({}, ws.bk.lay); } if (ws && ws.learn && ws.learn.done) state.learn = { done: Object.assign({}, ws.learn.done), missed: (ws.learn.missed || []).slice(-60), code: String(ws.learn.code || ""), kept: Boolean(ws.learn.kept), fav: (ws.learn.fav || []).slice(0, 200), begun: (ws.learn.begun || []).slice(0, 500), ...(ws.learn.byMail ? { byMail: true, key: String(ws.learn.key || "") } : {}), ...(ws.learn.mail ? { mail: { email: String(ws.learn.mail.email || ""), at: Number(ws.learn.mail.at) || 0 } } : {}) }; if (ws && ws.phone) state.phone = ws.phone === "asked" ? "asked" : "left"; if (ws && ws.tap && ws.tap.own && Date.now() - ws.tap.at < TAP_KEPT) state.tapBack = ws.tap; if (ws && Array.isArray(ws.qlog)) state.qlog = ws.qlog.filter((x) => typeof x === "string").slice(-10); if (ws && Array.isArray(ws.seen)) state.seen = ws.seen.filter((x) => typeof x === "string").slice(-10); if (ws && ws.noTrail) state.noTrail = true; if (ws && ws.f) state.f = Object.assign(state.f, ws.f); if (ws && ws.business) state.business = ws.business; if (ws && ws.bizName) state.bizName = ws.bizName; if (ws && ws.lang) state.lang = ws.lang; if (ws && Array.isArray(ws.favs)) state.favs = ws.favs.filter((x) => typeof x === "string").slice(0, 30); if (ws && Array.isArray(ws.trip)) state.trip = ws.trip.filter((x) => typeof x === "string").slice(0, 30); if (ws && ws.party && typeof ws.party === "object") state.party = { adults: Number(ws.party.adults) || 2, children: Number(ws.party.children) || 0, dogs: Number(ws.party.dogs) || 0 }; if (ws && Array.isArray(ws.closed)) state.closed = ws.closed.filter((x) => typeof x === "string").slice(0, 30); }
 const opt = (kind) => state.options.find((o) => o.kind === kind) || null;
 // 0.131.0 (askedNotes): what the customer asked from this card and which items they opened, kept in the card only.
 // The request form lists them and sends them with the request as part of its notes, unless the customer leaves them
 // out. Nothing is sent or stored anywhere before that.
 function logAsk(q) { if (!p().askedNotes || !q) return; const t = String(q).replace(/\s+/g, " ").trim().slice(0, 160); if (!t) return; state.qlog = (state.qlog || []).filter((x) => x !== t).concat(t).slice(-10); save(); }
 function logSeen(n) { if (!p().askedNotes || !n || (state.seen || []).indexOf(n) >= 0) return; state.seen = (state.seen || []).concat(String(n).slice(0, 120)).slice(-10); save(); }
-const trailLines = () => (!p().askedNotes || state.noTrail ? [] : [(state.seen || []).length ? "Looked at: " + state.seen.join("; ") : "", (state.qlog || []).length ? "Asked in the card: " + state.qlog.join(" | ") : ""].filter(Boolean));
+const trailLines = () => (state.noTrail ? [] : bkLines().concat(askedLines()));
+const askedLines = () => (!p().askedNotes ? [] : [(state.seen || []).length ? "Looked at: " + state.seen.join("; ") : "", (state.qlog || []).length ? "Asked in the card: " + state.qlog.join(" | ") : ""].filter(Boolean));
 // The card runs tools itself from version 0.3.0, once it knows which business it is working for.
 const inCard = () => Boolean(p().inCard && oa() && oa().callTool && (p().bound || state.business));
 // Always named when known, also on a business's own plugin (which ignores it): ChatGPT checks a card's calls against the tool list it
@@ -936,6 +937,7 @@ function receive(sc) {
     if ((sc.view === "plan" || sc.view === "match") && trip1() && sc[sc.view]) { const d = sc[sc.view]; guestsFrom(d.party); if (d.start) { state.f.start = d.start; state.f.end = d.end; } state.moreHomes = false; if (d.where) setHome(d.where.home ? d.where.home.id : "none"); }
     if (sc.view === "sent" || sc.view === "whatsapp") { months.clear(); ahead = null; }
     if (sc.view === "sent" && trip1()) state.fe = null;
+    if (sc.view === "sent" && bkOn()) bkClear();
     if (sc.view === "forms" && sc.forms) state.formSel = sc.forms.open || "";
     if (sc.view === "slots" && sc.slots) { state.f.date = sc.slots.date; if (sc.slots.service) state.f.what = sc.slots.service.id; }
     // Up to 0.3.0 a new list starts a new order; from 0.4.0 the order is kept while browsing categories.
@@ -1898,8 +1900,80 @@ function layoutCtx() {
     shell: shellOn() ? shellCtx() : null,
     // 0.196.0 (layoutLessons): the courses and how far this learner is, for a layout that draws them itself.
     lessons: lnLay() ? lnCtx() : null,
+    // 0.211.0 (layoutBook): what can be booked, the business's lists and the customer's short list.
+    book: bkOn() ? bkCtx() : null,
   };
 }
+// ---- 0.211.0 (layoutBook): a layout that draws what can be booked and the business's own lists (layout.json "book") ----
+// The layout only draws: a tap goes through data-book. The look-up, the request form, Check before sending and Send stay
+// the card's own. The short list (state.bk) and the notes (state.lay "note-<Label>") are lines the form shows before
+// anything is sent, and the customer can leave them out.
+const BK_MAX = 3;
+const bkOn = () => Boolean(state.plugin && p().layoutBook && p().book && p().bound && activeLayout() && LAYOUTS[activeLayout()].book);
+const bkFind = (id) => (p().book.items || []).concat(...(p().book.lists || []).map((l) => l.rows)).find((x) => x.id === id) || null;
+const bkPicks = () => (state.bk || []).filter(bkFind);
+const bkNotes = () => Object.keys(state.lay || {}).filter((k) => k.indexOf("note-") === 0 && String(state.lay[k]).trim());
+function bkLines() {
+  if (!bkOn()) return [];
+  const on = state.pick || {}, picks = bkPicks().filter((id) => id !== on.id).map((id) => bkFind(id).name);
+  return (picks.length ? ["Picked in the card: " + picks.join("; ")] : []).concat(bkNotes().map((k) => k.slice(5) + ": " + String(state.lay[k]).replace(/\s+/g, " ").trim().slice(0, 300)));
+}
+function bkCtx() {
+  const b = p().book, picks = bkPicks(), d = new Date(), names = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+  const mark = (x) => Object.assign({}, x, { picked: picks.indexOf(x.id) >= 0 });
+  const days = Array.from({ length: 14 }, (_, i) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i), date = x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); return { date: date, label: x.toLocaleDateString(curLang(), { weekday: "short", day: "numeric", month: "short" }), open: Boolean(b.hours[names[x.getDay()]]) }; });
+  return { items: b.items.map(mark), lists: b.lists.map((l) => Object.assign({}, l, { rows: l.rows.map(mark) })), currency: b.currency, hours: b.hours, today: days[0].date, days: days, picks: picks, max: BK_MAX, full: Boolean(state.bkFull), times: state.bkTimes ? Object.assign({}, state.bkTimes) : null };
+}
+let bkNo = 0;
+function bkLook(id, date) {
+  const l = opt("lookup"), x = bkFind(id);
+  if (!x) return;
+  const q = "What times are open for " + x.name + (date ? " on " + date : "") + "?";
+  if (!inCard() || !l || !l.tool) { ask(q); return; }
+  const no = ++bkNo, set = (o) => { state.bkTimes = Object.assign({ item: id, date: date, times: [], busy: false, error: "" }, o); render(); };
+  let answered = false;
+  set({ busy: true });
+  callFirst(l.tool, withLang(Object.assign({}, biz(), clean({ service: id, date: date })))).then((raw) => {
+    answered = true;
+    if (no !== bkNo) return;
+    const sc = pickStructured(raw), s = sc && sc.slots;
+    if (!s) throw new Error("That did not work.");
+    // The card's own result, so the same one sent on by the host does not open the slots screen.
+    try { state.ownOut = JSON.stringify(sc); } catch (e) {}
+    set({ date: s.date, times: s.times || [] });
+  }).catch((e) => {
+    if (!(e && e.toolResult)) crashReport(answered ? "error" : "call", e, { tool: l.tool });
+    if (no === bkNo) set({ error: (p().restricted || []).indexOf(l.tool) >= 0 ? "This part needs you to sign in first." : (e && e.message) || "That did not work." });
+  });
+}
+function bkHandlers(on) {
+  if (!bkOn()) return;
+  on("[data-book]", (b) => {
+    const s = b.dataset.book || "", at = s.indexOf(":"), act = at < 0 ? s : s.slice(0, at), arg = at < 0 ? "" : s.slice(at + 1), a = arg.split("@");
+    state.bkFull = false;
+    if (act === "pick") {
+      const l = bkPicks(), i = l.indexOf(arg);
+      if (i >= 0) l.splice(i, 1); else if (l.length < BK_MAX && bkFind(arg)) l.push(arg); else state.bkFull = true;
+      state.bk = l; state.noTrail = false; save(); render(); return;
+    }
+    if (act === "clear") { bkClear(); save(); render(); return; }
+    if (act === "row") {
+      const k = arg.indexOf(":"), l = (p().book.lists || []).find((x) => x.key === arg.slice(0, k)), x = bkFind(arg.slice(k + 1));
+      if (l && x) run(l.tool, { id: x.id }, "Tell me more about " + x.name + ".");
+      return;
+    }
+    const x = (p().book.items || []).find((i) => i.id === a[0]);
+    if (!x) return;
+    // 0.93.0 (formSlots): an item with a form of the business's own opens that form.
+    const fk = (p().customForms || []).find((f) => f.usedFor === "service" && f.usedForId === x.id);
+    if (fk && inCard() && cform(fk.key)) { state.cf = fk.key; state.rf = state.open; state.view = "cform"; state.error = ""; render(); return; }
+    if (act === "times") bkLook(x.id, a[1] || "");
+    else if (act === "time" && a[2]) { state.pick = { type: "appt", id: x.id, name: x.name, date: a[1], time: a[2] }; state.view = "request"; state.error = ""; state.noTrail = false; render(); if (p().phoneTop) toTop(); }
+  });
+  // A note is typed without drawing the card again, so the box keeps its focus.
+  app.querySelectorAll("[data-lay-note]").forEach((n) => n.addEventListener("input", () => { layUi()["note-" + n.dataset.layNote] = n.value; state.noTrail = false; }));
+}
+function bkClear() { state.bk = []; state.bkFull = false; bkNotes().forEach((k) => delete state.lay[k]); }
 // What a layout returns is drawn without scripts, frames, forms or inline event handlers.
 function cleanHtml(html) {
   const t = document.createElement("template");
@@ -5479,11 +5553,16 @@ function render() {
   });
   // 0.31.0: a layout's own state (a tab, an open panel): data-lay="key:value"; an empty value clears the key.
   shellHandlers(on);
+  bkHandlers(on);
   on("[data-lay]", (b) => {
+    const page = (state.lay || {}).view || "";
     state.lay = state.lay || {};
     // Several pairs at once: data-lay="tab:3;more:".
     (b.dataset.lay || "").split(";").forEach((pair) => { const k = pair.split(":")[0].trim(), val = pair.slice(pair.indexOf(":") + 1).trim(); if (!k) return; if (!val || pair.indexOf(":") < 0) delete state.lay[k]; else state.lay[k] = val; });
+    if (bkOn()) { state.bkFull = false; if (/note-/.test(b.dataset.lay)) state.noTrail = false; save(); }
     render();
+    // Another page of the layout opens at its top (its key is "view").
+    if (bkOn() && (state.lay.view || "") !== page) toTop();
   });
   const layFilter = app.querySelector(".lay input[data-lay-filter]");
   if (layFilter) wireLayoutFilter(layFilter.closest(".lay"), layFilter);
@@ -6089,7 +6168,7 @@ const PAY_WORDS = /\bbook (&|&amp;) pay\b|\bpay now\b|\bto pay\b|stripe|test car
  * `payments` false is the card of a plugin that takes no payment (NO_PAYMENTS): it has nothing of PAY_JS.
  */
 function buildCard(packages: LayoutPackage[], games3d = false, languages: readonly string[] | null = null, payments = true): string {
-  const code = packages.map((l) => `LAYOUTS[${JSON.stringify(l.meta.id)}] = (function () {\n"use strict";\n${l.js}\nreturn { render: render, own: ${l.meta.ownHeader ? "true" : "false"}, foot: ${l.meta.ownFooter ? "true" : "false"}, inner: ${l.meta.inner ? "true" : "false"}, shell: ${l.meta.shell ? "true" : "false"}, lessons: ${l.meta.lessons ? "true" : "false"}, fonts: ${JSON.stringify(cleanFonts(l.meta.fonts))} };\n})();`).join("\n");
+  const code = packages.map((l) => `LAYOUTS[${JSON.stringify(l.meta.id)}] = (function () {\n"use strict";\n${l.js}\nreturn { render: render, own: ${l.meta.ownHeader ? "true" : "false"}, foot: ${l.meta.ownFooter ? "true" : "false"}, inner: ${l.meta.inner ? "true" : "false"}, shell: ${l.meta.shell ? "true" : "false"}, lessons: ${l.meta.lessons ? "true" : "false"}, book: ${l.meta.book ? "true" : "false"}, fonts: ${JSON.stringify(cleanFonts(l.meta.fonts))} };\n})();`).join("\n");
   // 0.122.0: the kit's runtime, then each activity's screen.js as a function of its own, strict, with nothing of the card in reach.
   // 0.139.0: GamezPlug's game kit first (pure helpers, no page access), which the runtime hands to every game as ctx.kit.
   const acts = `${games3d ? `${GAME_KIT_3D_JS}\n${GAME_3D_JS}` : GAME_KIT_JS}\n${ACTIVITY_RUNTIME_JS}\n` + BUILT_ACTIVITIES.filter((b) => b.js).map((b) => `ACT_SCREENS[${JSON.stringify(b.activity.id)}] = (function () {\n"use strict";\n${b.js}\nreturn render;\n})();`).join("\n") + "\n" + BUILT_ACTIVITIES.filter((b) => b.game && (games3d || !b.files)).map((b) => `${b.files ? `ACT_FILES[${JSON.stringify(b.activity.id)}] = ${JSON.stringify(b.files)};\n` : ""}ACT_GAMES[${JSON.stringify(b.activity.id)}] = (function () {\n"use strict";\n${b.game}\nreturn game;\n})();`).join("\n");

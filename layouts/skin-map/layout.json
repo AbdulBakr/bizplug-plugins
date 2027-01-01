@@ -1,0 +1,16 @@
+{
+  "id": "skin-map",
+  "name": "Skin map",
+  "version": "1.0.0",
+  "author": {
+    "name": "BizPlug",
+    "url": "https://www.bizplug.ai"
+  },
+  "license": "MIT",
+  "summary": "A drawn face with the areas a spa treats: the client taps one, says by when they want to look settled, and sees each treatment with its price, healing days and the last day to have it. Up to three go along with a request for a consultation.",
+  "suits": "Med spas and skin clinics. Add facts to each treatment (Area, Healing days, Sessions, Done by, Day 0-1 and so on); without them it is a clean list with prices and open times.",
+  "ownHeader": true,
+  "book": true,
+  "industries": ["med-spa"],
+  "sample": "med-spa/demo-med-spa"
+}

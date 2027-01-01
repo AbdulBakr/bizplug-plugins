@@ -1,0 +1,16 @@
+{
+  "id": "scope-sheet",
+  "name": "Scope sheet",
+  "version": "1.0.0",
+  "author": {
+    "name": "BizPlug",
+    "url": "https://www.bizplug.ai"
+  },
+  "license": "MIT",
+  "summary": "For consulting firms and agencies: starts from the client's trouble, the price or what the client needs. Each offer shows its weeks, the client's own hours, who does what and past work. A one-page brief fills in on the way and goes with the call request.",
+  "suits": "Consulting firms, advisers, and marketing and other agencies. It reads facts the business writes on each offer, such as Trouble, Weeks, Plan, You get and Work, and leaves out what is not written: a list of services alone is enough. From plugin version 0.211.0; an older plugin shows its menu under the same header.",
+  "ownHeader": true,
+  "book": true,
+  "industries": ["consulting", "agencies"],
+  "sample": "consulting/demo-consulting"
+}

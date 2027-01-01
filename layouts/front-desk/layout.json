@@ -1,0 +1,16 @@
+{
+  "id": "front-desk",
+  "name": "Front desk",
+  "version": "1.0.0",
+  "author": {
+    "name": "BizPlug",
+    "url": "https://www.bizplug.ai"
+  },
+  "license": "MIT",
+  "summary": "Opens on why the patient comes, pain first. A drawn mouth to point at, every visit with its price and what an insurer's patients pay, the visit in minutes, what to bring, wishes for nervous patients and open times on the same page.",
+  "suits": "Dental practices that take appointment requests. From plugin version 0.211.0; an older plugin, or one without bookable visits, shows its menu under the same header.",
+  "ownHeader": true,
+  "book": true,
+  "industries": ["dental"],
+  "sample": "dental/demo-dental"
+}

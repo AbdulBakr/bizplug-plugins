@@ -20,12 +20,17 @@
  *   the plugin has none or is older, where the layout draws a menu like any other). Its buttons use data-learn
  *   ("lesson:<id>", "course:<id>", "quiz:<id>", "favorite:<id>"); the card puts a course's picture in an empty
  *   `data-lay-cover="<course id>"` element and fills data-lay-slot "bars" and "progress".
+ *   `book` (plugin 0.211.0): the layout draws what can be booked and the industry's own lists itself, from ctx.book (null
+ *   when the plugin takes no appointments or is older, where the layout draws a menu like any other). Its buttons use
+ *   data-book ("pick:<id>", "times:<id>@<date>", "time:<id>@<date>@<time>", "row:<list>:<id>", "clear"). Such a layout
+ *   may be larger (SHELL_LIMITS).
  *   `fonts` (plugin 0.206.0): the fonts the layout suggests, by name: { "heading": "classic", "text": "modern" }, either
  *   or both. The business's choice and its theme's win over them. In layout.css use them as `var(--fh, <your fonts>)`
  *   for headings and `var(--ft, <your fonts>)` for text, so a business's font shows and yours stays without one.
  *   `industries`: the industries the portal offers the layout to; every one when it is left out.
  *   `sample` names the BizPlug sample business the layout is shown with first, as "<industry>/<slug>"
- *   (hospitality/demo-hotel, coffee-shops/demo-cafe, retail/demo-shop, vacation-rentals/demo-beach-rentals or online-learning/demo-orbit-academy), so a shop layout is not shown on a hotel.
+ *   (hospitality/demo-hotel, coffee-shops/demo-cafe, retail/demo-shop, vacation-rentals/demo-beach-rentals, online-learning/demo-orbit-academy, med-spa/demo-med-spa,
+ *   fitness/demo-gym, dental/demo-dental, consulting/demo-consulting or jewelry-watches/demo-sample), so a shop layout is not shown on a hotel.
  * - layout.css: styles, every selector scoped under `.lay-<id>`, and every @keyframes named `lay-<id>-<name>`
  * - layout.js: `function render(ctx) { ... return html; }`: a pure function from the card's data to an HTML string
  *
@@ -40,9 +45,9 @@ const VERSION = /^(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})$/;
  * `version` is the layout's own, "1.0.0" style: raised when the layout changes (the last number for a fix, the middle
  * one for an addition, the first for a redesign). A label only: every card gets the current layout.
  */
-export type LayoutMeta = { id: string; name: string; version?: string; author: { name: string; url?: string; github?: string }; license?: string; summary: string; suits: string; ownHeader?: boolean; ownFooter?: boolean; inner?: boolean; shell?: boolean; lessons?: boolean; industries?: string[]; fonts?: { heading?: string; text?: string }; sample?: string };
+export type LayoutMeta = { id: string; name: string; version?: string; author: { name: string; url?: string; github?: string }; license?: string; summary: string; suits: string; ownHeader?: boolean; ownFooter?: boolean; inner?: boolean; shell?: boolean; lessons?: boolean; book?: boolean; industries?: string[]; fonts?: { heading?: string; text?: string }; sample?: string };
 /** The sample businesses a layout can be shown with (card-layouts.ts PREVIEW_SAMPLES; no imports here). */
-const SAMPLES = ["hospitality/demo-hotel", "coffee-shops/demo-cafe", "retail/demo-shop", "vacation-rentals/demo-beach-rentals", "online-learning/demo-orbit-academy"];
+const SAMPLES = ["hospitality/demo-hotel", "coffee-shops/demo-cafe", "retail/demo-shop", "vacation-rentals/demo-beach-rentals", "online-learning/demo-orbit-academy", "med-spa/demo-med-spa", "fitness/demo-gym", "dental/demo-dental", "consulting/demo-consulting", "jewelry-watches/demo-sample"];
 
 /** The fonts a layout may name (card-themes.ts CARD_FONTS; no imports here, so build-layouts.ts compares the two). */
 export const FONTS = ["modern", "classic", "rounded", "typewriter"];
@@ -70,7 +75,7 @@ const FORBIDDEN_CSS: [RegExp, string][] = [
   [/(^|[;{\s])position\s*:\s*fixed/i, "position: fixed (the card grows with its content; there is no screen to fix to)"],
 ];
 export const LIMITS = { js: 24_000, css: 16_000 };
-/** A layout that draws the frame of every screen (layout.json `shell`). */
+/** A layout that draws the frame of every screen, or the booking (layout.json `shell`, `book`). */
 export const SHELL_LIMITS = { js: 40_000, css: 36_000 };
 
 /** The code without comments and string contents, so a class name like "lay-x-top" is not read as `top`. */
@@ -102,6 +107,7 @@ export function layoutProblems(dir: string, metaText: string, css: string, js: s
   if (meta.sample !== undefined && !SAMPLES.includes(String(meta.sample))) out.push(`layout.json: sample must be one of ${SAMPLES.join(", ")}.`);
   if (meta.shell !== undefined && typeof meta.shell !== "boolean") out.push("layout.json: shell must be true or false.");
   if (meta.lessons !== undefined && typeof meta.lessons !== "boolean") out.push("layout.json: lessons must be true or false.");
+  if (meta.book !== undefined && typeof meta.book !== "boolean") out.push("layout.json: book must be true or false.");
   if (meta.industries !== undefined && !(Array.isArray(meta.industries) && meta.industries.length && meta.industries.every((x) => typeof x === "string" && /^[a-z][a-z0-9-]*$/.test(x)))) out.push("layout.json: industries must be a list of industry ids, such as [\"vacation-rentals\"].");
   if (meta.fonts !== undefined) {
     if (typeof meta.fonts !== "object" || meta.fonts === null || Array.isArray(meta.fonts)) out.push("layout.json: fonts must be an object with heading, text or both.");
@@ -110,7 +116,7 @@ export function layoutProblems(dir: string, metaText: string, css: string, js: s
       else if (!FONTS.includes(String(v))) out.push(`layout.json: fonts.${k} must be one of ${FONTS.join(", ")}.`);
     }
   }
-  const limits = meta.shell === true ? SHELL_LIMITS : LIMITS;
+  const limits = meta.shell === true || meta.book === true ? SHELL_LIMITS : LIMITS;
   if (js.length > limits.js) out.push(`layout.js is ${js.length} characters; at most ${limits.js}.`);
   if (css.length > limits.css) out.push(`layout.css is ${css.length} characters; at most ${limits.css}.`);
   if (!/^\s*(\/\/[^\n]*\n|\/\*[\s\S]*?\*\/|\s)*function render\s*\(\s*ctx\s*\)/.test(js)) out.push("layout.js must start with `function render(ctx) {` (comments before it are fine).");

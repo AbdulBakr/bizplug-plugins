@@ -1,0 +1,508 @@
+{
+  "view": "menu",
+  "title": "Demo Gym",
+  "subtitle": "Book classes, trials and tours",
+  "options": [
+    {
+      "tool": "find_class_slots",
+      "kind": "lookup",
+      "title": "Classes and times",
+      "description": "See classes, trials and tours, with the open times on a day.",
+      "example": "Which classes are on tomorrow morning?",
+      "before": {
+        "title": "Open times",
+        "description": "See what can be booked and the open times on a day.",
+        "example": "What times are open this week?"
+      }
+    },
+    {
+      "tool": "request_class_spot",
+      "kind": "request",
+      "title": "Request a spot",
+      "description": "Ask for a spot. The gym confirms it.",
+      "example": "Save me a spot in the first class",
+      "before": {
+        "title": "Request the appointment",
+        "description": "Ask for an open time. The business confirms the appointment.",
+        "example": "Book the first open time on Tuesday"
+      }
+    },
+    {
+      "tool": "get_business_info",
+      "kind": "question",
+      "title": "Ask a question",
+      "description": "Answers from the business's own information: classes, memberships and trial passes.",
+      "example": "What classes are on tonight, and is there a trial pass?"
+    },
+    {
+      "tool": "get_booking_status",
+      "kind": "status",
+      "title": "Spot status",
+      "description": "Check a class or trial request with its reference.",
+      "example": "What's the status of my class request?",
+      "before": {
+        "title": "Request status",
+        "description": "Check a request with its reference.",
+        "example": "What's the status of my request?"
+      }
+    },
+    {
+      "tool": "get_contact",
+      "kind": "contact",
+      "title": "Contact the business",
+      "description": "Phone, email, website and opening hours.",
+      "example": "How do I contact the business?"
+    }
+  ],
+  "plugin": {
+    "title": "Demo Gym",
+    "subtitle": "Book classes, trials and tours",
+    "bound": true,
+    "inCard": true,
+    "nav": true,
+    "stayCal": false,
+    "countBase": "https://www.bizplug.ai/go/fitness/demo-gym",
+    "crash": "https://www.bizplug.ai/go/fitness",
+    "listing": "panel",
+    "listingGrid": true,
+    "eventPanels": true,
+    "askMore": true,
+    "askHint": true,
+    "homeFocus": true,
+    "phoneRoom": true,
+    "phoneKeep": true,
+    "screenKeep": true,
+    "phoneTop": true,
+    "progressSolid": true,
+    "hostResend": true,
+    "tabLoading": true,
+    "newsAsk": true,
+    "footerOnce": true,
+    "hostOnce": true,
+    "steadyStay": true,
+    "ratesDetails": true,
+    "monthsAhead": true,
+    "itemPicture": true,
+    "phoneFix": true,
+    "phoneFull": true,
+    "serviceTaps": true,
+    "askMoreHint": true,
+    "assistantAsk": true,
+    "itemAsks": {},
+    "askFeedback": true,
+    "askWhere": true,
+    "askedNotes": true,
+    "askPanel": true,
+    "followCards": true,
+    "menuAsk": true,
+    "layoutAsk": true,
+    "slug": "demo-gym",
+    "quick": {
+      "services": [
+        {
+          "id": "trial-class",
+          "name": "Trial class"
+        },
+        {
+          "id": "yoga-class",
+          "name": "Yoga class"
+        },
+        {
+          "id": "spin-class",
+          "name": "Spin class"
+        },
+        {
+          "id": "personal-training",
+          "name": "Personal training session"
+        },
+        {
+          "id": "kettlebell-basics",
+          "name": "Kettlebell basics"
+        },
+        {
+          "id": "gym-tour",
+          "name": "Gym tour"
+        },
+        {
+          "id": "ten-class-pass",
+          "name": "Ten-class pass"
+        },
+        {
+          "id": "monthly-membership",
+          "name": "Monthly membership"
+        }
+      ]
+    },
+    "businessName": "Demo Gym",
+    "sample": true,
+    "engine": "appt",
+    "span": null,
+    "noun": "class or trial",
+    "needsContact": true,
+    "theme": {
+      "a1": "#fcd34d",
+      "a2": "#fb7185",
+      "ink": "#1f0f14",
+      "bg": "#1c1016",
+      "glow": "rgba(251,113,133,.14)"
+    },
+    "fonts": {
+      "own": {},
+      "theme": {}
+    },
+    "banner": "https://www.bizplug.ai/banner/fitness/demo-gym?v=a745e0b8e0",
+    "pictures": {
+      "lookup": "https://www.bizplug.ai/banner/fitness/demo-gym?part=option&k=lookup&v=8e9435e2e4",
+      "request": "https://www.bizplug.ai/banner/fitness/demo-gym?part=option&k=request&v=e8bbef9e22",
+      "question": "https://www.bizplug.ai/banner/fitness/demo-gym?part=option&k=question&v=475f6a141f",
+      "status": "https://www.bizplug.ai/banner/fitness/demo-gym?part=option&k=status&v=4491d63724",
+      "contact": "https://www.bizplug.ai/banner/fitness/demo-gym?part=option&k=contact&v=bcc1e499cf"
+    },
+    "footer": {
+      "text": "Harbor Ridge\nFictitious demo business. The pictures are stock photos from Pexels, shown for illustration.",
+      "links": [
+        {
+          "label": "bizplug.ai",
+          "url": "https://www.bizplug.ai"
+        }
+      ],
+      "image": "https://www.bizplug.ai/banner/fitness/demo-gym?part=footer&v=7cf993340e"
+    },
+    "confirmSend": true,
+    "layoutInner": true,
+    "layoutShell": true,
+    "layoutLessons": true,
+    "contact": {
+      "title": "Contact BizPlug",
+      "description": "Questions about this plugin, or one like it for your business.",
+      "whatsapp": "https://wa.me/17047372724?text=Hi%20BizPlug%2C%20I'm%20using%20the%20Demo%20Gym%20plugin%20in%20ChatGPT%20and%20would%20like%20to%20know%20more.",
+      "email": "mailto:info@bizplug.ai"
+    },
+    "layoutBook": true,
+    "book": {
+      "items": [
+        {
+          "id": "trial-class",
+          "name": "Trial class",
+          "minutes": 60,
+          "amount": 10,
+          "price": "$10.00",
+          "text": "A first group workout at an easy pace, with a coach who shows each exercise.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Effort",
+              "value": "1 of 5, easy pace, every exercise has a lighter version",
+              "label": "Effort",
+              "text": "1 of 5, easy pace, every exercise has a lighter version"
+            },
+            {
+              "key": "Times",
+              "value": "Mon 18:00, Wed 10:00, Fri 17:00, Sat 09:00, Sun 10:00",
+              "label": "Times",
+              "text": "Mon 18:00, Wed 10:00, Fri 17:00, Sat 09:00, Sun 10:00"
+            },
+            {
+              "key": "Bring",
+              "value": "Any trainers and a water bottle",
+              "label": "Bring",
+              "text": "Any trainers and a water bottle"
+            },
+            {
+              "key": "Coach",
+              "value": "Dana Whitlock",
+              "label": "Coach",
+              "text": "Dana Whitlock"
+            },
+            {
+              "key": "Good for",
+              "value": "A first visit",
+              "label": "Good for",
+              "text": "A first visit"
+            },
+            {
+              "key": "Limit",
+              "value": "One per person",
+              "label": "Limit",
+              "text": "One per person"
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "yoga-class",
+          "name": "Yoga class",
+          "minutes": 60,
+          "amount": 18,
+          "price": "$18.00",
+          "text": "A flow class for all levels in the studio, with mats provided.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Effort",
+              "value": "2 of 5, slow flow, rest whenever you like",
+              "label": "Effort",
+              "text": "2 of 5, slow flow, rest whenever you like"
+            },
+            {
+              "key": "Times",
+              "value": "Mon 12:00, Tue 18:00, Thu 07:00, Fri 07:00, Sat 16:00, Sun 09:00",
+              "label": "Times",
+              "text": "Mon 12:00, Tue 18:00, Thu 07:00, Fri 07:00, Sat 16:00, Sun 09:00"
+            },
+            {
+              "key": "Bring",
+              "value": "Clothes you can stretch in. Mats are provided",
+              "label": "Bring",
+              "text": "Clothes you can stretch in. Mats are provided"
+            },
+            {
+              "key": "Coach",
+              "value": "Priya Nair",
+              "label": "Coach",
+              "text": "Priya Nair"
+            },
+            {
+              "key": "Good for",
+              "value": "All levels",
+              "label": "Good for",
+              "text": "All levels"
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "spin-class",
+          "name": "Spin class",
+          "minutes": 45,
+          "amount": 20,
+          "price": "$20.00",
+          "text": "An indoor cycling class to music, with a bike set up for you.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Effort",
+              "value": "4 of 5, hard, with your own resistance",
+              "label": "Effort",
+              "text": "4 of 5, hard, with your own resistance"
+            },
+            {
+              "key": "Times",
+              "value": "Mon 06:45, Wed 18:00, Thu 18:45, Fri 18:00, Sat 08:45",
+              "label": "Times",
+              "text": "Mon 06:45, Wed 18:00, Thu 18:45, Fri 18:00, Sat 08:45"
+            },
+            {
+              "key": "Bring",
+              "value": "Indoor shoes, a towel and plenty of water",
+              "label": "Bring",
+              "text": "Indoor shoes, a towel and plenty of water"
+            },
+            {
+              "key": "Coach",
+              "value": "Marco Reyes",
+              "label": "Coach",
+              "text": "Marco Reyes"
+            },
+            {
+              "key": "Good for",
+              "value": "People who like a hard ride",
+              "label": "Good for",
+              "text": "People who like a hard ride"
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "personal-training",
+          "name": "Personal training session",
+          "minutes": 60,
+          "amount": 65,
+          "price": "$65.00",
+          "text": "One hour with a trainer, planned around what you want to work on.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Coach",
+              "value": "Tom Achebe or Dana Whitlock",
+              "label": "Coach",
+              "text": "Tom Achebe or Dana Whitlock"
+            },
+            {
+              "key": "Bring",
+              "value": "Indoor shoes and a towel",
+              "label": "Bring",
+              "text": "Indoor shoes and a towel"
+            },
+            {
+              "key": "Good for",
+              "value": "One goal at a time, at your own pace",
+              "label": "Good for",
+              "text": "One goal at a time, at your own pace"
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "kettlebell-basics",
+          "name": "Kettlebell basics",
+          "minutes": 45,
+          "amount": 16,
+          "price": "$16.00",
+          "text": "A small group class on the main kettlebell moves, for beginners.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Effort",
+              "value": "3 of 5, moderate, you start with the lightest bell",
+              "label": "Effort",
+              "text": "3 of 5, moderate, you start with the lightest bell"
+            },
+            {
+              "key": "Times",
+              "value": "Tue 06:45, Thu 12:00, Fri 12:00, Fri 18:45, Sun 11:00",
+              "label": "Times",
+              "text": "Tue 06:45, Thu 12:00, Fri 12:00, Fri 18:45, Sun 11:00"
+            },
+            {
+              "key": "Bring",
+              "value": "Flat shoes",
+              "label": "Bring",
+              "text": "Flat shoes"
+            },
+            {
+              "key": "Coach",
+              "value": "Dana Whitlock",
+              "label": "Coach",
+              "text": "Dana Whitlock"
+            },
+            {
+              "key": "Good for",
+              "value": "Beginners",
+              "label": "Good for",
+              "text": "Beginners"
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "gym-tour",
+          "name": "Gym tour",
+          "minutes": 30,
+          "amount": null,
+          "price": "",
+          "text": "A free walk through the gym floor, the studio and the changing rooms.",
+          "image": null,
+          "photos": [],
+          "facts": [],
+          "link": ""
+        },
+        {
+          "id": "ten-class-pass",
+          "name": "Ten-class pass",
+          "minutes": 30,
+          "amount": 150,
+          "price": "$150.00",
+          "text": "Ten group classes on one pass, set up at the desk at a time you choose.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Classes",
+              "value": "10",
+              "label": "Classes",
+              "text": "10"
+            },
+            {
+              "key": "Valid",
+              "value": "Six months from the first class",
+              "label": "Valid",
+              "text": "Six months from the first class"
+            },
+            {
+              "key": "Covers",
+              "value": "Yoga class, Spin class, Kettlebell basics",
+              "label": "Covers",
+              "text": "Yoga class, Spin class, Kettlebell basics"
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "monthly-membership",
+          "name": "Monthly membership",
+          "minutes": 30,
+          "amount": 79,
+          "price": "$79.00",
+          "text": "The gym floor and the group classes, set up at the desk at a time you choose.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Per month",
+              "value": "$79",
+              "label": "Per month",
+              "text": "$79"
+            },
+            {
+              "key": "Joining fee",
+              "value": "$49",
+              "label": "Joining fee",
+              "text": "$49"
+            },
+            {
+              "key": "Notice",
+              "value": "30 days, by email",
+              "label": "Notice",
+              "text": "30 days, by email"
+            },
+            {
+              "key": "Covers",
+              "value": "The gym floor, Yoga class, Spin class, Kettlebell basics",
+              "label": "Covers",
+              "text": "The gym floor, Yoga class, Spin class, Kettlebell basics"
+            }
+          ],
+          "link": ""
+        }
+      ],
+      "lists": [],
+      "currency": "USD",
+      "hours": {
+        "mon": [
+          "06:00",
+          "21:00"
+        ],
+        "tue": [
+          "06:00",
+          "21:00"
+        ],
+        "wed": [
+          "06:00",
+          "21:00"
+        ],
+        "thu": [
+          "06:00",
+          "21:00"
+        ],
+        "fri": [
+          "06:00",
+          "21:00"
+        ],
+        "sat": [
+          "08:00",
+          "18:00"
+        ],
+        "sun": [
+          "08:00",
+          "18:00"
+        ]
+      }
+    }
+  }
+}

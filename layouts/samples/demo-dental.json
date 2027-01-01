@@ -1,0 +1,465 @@
+{
+  "view": "menu",
+  "title": "Demo Dental",
+  "subtitle": "Book cleanings, exams and consults",
+  "options": [
+    {
+      "tool": "find_appointment_slots",
+      "kind": "lookup",
+      "title": "Appointment times",
+      "description": "See the dental visits and the open times on a day.",
+      "example": "When can I come in for a cleaning this week?",
+      "before": {
+        "title": "Open times",
+        "description": "See what can be booked and the open times on a day.",
+        "example": "What times are open this week?"
+      }
+    },
+    {
+      "tool": "request_appointment",
+      "kind": "request",
+      "title": "Request an appointment",
+      "description": "Ask for an appointment time. The practice confirms it.",
+      "example": "Book the first open time on Tuesday",
+      "before": {
+        "title": "Request the appointment",
+        "description": "Ask for an open time. The business confirms the appointment.",
+        "example": "Book the first open time on Tuesday"
+      }
+    },
+    {
+      "tool": "get_business_info",
+      "kind": "question",
+      "title": "Ask a question",
+      "description": "Answers from the business's own information: services, hours, insurance and appointment requests.",
+      "example": "Do you take my insurance, and do you see emergencies?"
+    },
+    {
+      "tool": "get_appointment_status",
+      "kind": "status",
+      "title": "Appointment status",
+      "description": "Check an appointment request with its reference.",
+      "example": "What's the status of my appointment request?",
+      "before": {
+        "title": "Request status",
+        "description": "Check a request with its reference.",
+        "example": "What's the status of my request?"
+      }
+    },
+    {
+      "tool": "get_contact",
+      "kind": "contact",
+      "title": "Contact the business",
+      "description": "Phone, email, website and opening hours.",
+      "example": "How do I contact the business?"
+    }
+  ],
+  "plugin": {
+    "title": "Demo Dental",
+    "subtitle": "Book cleanings, exams and consults",
+    "bound": true,
+    "inCard": true,
+    "nav": true,
+    "stayCal": false,
+    "countBase": "https://www.bizplug.ai/go/dental/demo-dental",
+    "crash": "https://www.bizplug.ai/go/dental",
+    "listing": "panel",
+    "listingGrid": true,
+    "eventPanels": true,
+    "askMore": true,
+    "askHint": true,
+    "homeFocus": true,
+    "phoneRoom": true,
+    "phoneKeep": true,
+    "screenKeep": true,
+    "phoneTop": true,
+    "progressSolid": true,
+    "hostResend": true,
+    "tabLoading": true,
+    "newsAsk": true,
+    "footerOnce": true,
+    "hostOnce": true,
+    "steadyStay": true,
+    "ratesDetails": true,
+    "monthsAhead": true,
+    "itemPicture": true,
+    "phoneFix": true,
+    "phoneFull": true,
+    "serviceTaps": true,
+    "askMoreHint": true,
+    "assistantAsk": true,
+    "itemAsks": {},
+    "askFeedback": true,
+    "askWhere": true,
+    "askedNotes": true,
+    "askPanel": true,
+    "followCards": true,
+    "menuAsk": true,
+    "layoutAsk": true,
+    "slug": "demo-dental",
+    "quick": {
+      "services": [
+        {
+          "id": "cleaning",
+          "name": "Cleaning"
+        },
+        {
+          "id": "exam",
+          "name": "Dental exam"
+        },
+        {
+          "id": "whitening-consult",
+          "name": "Whitening consult"
+        },
+        {
+          "id": "childrens-check-up",
+          "name": "Children's check-up"
+        },
+        {
+          "id": "emergency-visit",
+          "name": "Emergency visit request"
+        },
+        {
+          "id": "new-patient-visit",
+          "name": "New patient visit"
+        }
+      ]
+    },
+    "businessName": "Demo Dental",
+    "sample": true,
+    "engine": "appt",
+    "span": null,
+    "noun": "dental visit",
+    "needsContact": true,
+    "theme": {
+      "a1": "#67e8f9",
+      "a2": "#60a5fa",
+      "ink": "#06121f",
+      "bg": "#071a2b",
+      "glow": "rgba(103,232,249,.14)"
+    },
+    "fonts": {
+      "own": {},
+      "theme": {}
+    },
+    "banner": "https://www.bizplug.ai/banner/dental/demo-dental?v=68a9f96b02",
+    "pictures": {
+      "lookup": "https://www.bizplug.ai/banner/dental/demo-dental?part=option&k=lookup&v=cd3a4d467c",
+      "request": "https://www.bizplug.ai/banner/dental/demo-dental?part=option&k=request&v=d1f7bb4d14",
+      "question": "https://www.bizplug.ai/banner/dental/demo-dental?part=option&k=question&v=356290df68",
+      "status": "https://www.bizplug.ai/banner/dental/demo-dental?part=option&k=status&v=d45416e5db",
+      "contact": "https://www.bizplug.ai/banner/dental/demo-dental?part=option&k=contact&v=1e4d26e2ba"
+    },
+    "footer": {
+      "text": "Maplewick\nFictitious demo business. The pictures are stock photos from Pexels, shown for illustration.",
+      "links": [
+        {
+          "label": "bizplug.ai",
+          "url": "https://www.bizplug.ai"
+        }
+      ],
+      "image": "https://www.bizplug.ai/banner/dental/demo-dental?part=footer&v=19e8c3c2ea"
+    },
+    "confirmSend": true,
+    "layoutInner": true,
+    "layoutShell": true,
+    "layoutLessons": true,
+    "contact": {
+      "title": "Contact BizPlug",
+      "description": "Questions about this plugin, or one like it for your business.",
+      "whatsapp": "https://wa.me/17047372724?text=Hi%20BizPlug%2C%20I'm%20using%20the%20Demo%20Dental%20plugin%20in%20ChatGPT%20and%20would%20like%20to%20know%20more.",
+      "email": "mailto:info@bizplug.ai"
+    },
+    "layoutBook": true,
+    "book": {
+      "items": [
+        {
+          "id": "cleaning",
+          "name": "Cleaning",
+          "minutes": 45,
+          "amount": 120,
+          "price": "$120.00",
+          "text": "A routine cleaning and polish with a dental hygienist.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "For",
+              "value": "check-up",
+              "label": "For",
+              "text": "check-up"
+            },
+            {
+              "key": "Steps",
+              "value": "Welcome 5, Cleaning 30, Polish 10",
+              "label": "Steps",
+              "text": "Welcome 5, Cleaning 30, Polish 10"
+            },
+            {
+              "key": "Bring",
+              "value": "Photo ID, Insurance card, List of your medicines",
+              "label": "Bring",
+              "text": "Photo ID, Insurance card, List of your medicines"
+            },
+            {
+              "key": "Price with Maplewick Dental Plan",
+              "value": "$24",
+              "label": "Price with Maplewick Dental Plan",
+              "text": "$24"
+            },
+            {
+              "key": "Price with Sample PPO",
+              "value": "Not in their network",
+              "label": "Price with Sample PPO",
+              "text": "Not in their network"
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "exam",
+          "name": "Dental exam",
+          "minutes": 30,
+          "amount": 85,
+          "price": "$85.00",
+          "text": "A routine check of your teeth and gums with a dentist.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "For",
+              "value": "check-up",
+              "label": "For",
+              "text": "check-up"
+            },
+            {
+              "key": "Steps",
+              "value": "Welcome 5, X-rays if needed 10, Dentist 15",
+              "label": "Steps",
+              "text": "Welcome 5, X-rays if needed 10, Dentist 15"
+            },
+            {
+              "key": "Bring",
+              "value": "Photo ID, Insurance card, List of your medicines",
+              "label": "Bring",
+              "text": "Photo ID, Insurance card, List of your medicines"
+            },
+            {
+              "key": "Price with Maplewick Dental Plan",
+              "value": "$17",
+              "label": "Price with Maplewick Dental Plan",
+              "text": "$17"
+            },
+            {
+              "key": "Price with Sample PPO",
+              "value": "Not in their network",
+              "label": "Price with Sample PPO",
+              "text": "Not in their network"
+            },
+            {
+              "key": "X-rays",
+              "value": "Priced apart, $60",
+              "label": "X-rays",
+              "text": "Priced apart, $60"
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "whitening-consult",
+          "name": "Whitening consult",
+          "minutes": 20,
+          "amount": 40,
+          "price": "$40.00",
+          "text": "A talk with a dentist about the whitening options the practice offers and what each involves.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Steps",
+              "value": "Your questions 5, Dentist looks at your teeth 10, Prices in writing 5",
+              "label": "Steps",
+              "text": "Your questions 5, Dentist looks at your teeth 10, Prices in writing 5"
+            },
+            {
+              "key": "Whitening",
+              "value": "Not done at this visit",
+              "label": "Whitening",
+              "text": "Not done at this visit"
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "childrens-check-up",
+          "name": "Children's check-up",
+          "minutes": 30,
+          "amount": 70,
+          "price": "$70.00",
+          "text": "A check-up for children up to 12, with a parent or guardian in the room.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "For",
+              "value": "child",
+              "label": "For",
+              "text": "child"
+            },
+            {
+              "key": "Steps",
+              "value": "Try the chair 5, Dentist counts the teeth 10, Gentle clean 10, Your questions 5",
+              "label": "Steps",
+              "text": "Try the chair 5, Dentist counts the teeth 10, Gentle clean 10, Your questions 5"
+            },
+            {
+              "key": "Bring",
+              "value": "Insurance card, A favorite toy",
+              "label": "Bring",
+              "text": "Insurance card, A favorite toy"
+            },
+            {
+              "key": "Price with Maplewick Dental Plan",
+              "value": "$0",
+              "label": "Price with Maplewick Dental Plan",
+              "text": "$0"
+            },
+            {
+              "key": "Price with Sample PPO",
+              "value": "$35",
+              "label": "Price with Sample PPO",
+              "text": "$35"
+            },
+            {
+              "key": "Age",
+              "value": "Up to 12",
+              "label": "Age",
+              "text": "Up to 12"
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "emergency-visit",
+          "name": "Emergency visit request",
+          "minutes": 30,
+          "amount": 150,
+          "price": "$150.00",
+          "text": "Ask for a short visit at the next open time; the practice confirms whether it can see you.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "For",
+              "value": "pain",
+              "label": "For",
+              "text": "pain"
+            },
+            {
+              "key": "Steps",
+              "value": "You show where it hurts 5, X-ray of that area 10, Dentist explains 15",
+              "label": "Steps",
+              "text": "You show where it hurts 5, X-ray of that area 10, Dentist explains 15"
+            },
+            {
+              "key": "Bring",
+              "value": "Photo ID, Insurance card, List of your medicines",
+              "label": "Bring",
+              "text": "Photo ID, Insurance card, List of your medicines"
+            },
+            {
+              "key": "Price with Maplewick Dental Plan",
+              "value": "$45",
+              "label": "Price with Maplewick Dental Plan",
+              "text": "$45"
+            },
+            {
+              "key": "Price with Sample PPO",
+              "value": "Not in their network",
+              "label": "Price with Sample PPO",
+              "text": "Not in their network"
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "new-patient-visit",
+          "name": "New patient visit",
+          "minutes": 60,
+          "amount": 140,
+          "price": "$140.00",
+          "text": "A first visit with an exam and time for your questions.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "For",
+              "value": "new patient",
+              "label": "For",
+              "text": "new patient"
+            },
+            {
+              "key": "Steps",
+              "value": "Forms and welcome 10, X-rays if needed 15, Dentist 25, Your questions 10",
+              "label": "Steps",
+              "text": "Forms and welcome 10, X-rays if needed 15, Dentist 25, Your questions 10"
+            },
+            {
+              "key": "Bring",
+              "value": "Photo ID, Insurance card, List of your medicines",
+              "label": "Bring",
+              "text": "Photo ID, Insurance card, List of your medicines"
+            },
+            {
+              "key": "Price with Maplewick Dental Plan",
+              "value": "$28",
+              "label": "Price with Maplewick Dental Plan",
+              "text": "$28"
+            },
+            {
+              "key": "Price with Sample PPO",
+              "value": "Not in their network",
+              "label": "Price with Sample PPO",
+              "text": "Not in their network"
+            },
+            {
+              "key": "X-rays",
+              "value": "Priced apart, $60",
+              "label": "X-rays",
+              "text": "Priced apart, $60"
+            }
+          ],
+          "link": ""
+        }
+      ],
+      "lists": [],
+      "currency": "USD",
+      "hours": {
+        "mon": [
+          "08:30",
+          "17:30"
+        ],
+        "tue": [
+          "08:30",
+          "17:30"
+        ],
+        "wed": [
+          "08:30",
+          "17:30"
+        ],
+        "thu": [
+          "08:30",
+          "17:30"
+        ],
+        "fri": [
+          "08:30",
+          "17:30"
+        ],
+        "sat": [
+          "09:00",
+          "13:00"
+        ]
+      }
+    }
+  }
+}
