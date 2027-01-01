@@ -172,12 +172,6 @@
     "layoutInner": true,
     "layoutShell": true,
     "layoutLessons": true,
-    "contact": {
-      "title": "Contact BizPlug",
-      "description": "Questions about this plugin, or one like it for your business.",
-      "whatsapp": "https://wa.me/17047372724?text=Hi%20BizPlug%2C%20I'm%20using%20the%20Demo%20Consulting%20plugin%20in%20ChatGPT%20and%20would%20like%20to%20know%20more.",
-      "email": "mailto:info@bizplug.ai"
-    },
     "layoutBook": true,
     "book": {
       "items": [
@@ -621,6 +615,12 @@
           "17:00"
         ]
       }
+    },
+    "contact": {
+      "title": "Contact BizPlug",
+      "description": "Questions about this plugin, or one like it for your business.",
+      "whatsapp": "https://wa.me/17047372724?text=Hi%20BizPlug%2C%20I'm%20using%20the%20Demo%20Consulting%20plugin%20in%20ChatGPT%20and%20would%20like%20to%20know%20more.",
+      "email": "mailto:info@bizplug.ai"
     }
   }
 }

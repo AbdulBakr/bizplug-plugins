@@ -392,6 +392,7 @@ The plugins BizPlug serves besides the industry plugins, newest first, as on htt
 
 | Plugin | Kind | Added | What it does | MCP server URL |
 | --- | --- | --- | --- | --- |
+| WhatsApp Campaigns | msg2ai | 2027-01-01 | A library of 500+ WhatsApp campaign templates and 80+ conversation flows to customize and send through your own provider. | `https://mcp.bizplug.ai/plugin/saas/whatsapp-campaigns` |
 | Rethink Labs | msg2ai | 2026-11-18 | AI and blockchain consulting for businesses. Ask about the services and book an AI discovery call. | `https://mcp.bizplug.ai/plugin/consulting/rethink-labs` |
 | msg2ai | msg2ai | 2026-11-18 | AI messaging for hotels, vacation rentals and events: AI Ambassador, ChatGPT apps and WhatsApp concierges. | `https://mcp.bizplug.ai/plugin/consulting/msg2ai` |
 | AI Ambassador | msg2ai | 2026-11-18 | An AI assistant that answers guests and attendees around the clock on WhatsApp, SMS and RCS. | `https://mcp.bizplug.ai/plugin/consulting/ai-ambassador` |
