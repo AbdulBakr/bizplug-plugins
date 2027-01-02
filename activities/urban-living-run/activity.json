@@ -1,0 +1,35 @@
+{
+  "$schema": "../activity.schema.json",
+  "id": "urban-living-run",
+  "name": "Urban Living Run",
+  "summary": "A 3D run through London: dodge buses, bring colour back to a grey city and gather a crew on the way to the festival.",
+  "author": {
+    "name": "BizPlug",
+    "url": "https://github.com/msg2ai"
+  },
+  "needs": "0.127.0",
+  "uses": [],
+  "menu": {
+    "title": "Urban Living Run",
+    "description": "A 3D run through London: dodge buses, bring colour back to a grey city and gather a crew on the way to the festival.",
+    "ask": "Let's play Urban Living Run"
+  },
+  "tools": [],
+  "screens": [
+    {
+      "id": "play",
+      "kind": "note",
+      "title": "Urban Living Run",
+      "text": "London has gone cookie-cutter grey. Run from Canary Wharf over Tower Bridge, through the City, Westminster and Notting Hill to the festival stage in Hammersmith. Collect Stay, Live and Work tokens: each set of three brings colour back to the streets. Reach the festival in Hammersmith with as much colour and as many people as you can. Controls: Left and Right: change lane. Up or Space: jump. Down: slide. P or Escape: pause. It opens on GamezPlug's page, in your browser.",
+      "buttons": [
+        {
+          "label": "Play on GamezPlug",
+          "href": "https://gamezplug.ai/games/urban-living-run",
+          "primary": true
+        }
+      ]
+    }
+  ],
+  "start": "play",
+  "play": "https://gamezplug.ai/games/urban-living-run"
+}

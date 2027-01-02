@@ -57,7 +57,7 @@ Columns (first row of the file, exactly these names):
 - `image`: Picture, url. Optional: the option's own picture, as an https address of a PNG, JPEG or WebP. From plugin version 0.106.0 a home, room or other option shows it on the booking screen once dates are chosen. From 0.103.0 an event shows it, and when your events have pictures the events calendar is one scrolling list of picture cards instead of a month at a time. Example: 
 - `amenities`: Features, text. Optional, from plugin version 0.48.0 (vacation rentals): what the home has, separated by semicolons, such as Pet friendly;Pool table;Bunk room. Which home fits matches a group's wishes against them; write No pets for a home that takes no dogs. Example: 
 - `neighbourhood`: Neighbourhood, text. Optional, from plugin version 0.149.0 (vacation rentals): the part of town the home is in. Example: 
-- `photos`: More pictures, text. Optional, from plugin version 0.193.0 (vacation rentals): up to 12 pictures of the home, as https addresses separated by semicolons, the best one first. The Coastal Elegance menu layout shows them on the home's own page. Example: 
+- `photos`: More pictures, text. Optional, from plugin version 0.193.0 (vacation rentals): up to 12 pictures of the home, as https addresses separated by semicolons, the best one first. The Website View menu layout shows them on the home's own page. Example: 
 - `lat`: Latitude, text. Optional, from plugin version 0.149.0 (vacation rentals), such as 12.3456: Plan my stay then shows how far each pick with a latitude and longitude is from this home. Example: 
 - `lng`: Longitude, text. Optional, from plugin version 0.149.0 (vacation rentals), such as -65.4321. Example: 
 
@@ -172,6 +172,19 @@ How to collect it:
 2. Add a feed row for a YouTube channel, a podcast or blog RSS, a Substack, Medium, Bluesky or Mastodon profile; its latest posts appear by themselves.
 3. Pin a few recent posts from LinkedIn, Instagram, X, Facebook or TikTok with their own picture and text: only posts the business published.
 4. A pinned post may also be one of the business's own YouTube videos (a watch, youtu.be or Shorts address): it plays inside the card, and needs no picture.
+
+### plugins.csv (optional, up to 30 rows)
+Your other plugins, shown under Our plugins in this plugin's card, each with what it does and a button that opens its page. Only the plugins you list here are shown.
+
+Columns (first row of the file, exactly these names):
+- `name` (required): Name, text. The plugin's name, as people know it. Example: Villa Azul Stays
+- `about`: What it does, text. One line. Example: Book a stay at our beach homes and plan the trip.
+- `link` (required): Page, url. The https page it opens: its page on BizPlug, in a directory or on your own website. Example: https://www.example.com/plugins/villa-azul
+- `picture`: Picture, url. An https PNG, JPEG or WebP picture: its logo or a screenshot. Example: https://example.com/villa-azul.png
+
+How to collect it:
+1. List only plugins the business made or runs itself, with its own words for each. Never add a plugin the business did not name.
+2. Use each plugin's own page as its link: its page on BizPlug (https://www.bizplug.ai/plugins/<industry>/<name>), its listing in a directory, or the business's own page about it.
 
 ## Where the data comes from
 - These files are how a plugin gets its data. Information kept in another system (a booking tool, a shop, a database) is exported from it into these files; BizPlug keeps a copy and serves that copy.

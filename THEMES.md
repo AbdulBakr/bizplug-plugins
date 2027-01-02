@@ -101,6 +101,25 @@ And it may set the card's look, each by one name, drawn in the theme's own colou
 "decor": { "background": "aurora", "surface": "glass", "enter": "rise", "hover": "spotlight", "intro": "paint" }
 ```
 
+## Fonts (optional)
+
+A theme may suggest the card's fonts with `fonts`: one for the headings, one for the text, or either alone.
+
+```json
+"fonts": { "heading": "classic", "text": "modern" }
+```
+
+| Name | The letters |
+| --- | --- |
+| `modern` | Clean letters without serifs: the device's own interface font. The card's standard font. |
+| `classic` | Book letters with serifs, such as New York, Palatino or Georgia. |
+| `rounded` | Soft, round letters on Apple devices; the device's standard font where it has no rounded one. |
+| `typewriter` | Letters like a typewriter's, such as American Typewriter or Courier New. |
+
+Name one of these and nothing else: no font family, file, address or CSS. They are fonts that are already on the person's device, so they differ a little between devices, and other scripts (Arabic, Japanese, Hindi) are drawn in the device's font for them. A business's own choice wins over the theme's, and the theme's over the menu layout's. They show on plugins from version 0.206.0; the `terminal` style keeps its monospace font whatever the theme suggests.
+
+## Motion
+
 Motion stops for people who turn motion off on their device. A sticker you draw must be your own drawing: no logos, coats of arms or official emblems.
 
 ## The rules

@@ -1,0 +1,404 @@
+/* The try-out's own pages. The colours a ticket takes are the ones the customer's page takes: ../../src/pages.ts. */
+:root {
+  color-scheme: light dark;
+  --ink: #000;
+  --paper: #fff;
+  --quiet: #565656;
+  --desk: #e6e9ec;
+  --sign: "DIN Alternate", Bahnschrift, sans-serif-condensed, "Arial Narrow", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #fff;
+    --paper: #000;
+    --quiet: #b8b8b8;
+    --desk: #23282c;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, "Segoe UI", sans-serif;
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--sign);
+  line-height: 1.15;
+  margin: 0 0 0.5rem;
+}
+h1 {
+  font-size: 2rem;
+}
+h2 {
+  font-size: 1.375rem;
+}
+p,
+ul,
+ol {
+  margin: 0 0 1rem;
+}
+small,
+.quiet {
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+:focus-visible {
+  outline: 3px solid;
+  outline-offset: 2px;
+}
+button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid var(--mint);
+  border-radius: 0.25rem;
+  background: var(--mint);
+  color: #000;
+  font: 700 1rem/1.2 var(--sign);
+  cursor: pointer;
+}
+button.second,
+header button {
+  border-color: currentColor;
+  background: none;
+  color: inherit;
+}
+button.link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+input:not([type="radio"], [type="checkbox"]),
+select {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.6rem;
+  border: 2px solid;
+  border-radius: 0.25rem;
+  background: var(--paper);
+}
+input[type="radio"],
+input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--mint);
+}
+fieldset {
+  border: 0;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+legend {
+  padding: 0;
+  font-weight: 600;
+}
+summary {
+  cursor: pointer;
+}
+.rows {
+  list-style: none;
+  padding: 0;
+}
+.rows li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  padding: 0.3rem 0;
+}
+.rows li > :first-child {
+  flex: 1;
+}
+.rows small {
+  flex-basis: 100%;
+}
+.plain main {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+}
+.ways {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+}
+.ways button {
+  padding: 1rem 1.25rem;
+  text-align: left;
+  font: inherit;
+  border-color: var(--ink);
+  background: none;
+  color: inherit;
+}
+.ways b {
+  display: block;
+  font: 700 1.375rem/1.2 var(--sign);
+}
+.plain fieldset label {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 2.5rem;
+}
+
+/* The chat */
+.chat {
+  scrollbar-width: thin;
+}
+.chat main {
+  padding: 1.25rem 1.25rem 6rem;
+}
+.chat h2 {
+  margin: 1.5rem 0 0.25rem;
+}
+.chat input[type="search"],
+.field input,
+.field select {
+  width: 100%;
+}
+.field {
+  display: block;
+  margin: 0 0 1rem;
+  font-weight: 600;
+}
+.chat details {
+  border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+.chat summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3rem;
+  list-style: none;
+}
+.chat summary > :last-child {
+  white-space: nowrap;
+}
+.chat .off summary {
+  color: var(--quiet);
+}
+.chat details label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+}
+.chat details label > :nth-child(2) {
+  flex: 1;
+}
+.chat details form {
+  padding-bottom: 1.25rem;
+}
+.chat main > .second {
+  margin-bottom: 1.25rem;
+}
+.chat footer {
+  position: fixed;
+  inset: auto 0 0;
+  padding: 0.75rem 1.25rem;
+  background: var(--paper);
+}
+.chat footer:empty {
+  display: none;
+}
+.chat footer button {
+  width: 100%;
+}
+
+/* The table everything stands on */
+.table {
+  background: var(--desk);
+}
+.table > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 2rem;
+  padding: 1rem 1.5rem;
+}
+.table > header > * {
+  margin: 0;
+}
+.table > header form {
+  margin-left: auto;
+}
+.table > header button {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+}
+.columns {
+  display: grid;
+  grid-template-columns: 24.5rem minmax(20rem, 1.2fr) minmax(16rem, 1fr);
+  gap: 2rem;
+  padding: 0.5rem 1.5rem 2rem;
+}
+[role="tablist"] {
+  display: flex;
+  gap: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+[role="tab"] {
+  min-height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+}
+[role="tab"][aria-selected="true"] {
+  border-color: currentColor;
+}
+.phone {
+  height: min(50rem, 100vh - 13rem);
+  min-height: 34rem;
+  border: 0.75rem solid #000;
+  border-radius: 2.25rem;
+  background: #000;
+  overflow: hidden;
+  outline: 1px solid color-mix(in srgb, #fff 35%, transparent);
+}
+iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 1.5rem;
+  background: var(--paper);
+}
+.customer > p {
+  margin-top: 0.75rem;
+}
+.customer select {
+  min-height: 2.25rem;
+  padding: 0.2rem 0.4rem;
+}
+#tickets,
+#calls {
+  list-style: none;
+  padding: 0;
+}
+#tickets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.ticket {
+  padding: 1rem 1.25rem 0.25rem;
+  background: var(--sky);
+  color: #000;
+}
+.ticket.accepted {
+  background: var(--canary);
+}
+.ticket.ready {
+  background: var(--mint);
+}
+.ticket.completed {
+  background: var(--blank);
+}
+.ticket:is(.cancelled, .declined) {
+  background: var(--rose);
+}
+.ticket h3 {
+  font-size: 1.75rem;
+}
+.ticket ul {
+  list-style: none;
+  padding: 0;
+}
+.ticket small {
+  color: inherit;
+}
+.ticket button {
+  padding-inline: 0.9rem;
+  border-color: #000;
+  background: #000;
+  color: #fff;
+}
+.ticket button.second {
+  background: none;
+  color: #000;
+}
+#goods input[type="number"] {
+  width: 5.5rem;
+  min-height: 2rem;
+  padding: 0.1rem 0.4rem;
+}
+#goods li {
+  align-items: center;
+}
+#goods label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.tick {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+#calls {
+  font-size: 0.875rem;
+}
+#calls li {
+  padding: 0.5rem 0;
+}
+#calls p {
+  margin: 0;
+  color: var(--quiet);
+}
+pre {
+  max-height: 24rem;
+  margin: 0.5rem 0;
+  padding: 0.75rem;
+  overflow: auto;
+  background: var(--paper);
+  font-size: 0.8125rem;
+}
+/* In less room the calls go under the counter, and on a phone everything goes under everything. */
+@media (max-width: 75rem) {
+  .columns {
+    grid-template: auto 1fr / 24.5rem minmax(0, 1fr);
+  }
+  .customer {
+    grid-row: span 2;
+  }
+}
+@media (max-width: 52rem) {
+  .columns {
+    grid-template: none / minmax(0, 1fr);
+  }
+  .customer {
+    grid-row: auto;
+    max-width: 24.5rem;
+  }
+}

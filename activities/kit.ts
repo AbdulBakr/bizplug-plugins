@@ -94,6 +94,11 @@ export type Activity = {
   screens: Screen[];
   start: string;
   cover?: string;
+  /**
+   * A page game from GamezPlug (a 3D game too large for the card): the address where it plays,
+   * https://gamezplug.ai/games/<id>. Its start screen is a note whose button opens that page; nothing of it runs in the card.
+   */
+  play?: string;
 };
 export type Row = Record<string, string>;
 export type Sample = {

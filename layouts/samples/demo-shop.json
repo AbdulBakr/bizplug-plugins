@@ -70,6 +70,9 @@
     "askHint": true,
     "homeFocus": true,
     "phoneRoom": true,
+    "phoneKeep": true,
+    "screenKeep": true,
+    "phoneTop": true,
     "progressSolid": true,
     "hostResend": true,
     "tabLoading": true,
@@ -87,6 +90,7 @@
     "assistantAsk": true,
     "itemAsks": {},
     "askFeedback": true,
+    "askWhere": true,
     "askedNotes": true,
     "askPanel": true,
     "followCards": true,
@@ -108,6 +112,10 @@
     "noun": "product",
     "needsContact": true,
     "theme": null,
+    "fonts": {
+      "own": {},
+      "theme": {}
+    },
     "confirmSend": true,
     "layoutInner": true,
     "layoutShell": true,

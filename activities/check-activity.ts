@@ -102,8 +102,8 @@ export function manifestProblems(dir: string, a: Activity, own: boolean): string
 
   // Tools
   const tools = Array.isArray(a.tools) ? a.tools : [];
-  // A game needs no tool: it runs in the card alone (0.127.0).
-  const isGame = Array.isArray(a.screens) && a.screens.some((s) => s && s.kind === "game");
+  // A game needs no tool: it runs in the card alone (0.127.0). Nor does a page game, which plays on GamezPlug's own page.
+  const isGame = (Array.isArray(a.screens) && a.screens.some((s) => s && s.kind === "game")) || a.play !== undefined;
   // Nor does a microphone test (0.146.0): it runs on the person's device, and only BizPlug's own activities may ask for it.
   const hasMic = Array.isArray(a.screens) && a.screens.some((s) => s && s.kind === "microphone");
   if (hasMic && !own) say('a "microphone" screen is for BizPlug\'s own activities for now.');
@@ -164,6 +164,14 @@ export function manifestProblems(dir: string, a: Activity, own: boolean): string
   if (ids.size !== screens.length) say("every screen id must be unique.");
   if (!ids.has(a.start)) say(`start "${a.start}" is not one of the screens.`);
   if (a.cover !== undefined && !ids.has(a.cover)) say(`cover "${a.cover}" is not one of the screens.`);
+  // A page game: GamezPlug's address for this game, no tools and no game screen, and a button on the start screen opens it.
+  if (a.play !== undefined) {
+    if (typeof a.play !== "string" || a.play !== `https://gamezplug.ai/games/${a.id}`) say(`play must be the game's own page on GamezPlug, https://gamezplug.ai/games/${a.id}.`);
+    if (tools.length) say("a page game has no tools: it plays on its own page.");
+    if ((a.screens || []).some((s) => s.kind === "game")) say('a page game has no screen of kind "game": it plays on its own page.');
+    const first = (a.screens || []).find((s) => s.id === a.start);
+    if (!first || !(first.buttons || []).some((b) => b.href === a.play)) say("a page game's start screen needs a button that opens its play address.");
+  }
   const tool = (s: Screen, k: "load" | "pick" | "submit" | "status" | "start", must = false) => {
     if (s[k] === undefined) return must ? say(`screen ${s.id}: a ${s.kind} screen needs "${k}".`) : undefined;
     if (!names.has(s[k]!)) say(`screen ${s.id}: ${k} "${s[k]}" is not one of the activity's tools.`);

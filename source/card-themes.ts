@@ -71,6 +71,45 @@ export type CardDecor = {
   intro?: (typeof DECOR_INTROS)[number];
 };
 
+/**
+ * The fonts a card may use (plugin 0.206.0, flag `cardFonts`), by name: one for its headings and one for its text. A
+ * theme file (`fonts`), a layout's layout.json (`fonts`) and the business (Look tab, data API, `bizplug card`) each name
+ * one of these and nothing else: never a font family, a file, an address or CSS. Every font here is one that is already
+ * on the person's device: the first of the list that the device has is used, and a letter it lacks (Arabic, Japanese,
+ * Hindi...) is drawn with the device's own font for that script. An id is stored on plugins, so never rename one.
+ * layout-check.ts imports nothing and repeats the ids (`FONTS`); scripts/build-layouts.ts compares the two.
+ */
+export const CARD_FONTS = [
+  { id: "modern", name: "Modern", description: "Clean letters without serifs: the device's own interface font. The card's standard font.", stack: 'ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,sans-serif' },
+  { id: "classic", name: "Classic serif", description: "Book letters with serifs, such as New York, Palatino or Georgia.", stack: 'ui-serif,"New York","Iowan Old Style",Palatino,"Palatino Linotype",Georgia,"Noto Serif",serif' },
+  { id: "rounded", name: "Rounded", description: "Soft, round letters on Apple devices; the device's standard font where it has no rounded one.", stack: 'ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",system-ui,-apple-system,"Segoe UI",sans-serif' },
+  { id: "typewriter", name: "Typewriter", description: "Letters like a typewriter's, such as American Typewriter or Courier New.", stack: '"American Typewriter","Courier New",Courier,"Liberation Mono",monospace' },
+] as const;
+export type CardFontId = (typeof CARD_FONTS)[number]["id"];
+/** A choice of fonts: either may be missing, which leaves it to whoever comes next (business, theme, layout, the card). */
+export type CardFonts = { heading?: CardFontId; text?: CardFontId };
+/** No choice of one's own: the theme's font, the layout's, or the card's. Never stored. */
+export const DEFAULT_CARD_FONT = "standard";
+export const isCardFontId = (v: unknown): v is CardFontId => typeof v === "string" && CARD_FONTS.some((f) => f.id === v);
+export const cardFontName = (id: string | null | undefined) => CARD_FONTS.find((f) => f.id === id)?.name ?? "Standard";
+
+/** What is wrong with a choice of fonts, or an empty list. */
+export function fontsProblems(v: unknown, at = "fonts"): string[] {
+  if (v === undefined) return [];
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return [`${at} must be an object with heading, text or both.`];
+  const out: string[] = [];
+  for (const [k, x] of Object.entries(v)) {
+    if (k !== "heading" && k !== "text") out.push(`${at}.${k} is not a font setting: use heading and text.`);
+    else if (!isCardFontId(x)) out.push(`${at}.${k} must be one of ${CARD_FONTS.map((f) => f.id).join(", ")}.`);
+  }
+  return out;
+}
+/** Only the known names, for the card; an unknown one is left out. */
+export function cleanFonts(v: unknown): CardFonts {
+  const f = (typeof v === "object" && v !== null ? v : {}) as Record<string, unknown>;
+  return { ...(isCardFontId(f.heading) ? { heading: f.heading } : {}), ...(isCardFontId(f.text) ? { text: f.text } : {}) };
+}
+
 export type CardTheme = {
   /** Lower-case letters and hyphens. Stored on the client's plugin, so never rename one. */
   id: string;
@@ -92,6 +131,8 @@ export type CardTheme = {
   colors: CardThemeColors;
   /** Optional decorations around the card's content (CardDecor). */
   decor?: CardDecor;
+  /** Optional: the fonts it suggests (0.206.0). The business's own choice wins over them. */
+  fonts?: CardFonts;
 };
 
 /** Where others read how to propose a theme (THEMES.md in the public plugin repository). */
@@ -332,6 +373,7 @@ export function cardThemeListProblems(list: CardTheme[] = CARD_THEMES): string[]
     if (t.github !== undefined && !/^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/.test(String(t.github))) out.push(`${t.id}: github must be your GitHub username, without @ or a link.`);
     for (const p of themeProblems(t.colors)) out.push(`${t.id}: ${p}`);
     for (const p of decorProblems(t.decor)) out.push(`${t.id}: ${p}`);
+    for (const p of fontsProblems(t.fonts)) out.push(`${t.id}: ${p}`);
   }
   return out;
 }

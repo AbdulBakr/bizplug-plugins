@@ -112,6 +112,9 @@
     "askHint": true,
     "homeFocus": true,
     "phoneRoom": true,
+    "phoneKeep": true,
+    "screenKeep": true,
+    "phoneTop": true,
     "progressSolid": true,
     "hostResend": true,
     "tabLoading": true,
@@ -120,6 +123,7 @@
     "hostOnce": true,
     "steadyStay": true,
     "ratesDetails": true,
+    "syncedDates": true,
     "monthsAhead": true,
     "itemPicture": true,
     "phoneFix": true,
@@ -130,6 +134,7 @@
     "assistantAsk": true,
     "itemAsks": {},
     "askFeedback": true,
+    "askWhere": true,
     "askedNotes": true,
     "askPanel": true,
     "followCards": true,
@@ -354,6 +359,10 @@
       "ink": "#06121f",
       "bg": "#071a2b",
       "glow": "rgba(103,232,249,.14)"
+    },
+    "fonts": {
+      "own": {},
+      "theme": {}
     },
     "banner": "https://www.bizplug.ai/banner/vacation-rentals/demo-beach-rentals?v=2fc6abb918",
     "pictures": {

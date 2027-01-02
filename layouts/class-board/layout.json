@@ -1,0 +1,16 @@
+{
+  "id": "class-board",
+  "name": "Class board",
+  "version": "1.0.0",
+  "author": {
+    "name": "BizPlug",
+    "url": "https://www.bizplug.ai"
+  },
+  "license": "MIT",
+  "summary": "Opens on when the customer is free: before work, midday or after work, then a week of days and the classes, with effort drawn as weight plates. Open times are looked up in place, and three months of visits are added up from the listed prices.",
+  "suits": "Gyms, studios and trainers that take class requests. Reads the facts Times, Effort, Bring, Coach, Good for, Limit, Per month, Classes, Joining fee and Covers of each item, and leaves out what is not written. From plugin version 0.211.0; an older plugin shows its menu under the same header.",
+  "ownHeader": true,
+  "book": true,
+  "industries": ["fitness"],
+  "sample": "fitness/demo-gym"
+}

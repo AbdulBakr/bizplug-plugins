@@ -243,7 +243,9 @@ As a stay/1 listing with `"contract": "order/1"`, `"spans": ["orders"]`, `"capab
   re-dated, and nothing is booked from it).
 - Delivery fees and delivery areas: modelled (`charges`, `outside_delivery_area`) but no reference adapter does
   delivery yet.
-- Tips, discounts and loyalty: `discounts` exists; nothing fills it yet.
+- Tips, discounts and loyalty: one adapter fills `discounts` with what a shop takes off
+  ([Square](../../restaurants/square/README.md): its automatic discounts). Tips and loyalty are not modelled; a tip left
+  on a business's own payment page is outside the signed total.
 - Shipping. `pickup` (collect in store, reserve to try on) and `delivery` (local, by the business) fit the order
   engine's industries; a parcel sent by a carrier does not yet. It would need a third type, `shipping`, quoted with a
   country and a postal code and priced as a `charges` line, and the full address only in `POST /v1/order`. Neither

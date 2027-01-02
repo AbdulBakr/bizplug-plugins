@@ -333,6 +333,11 @@
       "type": "string",
       "description": "The screen the pictures show. The start screen when left out."
     },
+    "play": {
+      "type": "string",
+      "pattern": "^https://gamezplug\\.ai/games/[a-z][a-z0-9-]{1,39}$",
+      "description": "A page game from GamezPlug (a game too large for the card, such as a 3D run): the address where it plays. The activity has no tools and no game screen: its start screen is a note whose button opens this address. Synced by pnpm games:sync only."
+    },
     "screens": {
       "type": "array",
       "minItems": 1,

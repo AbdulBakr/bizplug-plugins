@@ -306,7 +306,7 @@
           "required": false,
           "type": "text",
           "example": "",
-          "help": "Optional, from plugin version 0.193.0 (vacation rentals): up to 12 pictures of the home, as https addresses separated by semicolons, the best one first. The Coastal Elegance menu layout shows them on the home's own page."
+          "help": "Optional, from plugin version 0.193.0 (vacation rentals): up to 12 pictures of the home, as https addresses separated by semicolons, the best one first. The Website View menu layout shows them on the home's own page."
         },
         {
           "key": "lat",
@@ -927,6 +927,52 @@
         "Add a feed row for a YouTube channel, a podcast or blog RSS, a Substack, Medium, Bluesky or Mastodon profile; its latest posts appear by themselves.",
         "Pin a few recent posts from LinkedIn, Instagram, X, Facebook or TikTok with their own picture and text: only posts the business published.",
         "A pinned post may also be one of the business's own YouTube videos (a watch, youtu.be or Shorts address): it plays inside the card, and needs no picture."
+      ]
+    },
+    {
+      "id": "plugins",
+      "file": "plugins.csv",
+      "title": "Our plugins",
+      "why": "Your other plugins, shown under Our plugins in this plugin's card, each with what it does and a button that opens its page. Only the plugins you list here are shown.",
+      "required": false,
+      "maxRows": 30,
+      "columns": [
+        {
+          "key": "name",
+          "label": "Name",
+          "required": true,
+          "type": "text",
+          "example": "Villa Azul Stays",
+          "help": "The plugin's name, as people know it."
+        },
+        {
+          "key": "about",
+          "label": "What it does",
+          "required": false,
+          "type": "text",
+          "example": "Book a stay at our beach homes and plan the trip.",
+          "help": "One line."
+        },
+        {
+          "key": "link",
+          "label": "Page",
+          "required": true,
+          "type": "url",
+          "example": "https://www.example.com/plugins/villa-azul",
+          "help": "The https page it opens: its page on BizPlug, in a directory or on your own website."
+        },
+        {
+          "key": "picture",
+          "label": "Picture",
+          "required": false,
+          "type": "url",
+          "example": "https://example.com/villa-azul.png",
+          "help": "An https PNG, JPEG or WebP picture: its logo or a screenshot."
+        }
+      ],
+      "collect": [
+        "List only plugins the business made or runs itself, with its own words for each. Never add a plugin the business did not name.",
+        "Use each plugin's own page as its link: its page on BizPlug (https://www.bizplug.ai/plugins/<industry>/<name>), its listing in a directory, or the business's own page about it."
       ]
     }
   ],

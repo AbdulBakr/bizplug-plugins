@@ -54,6 +54,7 @@ import { brand } from "@/lib/brand";
 import { siteConfig, siteOrigins } from "@/lib/seo";
 import { CARD_IMAGE_ORIGINS } from "@/lib/profile-store";
 import { PROGRESS_CSS } from "@/lib/card-progress";
+import { CARD_FONTS, cleanFonts } from "@/lib/card-themes";
 import { LESSON_CSS, LESSON_JS } from "@/lib/widgets/lesson-card";
 import { LAYOUT_PACKAGES, type LayoutPackage } from "@/lib/layouts.generated";
 import { ACTIVITY_RUNTIME_CSS, ACTIVITY_RUNTIME_JS, BUILT_ACTIVITIES, GAME_3D_JS, GAME_KIT_3D_JS, GAME_KIT_JS } from "@/lib/activities.generated";
@@ -80,6 +81,12 @@ const ICONS: Record<string, string> = {
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   bed: '<path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>',
+  // 0.202.0: Our plugins (own-plugins.ts): a plug.
+  // 0.203.0: Plugins on BizPlug (all-plugins.ts): a grid of plugins.
+  // 0.205.0 (event-assistant.ts): the event's WhatsApp assistant, a chat bubble with a handset (our own drawing).
+  waassistant: '<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9.2 8.6c.3-.6.9-.6 1.2 0l.6 1.3c.1.3 0 .6-.2.8l-.5.5c.5 1.1 1.4 2 2.5 2.5l.5-.5c.2-.2.5-.3.8-.2l1.3.6c.6.3.6.9 0 1.2-.7.5-1.6.7-2.5.4-2-.7-3.6-2.3-4.3-4.3-.3-.9-.1-1.8.6-2.3z"/>',
+  allplugins: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/>',
+  plugins: '<path d="M9 2v6M15 2v6"/><path d="M6 8h12v4a6 6 0 0 1-12 0z"/><path d="M12 18v4"/>',
   social: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
   account: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   note: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
@@ -148,10 +155,12 @@ const CSS = String.raw`
 :root{--ink:#0f1320;--fg:#f3f5fb;--muted:#a3aabd;--card:rgba(255,255,255,.05);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.1);--a1:#e8ebf3;--a2:#b9c2d8;--glow:rgba(185,194,216,.12);--bg:#0f1320;--atext:var(--a1)}
 :root[data-theme=light]{--fg:#0f1320;--muted:#5b6275;--card:#f5f7fb;--card2:#eaedf5;--line:rgba(15,19,32,.1);--bg:#ffffff;--atext:color-mix(in srgb,var(--a1) 45%,#0f1320)}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg);color:var(--fg);font:15px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,sans-serif}
+html,body{background:var(--bg);color:var(--fg);font:15px/1.4 var(--ft,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,sans-serif)}
+/* 0.206.0 (cardFonts, applyFonts): --ft is the chosen text font and --fh the chosen heading font; neither is set without a choice. */
+:root[data-fh] :is(h1,h2,h3,h4,.head .t,.lay-ask-id>b,.lay-app-nm>b,.lay-christmas-nm>b,.lay-gallery-nm>b,.lay-academy header>b){font-family:var(--fh)}
 #app{padding:18px;position:relative;overflow:hidden}
 /* 0.169.0 (phoneRoom): full screen on a phone. The card scrolls inside its own body, and its end clears ChatGPT's message box. */
-html.fsroom,html.fsroom body{height:100%}html.fsroom body{overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}html.fsroom #app{padding-bottom:calc(var(--safe-b,0px) + var(--room,150px))}
+html.fsroom,html.fsroom body{height:100%}html.fsroom body{overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}html.fsroom #app{padding-bottom:calc(var(--safe-b,0px) + var(--room,150px));padding-top:calc(18px + var(--room-t,0px))}html.fsroom #app.is-shell{padding-top:var(--room-t,0px)}html.fsroom .fly .sheet{padding-top:calc(18px + var(--room-t,0px))}html.fsroom #busy span{top:calc(14px + var(--room-t,0px))}
 /* 0.193.0 (layoutShell): a layout that draws the frame of every screen sets its own edges. */
 #app.is-shell{padding:0}.is-shell>.dec.top,.is-shell>.dec.bot,.is-shell>.btop,.is-shell .btop .banner{margin:0;width:100%}.shend{padding:0 20px 18px}@media(min-width:1000px){.shend{padding-inline:clamp(24px,5.65vw,104px)}}.shend:empty{display:none}.shend .contact,.shend .cfoot{margin-top:12px}
 #app{z-index:1}#fx{position:fixed;inset:0;pointer-events:none;z-index:0;display:none;overflow:hidden}#fx svg{width:100%;height:100%;display:block}
@@ -253,7 +262,7 @@ html.fsroom,html.fsroom body{height:100%}html.fsroom body{overflow-y:auto;oversc
 [data-style=sport] .btn,[data-style=sport] .primary{border-radius:8px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;font-size:12.5px}
 [data-style=sport] .tile,[data-style=sport] .it{border-radius:10px}
 :root[data-style=terminal],:root[data-theme=light][data-style=terminal]{--fg:color-mix(in srgb,var(--a1) 30%,#e6ffe9);--muted:color-mix(in srgb,var(--a1) 55%,#6b7d70);--card:color-mix(in srgb,var(--a1) 5%,transparent);--card2:color-mix(in srgb,var(--a1) 10%,transparent);--line:color-mix(in srgb,var(--a1) 32%,transparent);--atext:var(--a1);color-scheme:dark}
-[data-style=terminal],[data-style=terminal] body,[data-style=terminal] button,[data-style=terminal] input,[data-style=terminal] textarea,[data-style=terminal] select{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace!important;letter-spacing:.01em}
+[data-style=terminal],[data-style=terminal] body,[data-style=terminal] button,[data-style=terminal] input,[data-style=terminal] textarea,[data-style=terminal] select{font-family:var(--ftt,ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace)!important;letter-spacing:.01em}
 [data-style=terminal] body{text-shadow:0 0 5px color-mix(in srgb,var(--a1) 45%,transparent)}
 [data-style=terminal] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.22) 0,rgba(0,0,0,.22) 1px,transparent 1px,transparent 3px),radial-gradient(130% 100% at 50% 45%,transparent 60%,rgba(0,0,0,.55) 100%)}
 /* While a video plays, nothing is drawn over it and the menu beside it holds still: an overlay across the card, or
@@ -358,7 +367,7 @@ button.mwi{cursor:pointer}button.mwi:hover,button.mwi:focus-visible{background:v
 .sent p{color:var(--muted);font-size:13px}
 .askhint .askdown{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:600;font-size:14px}
 .askhint .arrow{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:999px;color:var(--ink);background:linear-gradient(110deg,var(--a1),var(--a2));animation:askdown 1.4s ease-in-out infinite}
-@keyframes askdown{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@keyframes askdown{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}@keyframes askleft{0%,100%{transform:translateX(0)}50%{transform:translateX(-4px)}}
 @media (prefers-reduced-motion:reduce){.askhint .arrow{animation:none}}
 .note{color:var(--muted);font-size:12px;margin-top:10px}
 label.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6px 0}label.check input{width:auto;min-height:0;margin:2px 0 0;flex:none}
@@ -389,13 +398,6 @@ label.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6p
 .tbl td .link{white-space:normal;overflow-wrap:anywhere;font-size:inherit;letter-spacing:0;text-transform:none}
 .sent ol{padding-left:18px;display:grid;gap:4px;font-size:13px;margin-top:6px}
 .sent strong{color:var(--fg)}
-.pay{margin-top:12px;padding:14px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(135deg,var(--glow),transparent)}
-.pay .amt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.pay .amt b{font-size:22px}
-.pay .amt span{color:var(--muted);font-size:12.5px}
-.pay .tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em;background:#f5b94233;color:#f5b942}
-.pay .actions{margin-top:10px}
-.pay p{color:var(--muted);font-size:12.5px;margin-top:8px}
 .paid{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-weight:700;font-size:13px;background:#2fbf7133;color:#2fbf71}
 .wait{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-weight:700;font-size:13px;background:var(--card);color:var(--muted);border:1px solid var(--line)}
 .actions.sticky{margin-top:12px}
@@ -485,6 +487,7 @@ label.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6p
 .cd.past,.cd.closed{opacity:.3;cursor:default}
 .cd.soldout{opacity:.45;cursor:default;text-decoration:line-through}
 .cal.hc .cd.soldout{opacity:.5;text-decoration:none;background:var(--line);border-color:transparent;color:var(--muted)}.cal.hc .cd.soldout[data-ends]{cursor:pointer;opacity:.75}
+.cal.sd .cd.soldout{opacity:.8;text-decoration:line-through;background:color-mix(in srgb,#dc2626 14%,var(--card));color:color-mix(in srgb,#ef4444 60%,var(--fg))}.cal.sd .cd.soldout small{color:inherit}.cal.sd .cd.unsure{border-style:dashed;border-color:var(--muted)}
 .cd.in,.cal.hc .cd.in{background:var(--glow);border-color:var(--a2)}
 .cd.start,.cd.end{color:var(--ink);background:linear-gradient(110deg,var(--a1),var(--a2));border-color:transparent}
 .cd.start small,.cd.end small{color:var(--ink);opacity:.8}
@@ -558,7 +561,7 @@ label.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6p
 .askgrid.one{grid-template-columns:1fr}.askbox .askgrid.one .q{color:var(--ink);background:linear-gradient(110deg,var(--a1),var(--a2));border-color:transparent;text-align:center}
 .askfb :is([data-ask],[data-ask-own],[data-sprompt],[data-mask],[data-act="askit"],[data-act="askq"],[data-act="task"]):active{scale:.97;filter:brightness(.88)}
 .askfb button{transition:scale .12s,filter .12s}.askfb button.asksent.asksent,.askfb .askbox .askgrid .q.asksent{color:var(--ink);background:linear-gradient(110deg,var(--a1),var(--a2));border-color:transparent;opacity:1;cursor:default;text-align:center;justify-content:center}.askfb .askdone::after{content:" \\2713";color:var(--a2);font-weight:700}.askfb .askgrid.one .askdone::after,.askfb .primary.askdone::after{color:inherit}
-.asknote{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;font-weight:600;text-align:start}.asknote .arrow{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:999px;color:var(--ink);background:linear-gradient(110deg,var(--a1),var(--a2));animation:askdown 1.4s ease-in-out infinite}
+.asknote{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;font-weight:600;text-align:start}.asknote.where{align-items:flex-start;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--a1) 10%,transparent);font-weight:500;line-height:1.4}.asknote.where b{font-weight:700}.asknote.where.left .arrow{animation-name:askleft}.asknote .arrow{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:999px;color:var(--ink);background:linear-gradient(110deg,var(--a1),var(--a2));animation:askdown 1.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.askfb button{transition:none}.asknote .arrow{animation:none}}
 button.tlink{all:unset;cursor:pointer;color:var(--a2);font-weight:600;text-decoration:underline;overflow-wrap:anywhere}
 .drow{display:flex;gap:14px;align-items:center}button.srow{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}button.srow.on{border-color:var(--a2);box-shadow:0 0 0 1px var(--a2) inset}.drow img{flex:none;width:96px;height:96px;object-fit:cover;border-radius:12px}.drow .dtx{flex:1;min-width:0}.drow .pr{color:var(--a2)}
@@ -634,6 +637,46 @@ button.tlink{all:unset;cursor:pointer;color:var(--a2);font-weight:600;text-decor
 .cm .ch{font-size:12px;color:var(--a2);font-weight:650;margin-top:2px}
 :root[data-theme=light] .cm .ch{color:var(--fg)}
 .cm p{font-size:13px;color:var(--muted);margin-top:6px}
+.plg{display:flex;gap:12px;align-items:flex-start}
+.plg .plgp{flex:none;width:56px;height:56px;border-radius:14px;overflow:hidden;background:var(--card2);display:grid;place-items:center;color:var(--atext)}
+/* 0.205.0 (event-assistant.ts): the event's WhatsApp assistant: a green banner across the card, a slim bar on the other screens, and its screen. */
+.wab{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;margin:18px 0 0;padding:14px 16px;border-radius:14px;background:#25d366;color:#062814;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.wab:focus-visible{outline:2px solid var(--a1);outline-offset:2px}
+.wab .wai{flex:none;width:42px;height:42px;border-radius:50%;background:#062814;color:#25d366;display:grid;place-items:center}
+.wab .wai svg,.wabar .wai svg,.wahead .wai svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wab .wat{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
+.wab .wat b{font-size:16px;line-height:1.25}
+.wab .wat span{font-size:13px;line-height:1.35;opacity:.9;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.wab .wago{flex:none;font-weight:700;font-size:13px;padding:8px 12px;border-radius:999px;background:#062814;color:#fff}
+.wabar{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;margin:14px 0 0;padding:7px 12px;border-radius:10px;background:#25d366;color:#062814;font-size:13px;font-weight:600}
+.wabar .wai{display:grid;place-items:center}.wabar .wai svg{width:18px;height:18px}
+.wabar .wago{margin-left:auto;font-weight:700}
+.wascr{display:grid;gap:18px;margin-top:6px}
+.wahead{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#25d366;color:#062814}
+.wahead .wai{flex:none;width:40px;height:40px;border-radius:50%;background:#062814;color:#25d366;display:grid;place-items:center}
+.wahead b{display:block;font-size:17px}.wahead span{font-size:13px;opacity:.9}
+.washots{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+.waphone{flex:none;width:150px;aspect-ratio:9/19;border-radius:22px;padding:7px;background:#111;box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.25);scroll-snap-align:start;overflow:hidden}
+.waphone img{display:block;width:100%;height:100%;object-fit:cover;border-radius:16px;background:#e5ddd5}
+.wachat{display:flex;flex-direction:column;gap:6px;height:100%;border-radius:16px;padding:22px 8px 8px;background:#e5ddd5;font-size:11px;line-height:1.35;color:#111;box-sizing:border-box}
+.wachat .m{max-width:85%;padding:6px 8px;border-radius:8px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.wachat .m.me{align-self:flex-end;background:#d9fdd3}
+.wachat small{align-self:center;font-size:9.5px;color:#555;background:rgba(255,255,255,.7);padding:2px 6px;border-radius:6px}
+.wafeat{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.wafeat li{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:15px;line-height:1.4}
+.wafeat li i{flex:none;width:22px;height:22px;border-radius:50%;background:#25d366;color:#062814;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}
+.wasteps{margin:8px 0 0;padding-left:22px;display:grid;gap:6px;font-size:14.5px;line-height:1.45}
+.wasteps li::marker{color:#25d366;font-weight:800}
+.wajoin{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px 18px;border-radius:12px;background:#25d366;color:#062814;font-weight:800;font-size:16px}
+.wajoin:focus-visible{outline:2px solid var(--a1);outline-offset:2px}
+.wajoin svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:560px){.wascr.wide{grid-template-columns:minmax(150px,170px) 1fr;align-items:start}.wascr.wide .washots{flex-direction:column;overflow:visible;padding:0}.wascr.wide .waphone{width:100%}.wascr.wide .wahead{grid-column:1/-1}}
+.plg .plgp img{width:100%;height:100%;object-fit:cover;display:block}
+.plg .plgp svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.plg .plgb{min-width:0;flex:1}
+.plg .plgk{font-size:11.5px;font-weight:650;color:var(--a2);margin-top:2px}
+:root[data-theme=light] .plg .plgk{color:var(--fg)}
+.apcount{font-size:12px;color:var(--muted);margin:8px 0 0}
 #app .spot{display:flex;box-sizing:border-box;width:100%;gap:12px;align-items:center;text-align:left;margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer}#app .spot:hover,#app .spot:focus-visible{border-color:var(--a2)}#app .spot>span:last-child{min-width:0;flex:1}.spot .dd{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mperks{list-style:none;margin:10px 0 14px;padding:0;display:grid;gap:7px;font-size:13.5px;line-height:1.4}.mperks li{display:flex;gap:8px}.mperks li:before{content:"✓";color:var(--a1);font-weight:700}.mfee{font-size:26px;font-weight:800;margin:2px 0 0}.mfee small{font-size:13px;font-weight:500;color:var(--muted)}
 .nl{padding:16px;border-radius:18px;border:1px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(110deg,var(--a1),var(--a2)) border-box;margin:10px 0 14px}
 .nl b{font-size:16px;display:block}
@@ -773,15 +816,16 @@ const state = { closed: [], plugin: null, options: [], view: "loading", nothing:
   // 0.38.0: the language the customer chose on the card, and whether the menu was already asked for in the host's.
   lang: "", langAsked: false };
 const p = () => state.plugin || {};
-function save() { try { oa() && oa().setWidgetState && oa().setWidgetState({ f: state.f, business: state.business, bizName: state.bizName, lang: state.lang, trip: state.trip || [], ...((state.favs || []).length ? { favs: state.favs } : {}), party: state.party || null, closed: state.closed || [], qlog: state.qlog || [], seen: state.seen || [], noTrail: Boolean(state.noTrail), ...(state.phone ? { phone: state.phone } : {}), ...(state.learn ? { learn: state.learn } : {}) }); } catch (e) {} }
-function load() { const ws = oa() && oa().widgetState; if (ws && ws.learn && ws.learn.done) state.learn = { done: Object.assign({}, ws.learn.done), missed: (ws.learn.missed || []).slice(-60), code: String(ws.learn.code || ""), kept: Boolean(ws.learn.kept), fav: (ws.learn.fav || []).slice(0, 200), begun: (ws.learn.begun || []).slice(0, 500), ...(ws.learn.byMail ? { byMail: true, key: String(ws.learn.key || "") } : {}), ...(ws.learn.mail ? { mail: { email: String(ws.learn.mail.email || ""), at: Number(ws.learn.mail.at) || 0 } } : {}) }; if (ws && ws.phone) state.phone = ws.phone === "asked" ? "asked" : "left"; if (ws && Array.isArray(ws.qlog)) state.qlog = ws.qlog.filter((x) => typeof x === "string").slice(-10); if (ws && Array.isArray(ws.seen)) state.seen = ws.seen.filter((x) => typeof x === "string").slice(-10); if (ws && ws.noTrail) state.noTrail = true; if (ws && ws.f) state.f = Object.assign(state.f, ws.f); if (ws && ws.business) state.business = ws.business; if (ws && ws.bizName) state.bizName = ws.bizName; if (ws && ws.lang) state.lang = ws.lang; if (ws && Array.isArray(ws.favs)) state.favs = ws.favs.filter((x) => typeof x === "string").slice(0, 30); if (ws && Array.isArray(ws.trip)) state.trip = ws.trip.filter((x) => typeof x === "string").slice(0, 30); if (ws && ws.party && typeof ws.party === "object") state.party = { adults: Number(ws.party.adults) || 2, children: Number(ws.party.children) || 0, dogs: Number(ws.party.dogs) || 0 }; if (ws && Array.isArray(ws.closed)) state.closed = ws.closed.filter((x) => typeof x === "string").slice(0, 30); }
+function save() { try { oa() && oa().setWidgetState && oa().setWidgetState({ f: state.f, business: state.business, bizName: state.bizName, lang: state.lang, trip: state.trip || [], ...((state.favs || []).length ? { favs: state.favs } : {}), party: state.party || null, closed: state.closed || [], qlog: state.qlog || [], seen: state.seen || [], noTrail: Boolean(state.noTrail), ...(state.phone ? { phone: state.phone } : {}), ...(state.tap && Date.now() - state.tap.at < TAP_KEPT ? { tap: state.tap } : {}), ...(state.learn ? { learn: state.learn } : {}), ...(bkOn() ? { bk: { picks: state.bk || [], lay: Object.fromEntries(Object.entries(state.lay || {}).filter(([k]) => k.indexOf("note-") !== 0)) } } : {}) }); } catch (e) {} }
+function load() { const ws = oa() && oa().widgetState; if (ws && ws.bk) { state.bk = (ws.bk.picks || []).filter((x) => typeof x === "string").slice(0, 3); state.lay = Object.assign({}, ws.bk.lay); } if (ws && ws.learn && ws.learn.done) state.learn = { done: Object.assign({}, ws.learn.done), missed: (ws.learn.missed || []).slice(-60), code: String(ws.learn.code || ""), kept: Boolean(ws.learn.kept), fav: (ws.learn.fav || []).slice(0, 200), begun: (ws.learn.begun || []).slice(0, 500), ...(ws.learn.byMail ? { byMail: true, key: String(ws.learn.key || "") } : {}), ...(ws.learn.mail ? { mail: { email: String(ws.learn.mail.email || ""), at: Number(ws.learn.mail.at) || 0 } } : {}) }; if (ws && ws.phone) state.phone = ws.phone === "asked" ? "asked" : "left"; if (ws && ws.tap && ws.tap.own && Date.now() - ws.tap.at < TAP_KEPT) state.tapBack = ws.tap; if (ws && Array.isArray(ws.qlog)) state.qlog = ws.qlog.filter((x) => typeof x === "string").slice(-10); if (ws && Array.isArray(ws.seen)) state.seen = ws.seen.filter((x) => typeof x === "string").slice(-10); if (ws && ws.noTrail) state.noTrail = true; if (ws && ws.f) state.f = Object.assign(state.f, ws.f); if (ws && ws.business) state.business = ws.business; if (ws && ws.bizName) state.bizName = ws.bizName; if (ws && ws.lang) state.lang = ws.lang; if (ws && Array.isArray(ws.favs)) state.favs = ws.favs.filter((x) => typeof x === "string").slice(0, 30); if (ws && Array.isArray(ws.trip)) state.trip = ws.trip.filter((x) => typeof x === "string").slice(0, 30); if (ws && ws.party && typeof ws.party === "object") state.party = { adults: Number(ws.party.adults) || 2, children: Number(ws.party.children) || 0, dogs: Number(ws.party.dogs) || 0 }; if (ws && Array.isArray(ws.closed)) state.closed = ws.closed.filter((x) => typeof x === "string").slice(0, 30); }
 const opt = (kind) => state.options.find((o) => o.kind === kind) || null;
 // 0.131.0 (askedNotes): what the customer asked from this card and which items they opened, kept in the card only.
 // The request form lists them and sends them with the request as part of its notes, unless the customer leaves them
 // out. Nothing is sent or stored anywhere before that.
 function logAsk(q) { if (!p().askedNotes || !q) return; const t = String(q).replace(/\s+/g, " ").trim().slice(0, 160); if (!t) return; state.qlog = (state.qlog || []).filter((x) => x !== t).concat(t).slice(-10); save(); }
 function logSeen(n) { if (!p().askedNotes || !n || (state.seen || []).indexOf(n) >= 0) return; state.seen = (state.seen || []).concat(String(n).slice(0, 120)).slice(-10); save(); }
-const trailLines = () => (!p().askedNotes || state.noTrail ? [] : [(state.seen || []).length ? "Looked at: " + state.seen.join("; ") : "", (state.qlog || []).length ? "Asked in the card: " + state.qlog.join(" | ") : ""].filter(Boolean));
+const trailLines = () => (state.noTrail ? [] : bkLines().concat(askedLines()));
+const askedLines = () => (!p().askedNotes ? [] : [(state.seen || []).length ? "Looked at: " + state.seen.join("; ") : "", (state.qlog || []).length ? "Asked in the card: " + state.qlog.join(" | ") : ""].filter(Boolean));
 // The card runs tools itself from version 0.3.0, once it knows which business it is working for.
 const inCard = () => Boolean(p().inCard && oa() && oa().callTool && (p().bound || state.business));
 // Always named when known, also on a business's own plugin (which ignores it): ChatGPT checks a card's calls against the tool list it
@@ -793,6 +837,7 @@ const quick = () => (nav() && p().quick) || {};
 // ---- 0.38.0: card languages (card-languages.ts). The business's data comes translated from the server when a call
 // carries \`language\`; the card's own words are swapped after each draw from UI_LANG (card-ui-languages.ts). ----
 const UI_LANG = __UI_LANG__;
+const PAY = __PAY__;
 const langs = () => p().languages || [];
 // The customer's choice, else the host's language when the card offers it, else English.
 function curLang() {
@@ -892,6 +937,7 @@ function receive(sc) {
     if ((sc.view === "plan" || sc.view === "match") && trip1() && sc[sc.view]) { const d = sc[sc.view]; guestsFrom(d.party); if (d.start) { state.f.start = d.start; state.f.end = d.end; } state.moreHomes = false; if (d.where) setHome(d.where.home ? d.where.home.id : "none"); }
     if (sc.view === "sent" || sc.view === "whatsapp") { months.clear(); ahead = null; }
     if (sc.view === "sent" && trip1()) state.fe = null;
+    if (sc.view === "sent" && bkOn()) bkClear();
     if (sc.view === "forms" && sc.forms) state.formSel = sc.forms.open || "";
     if (sc.view === "slots" && sc.slots) { state.f.date = sc.slots.date; if (sc.slots.service) state.f.what = sc.slots.service.id; }
     // Up to 0.3.0 a new list starts a new order; from 0.4.0 the order is kept while browsing categories.
@@ -961,9 +1007,22 @@ function askSent(b, again) {
   document.querySelectorAll("[data-asknote]").forEach((n) => n.remove());
   const n = document.createElement("div"), full = curMode() === "fullscreen";
   n.className = "asknote"; n.setAttribute("data-asknote", ""); n.setAttribute("role", "status");
-  n.innerHTML = (full ? "" : '<span class="arrow" aria-hidden="true">\u2193</span> ') + "<span>" + esc(tr(full ? "The answer appears in the chat." : "The answer appears in the chat below this card.")) + "</span>";
+  const at = p().askWhere ? askPlace() : null;
+  if (at) { n.classList.add("where"); if (at.side) n.classList.add(at.side); n.innerHTML = '<span class="arrow" aria-hidden="true">' + at.arrow + '</span><span><b>' + esc(tr(at.head)) + "</b> " + esc(tr(at.text)) + "</span>"; }
+  else n.innerHTML = (full ? "" : '<span class="arrow" aria-hidden="true">\u2193</span> ') + "<span>" + esc(tr(full ? "The answer appears in the chat." : "The answer appears in the chat below this card.")) + "</span>";
   (b.closest(".askgrid,.act-asks-grid,.find,.qs,.actions,.act-buttons") || b).after(n);
   setTimeout(() => { b.innerHTML = own; b.disabled = false; b.style.minWidth = b.style.minHeight = ""; b.classList.remove("asksent"); b.classList.add("askdone"); }, left);
+}
+// 0.204.0 (askWhere): the note says where the answer is for this device and this view of the card. On a phone in
+// ChatGPT, full screen shows the answer over the card above the message box (phoneFull), inline below the card. On a
+// computer the card floats at the top of the chat (askOwn asks for it, state.mode says so before ChatGPT does) with the
+// answer below it, or in full screen the chat is on the left. Claude's own layouts are not known, so it gets the chat.
+function askPlace() {
+  const mode = curMode(), full = mode === "fullscreen", chatgpt = Boolean(oa());
+  if (chatgpt && onPhone()) return full ? { arrow: "\u2193", side: "down", head: "On your phone:", text: "the answer shows over this card, just above the message box." } : { arrow: "\u2193", side: "down", head: "On your phone:", text: "scroll down, the answer appears in the chat below this card." };
+  if (full) return chatgpt ? { arrow: "\u2190", side: "left", head: "On your computer:", text: "the answer appears in the chat on the left." } : { arrow: "\u2193", side: "", head: "Sent.", text: "The answer appears in the chat." };
+  if (chatgpt && (mode === "pip" || state.mode === "pip")) return { arrow: "\u2193", side: "down", head: "On your computer:", text: "this card stays at the top of the chat, and the answer appears in the chat below it." };
+  return { arrow: "\u2193", side: "down", head: chatgpt ? "On your computer:" : "Sent.", text: "The answer appears in the chat below this card." };
 }
 function askAgain(app) {
   document.documentElement.classList.toggle("askfb", Boolean(p() && p().askFeedback));
@@ -1022,6 +1081,22 @@ const appOver = () => {
   const a = Number(screen.width) || 0, b = Number(screen.height) || 0, tall = window.innerWidth > window.innerHeight ? Math.min(a, b) : Math.max(a, b);
   return tall > 0 && window.innerHeight / tall > 0.82;
 };
+// 0.210.0 (phoneTop): in ChatGPT's app the full screen starts at the very top of the phone, so the clock, the battery and
+// ChatGPT's row with its round close button lie over the card's own header, which could not be read or tapped there. The
+// card starts below them: the phone's own bar (safeArea, else the usual height), then ChatGPT's row. A frame that is
+// shorter than the screen already starts lower, and gets nothing.
+const TOP_ROW = 46;
+function roomTop(over, top) {
+  if (!over) { state.toEdge = false; return 0; }
+  const a = Number(screen.width) || 0, b = Number(screen.height) || 0, wide = window.innerWidth > window.innerHeight, tall = wide ? Math.min(a, b) : Math.max(a, b);
+  // Kept while full screen lasts: the keyboard makes the frame shorter for a moment.
+  if (tall > 0 && window.innerHeight >= tall - 8) state.toEdge = true;
+  if (!state.toEdge) return 0;
+  if (top >= 90) return Math.round(top); // ChatGPT's row is already counted
+  if (top > 0) return Math.round(top) + TOP_ROW;
+  // Not told: an iPhone's own bar, or 40 for Android, whose bars differ by phone (about 24 to 50).
+  return (wide ? 0 : !/iPhone|iPod/.test(navigator.userAgent || "") ? 40 : tall >= 812 ? 59 : 20) + TOP_ROW;
+}
 function fitRoom() {
   const on = roomOn(), el = document.documentElement;
   const over = on && appOver();
@@ -1029,18 +1104,72 @@ function fitRoom() {
   el.classList.toggle("fsapp", over);
   if (on) el.style.setProperty("--room", over ? "150px" : "16px"); else el.style.removeProperty("--room");
   const ins = (((window.openai || {}).safeArea || {}).insets || {});
+  const top = p().phoneTop ? roomTop(over, Number(ins.top) || 0) : 0;
+  if (top) el.style.setProperty("--room-t", top + "px"); else el.style.removeProperty("--room-t");
   el.style.setProperty("--safe-b", (on && Number(ins.bottom) > 0 ? Math.round(Number(ins.bottom)) : 0) + "px");
 }
 const pageTop = () => (window.scrollY || 0) + (document.body.scrollTop || 0);
 function toTop() { window.scrollTo(0, 0); if (document.body) document.body.scrollTop = 0; }
 const answerWhere = () => tr(inFull() ? "The answer appears in the chat." : "The answer appears in the chat below this card.");
 const askedFull = () => tr("Asked \u2713") + " " + tr("The answer appears in the chat.");
-function phoneFull(tapped) {
+// ---- 0.208.0 (phoneKeep): the tap that opens full screen is not lost, and the customer stays where they were ----
+// The first tap asks ChatGPT for full screen (phoneFull). The card then starts at its top there, and where the host loads
+// it again for full screen it starts on its first screen, so the tap seemed to do nothing. The button that was tapped is
+// remembered before the host is asked, for a few seconds and with the card's saved state: in full screen the card scrolls
+// to it, unless the tap opened another screen (which opens at its top), and a card that was loaded again opens what was
+// tapped. Only what opens a screen or a panel is tapped again (tapAgain): nothing that saves, asks, sends or books.
+const TAP_KEPT = 8000;
+const TAP_KINDS = ["lookup", "homes", "explore", "house", "area", "plan", "match", "agenda", "speakers", "exhibitors", "features", "guides", "pricing"];
+const TAP_SHELL = ["home", "homes", "more", "trip", "panel", "all"];
+const hereKey = () => [screenKey(), state.homePick || "", (state.lay || {}).more || ""].join("|");
+/** A button by its own data attributes, and which of those with the same ones it is. */
+function tapName(b) {
+  const at = Array.from(b.attributes).filter((x) => x.name.indexOf("data-") === 0);
+  if (!at.length || at.some((x) => x.value.length > 200)) return null;
+  const s = "button" + at.map((x) => "[" + x.name + "=" + JSON.stringify(x.value) + "]").join("");
+  try { return { s: s, n: Array.from(document.querySelectorAll(s)).indexOf(b) }; } catch (e) { return null; }
+}
+/** The tapped button, with the home or option before it for when full screen does not draw that button. */
+function tapOf(b) {
+  const own = tapName(b);
+  if (!own) return null;
+  const before = Array.from(document.querySelectorAll('#app button[data-shell^="home:"],#app button[data-open]')).filter((x) => x !== b && b.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_PRECEDING).pop();
+  return { own: own, near: before ? tapName(before) : null, at: Date.now(), here: hereKey(), ...(p().phoneTop && b.dataset.shell === "all" ? { top: true } : {}) };
+}
+const tapFind = (x) => { try { return (x && document.querySelectorAll(x.s)[x.n]) || null; } catch (e) { return null; } };
+function tapAgain(b) {
+  if (b.dataset.shell) return TAP_SHELL.indexOf(b.dataset.shell.split(":")[0]) >= 0;
+  return Boolean(b.dataset.open) && inCard() && TAP_KINDS.indexOf((state.options[Number(b.dataset.open)] || {}).kind) >= 0;
+}
+function tapPlace(t) {
+  // 0.210.0 (phoneTop): See all homes opens the whole list, so it starts at its top.
+  if (t.top) { toTop(); return; }
+  const go = () => { const el = hereKey() === t.here ? tapFind(t.own) || tapFind(t.near) : null; if (el) el.scrollIntoView({ block: "center" }); return pageTop(); };
+  const at = go();
+  // Once more when full screen has settled, unless the customer scrolled meanwhile.
+  setTimeout(() => { if (Math.abs(pageTop() - at) < 2) go(); }, 350);
+}
+/** The card is in full screen now: to the tapped button, or, in a card that was loaded again, the tap itself first. */
+function tapLanded() {
+  if (!state.plugin || !p().phoneKeep || curMode() !== "fullscreen") return;
+  const back = state.tapBack, t = back || (state.tapWait ? state.tap : null);
+  state.tapBack = null; state.tapWait = false;
+  if (!t) return;
+  if (back) {
+    // Taken once: loaded another time, the card does not do it again.
+    state.tap = null; save();
+    const b = hereKey() === back.here ? tapFind(back.own) : null;
+    if (b && tapAgain(b)) b.click();
+  }
+  tapPlace(t);
+}
+function phoneFull(tapped, b) {
   if (!state.plugin || !p().phoneFull || !window.openai || !window.openai.requestDisplayMode || !onPhone()) return;
   if (curMode() === "fullscreen") { phoneMode("fullscreen"); return; }
   if (state.phone === "open" || state.phone === "left" || (state.phone === "asked" && !tapped)) return;
+  if (b && p().phoneKeep) { state.tap = tapOf(b); state.tapWait = Boolean(state.tap); }
   state.phone = "asked"; save();
-  try { const r = window.openai.requestDisplayMode({ mode: "fullscreen" }); if (r && r.then) r.then((x) => { if (x && x.mode === "fullscreen") phoneMode("fullscreen"); }, () => {}); } catch (e) {}
+  try { const r = window.openai.requestDisplayMode({ mode: "fullscreen" }); if (r && r.then) r.then((x) => { if (x && x.mode === "fullscreen") { phoneMode("fullscreen"); tapLanded(); } else state.tapWait = false; }, () => { state.tapWait = false; }); } catch (e) {}
 }
 // What ChatGPT says the card's mode is now: full screen once, then inline again, is the customer closing it.
 function phoneMode(mode) {
@@ -1052,7 +1181,8 @@ function phoneMode(mode) {
 // field keeps its focus.
 document.addEventListener("click", (e) => {
   const b = e.target && e.target.closest && e.target.closest("button");
-  if (b && !b.matches('[data-href],[data-tour],[data-act="fullscreen"]')) phoneFull(true);
+  if (b) { state.tap = null; state.tapWait = false; }
+  if (b && !b.matches('[data-href],[data-tour],[data-act="fullscreen"]')) phoneFull(true, b);
 }, { capture: true, passive: true });
 function askOwn(prompt, b) {
   if (askTwice(prompt)) return;
@@ -1082,6 +1212,8 @@ const fullBar = () => (p().askMore && canMode() && (state.view === "menu" || spl
 const MAIL_PAGE = __MAIL__;
 // ---- 0.31.0: menu layouts (card-layouts.ts). Each package's render(ctx) is a pure function to HTML (layouts/<id>/). ----
 const LAYOUTS = {};
+// 0.206.0: the fonts a card may use, by name (card-themes.ts CARD_FONTS).
+const FONTS = ${JSON.stringify(Object.fromEntries(CARD_FONTS.map((f) => [f.id, f.stack])))};
 __LAYOUTS__
 // ---- 0.122.0: activities (activities.ts, the open-source kit's runtime.js). Each activity's own screen.js is one pure
 // function, wrapped here like a layout; the runtime draws the ready-made screens and handles taps. ----
@@ -1657,6 +1789,31 @@ const topPicture = () => {
   const img = '<img class="banner" src="' + esc(p().banner) + '" alt="' + esc(p().title || "") + '">';
   return p().bannerHome ? '<button class="btop" data-act="front" aria-label="' + esc(tr("Front page")) + '">' + img + "</button>" : '<div class="btop">' + img + "</div>";
 };
+// 0.205.0 (event-assistant.ts): the event's WhatsApp assistant. A green banner across the card below the menu, above the
+// footer, and a slim bar at the end of the other screens; either opens the assistant's screen, whose button opens WhatsApp with the join message.
+const waOf = () => (state.plugin && p().waAssistant && /^https:\/\/wa\.me\//.test(p().waAssistant.link || "") ? p().waAssistant : null);
+const waIcon = () => '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.waassistant + "</svg>";
+function waBar(onMenu) {
+  const w = waOf();
+  if (!w || state.view === "waassistant" || state.view === "loading") return "";
+  const line = (w.offers || []).slice(0, 3).join(" · ") || tr("Continue with the event's assistant on WhatsApp.");
+  if (onMenu) return '<button class="wab" data-waopen><span class="wai">' + waIcon() + '</span><span class="wat"><b>' + esc(tr("Your event assistant on WhatsApp")) + "</b><span>" + esc(line) + '</span></span><span class="wago">' + esc(tr("Open")) + "</span></button>";
+  return '<button class="wabar" data-waopen><span class="wai">' + waIcon() + "</span><span>" + esc(tr("Your event assistant on WhatsApp")) + '</span><span class="wago">\u203a</span></button>';
+}
+function waAssistantView() {
+  const w = waOf();
+  if (!w) return menuView();
+  const o = opt("waassistant");
+  const shots = (w.shots || []).filter((x) => /^https:\/\//.test(x));
+  const chat = '<div class="wachat" role="img" aria-label="' + esc(tr("Example chat")) + '"><small>' + esc(tr("Example chat")) + '</small><div class="m me">Join</div><div class="m">' + esc(tr("Welcome! How can I help with the event?")) + '</div><div class="m me">' + esc(tr("Hi!")) + "</div></div>";
+  const phones = '<div class="washots">' + (shots.length ? shots.map((x) => '<div class="waphone"><img src="' + esc(x) + '" alt="' + esc(tr("Screenshot of the assistant")) + '" loading="lazy" data-soc-img></div>').join("") : '<div class="waphone">' + chat + "</div>") + "</div>";
+  const feats = (w.offers || []).length ? '<ul class="wafeat">' + w.offers.map((x) => '<li><i aria-hidden="true">\u2713</i><span>' + esc(x) + "</span></li>").join("") + "</ul>" : '<p class="about">' + esc(tr("Continue with the event's assistant on WhatsApp.")) + "</p>";
+  const name = p().businessName || p().title || "";
+  return top(o ? o.title : tr("WhatsApp assistant")) +
+    '<div class="wascr' + (window.innerWidth >= 560 ? " wide" : "") + '"><div class="wahead"><span class="wai">' + waIcon() + "</span><div><b>" + esc(tr("Your event assistant on WhatsApp")) + "</b><span>" + esc(name) + "</span></div></div>" + phones +
+    '<div>' + feats + '<div class="qlabel" style="margin-top:18px">' + esc(tr("How to start")) + '</div><ol class="wasteps">' + ((w.steps || []).length ? w.steps.map((x) => "<li>" + esc(x) + "</li>").join("") : "<li>" + esc(tr("Tap the button and send the message.")) + "</li>") + "</ol>" + '<div class="actions" style="margin-top:16px"><button class="wajoin" data-href="' + esc(w.link) + '">' + waIcon() + esc(tr("Open WhatsApp")) + "</button></div>" +
+    '<div class="note">' + esc(tr("WhatsApp opens with the message that joins the assistant. Nothing is sent until you press send.")) + "</div></div></div>" + links("waassistant");
+}
 // The front page: the activity the card opens on, as the customer left it (kept stories stay), else the menu. A card that
 // opened on another answer has no activity yet, so it asks for the menu, which brings it.
 function goFront() {
@@ -1706,7 +1863,7 @@ function contactBar() {
     (c.email ? '<button class="btn" data-href="' + esc(c.email) + '">' + icon("mail") + "Email</button>" : "") + "</div>";
 }
 // ---- 0.31.0: the business's menu layout (card-layouts.ts, layouts/<id>/) ----
-const LAYOUT_SHORT = { learn: "Learn", question: "Ask", status: "Status", members: "Members", contact: "Contact", membership: "Join", committees: "Committees", news: "News", social: "Social", agenda: "Agenda", speakers: "Speakers", exhibitors: "Exhibitors", features: "Features", pricing: "Pricing", guides: "Help", support: "Support", enquiry: "Enquire", tickets: "Tickets", myreg: "My ticket", survey: "Survey", meet: "Who to meet", meeting: "Meetings", mycal: "My calendar", tour: "Tour", daypass: "Day pass", account: "Account" };
+const LAYOUT_SHORT = { learn: "Learn", question: "Ask", status: "Status", members: "Members", contact: "Contact", membership: "Join", committees: "Committees", news: "News", social: "Social", plugins: "Plugins", allplugins: "Plugins", waassistant: "WhatsApp", agenda: "Agenda", speakers: "Speakers", exhibitors: "Exhibitors", features: "Features", pricing: "Pricing", guides: "Help", support: "Support", enquiry: "Enquire", tickets: "Tickets", myreg: "My ticket", survey: "Survey", meet: "Who to meet", meeting: "Meetings", mycal: "My calendar", tour: "Tour", daypass: "Day pass", account: "Account" };
 // A short label for tabs, round buttons and chapters.
 function shortOf(o) {
   if (o.short) return o.short;
@@ -1743,8 +1900,80 @@ function layoutCtx() {
     shell: shellOn() ? shellCtx() : null,
     // 0.196.0 (layoutLessons): the courses and how far this learner is, for a layout that draws them itself.
     lessons: lnLay() ? lnCtx() : null,
+    // 0.211.0 (layoutBook): what can be booked, the business's lists and the customer's short list.
+    book: bkOn() ? bkCtx() : null,
   };
 }
+// ---- 0.211.0 (layoutBook): a layout that draws what can be booked and the business's own lists (layout.json "book") ----
+// The layout only draws: a tap goes through data-book. The look-up, the request form, Check before sending and Send stay
+// the card's own. The short list (state.bk) and the notes (state.lay "note-<Label>") are lines the form shows before
+// anything is sent, and the customer can leave them out.
+const BK_MAX = 3;
+const bkOn = () => Boolean(state.plugin && p().layoutBook && p().book && p().bound && activeLayout() && LAYOUTS[activeLayout()].book);
+const bkFind = (id) => (p().book.items || []).concat(...(p().book.lists || []).map((l) => l.rows)).find((x) => x.id === id) || null;
+const bkPicks = () => (state.bk || []).filter(bkFind);
+const bkNotes = () => Object.keys(state.lay || {}).filter((k) => k.indexOf("note-") === 0 && String(state.lay[k]).trim());
+function bkLines() {
+  if (!bkOn()) return [];
+  const on = state.pick || {}, picks = bkPicks().filter((id) => id !== on.id).map((id) => bkFind(id).name);
+  return (picks.length ? ["Picked in the card: " + picks.join("; ")] : []).concat(bkNotes().map((k) => k.slice(5) + ": " + String(state.lay[k]).replace(/\s+/g, " ").trim().slice(0, 300)));
+}
+function bkCtx() {
+  const b = p().book, picks = bkPicks(), d = new Date(), names = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+  const mark = (x) => Object.assign({}, x, { picked: picks.indexOf(x.id) >= 0 });
+  const days = Array.from({ length: 14 }, (_, i) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i), date = x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); return { date: date, label: x.toLocaleDateString(curLang(), { weekday: "short", day: "numeric", month: "short" }), open: Boolean(b.hours[names[x.getDay()]]) }; });
+  return { items: b.items.map(mark), lists: b.lists.map((l) => Object.assign({}, l, { rows: l.rows.map(mark) })), currency: b.currency, hours: b.hours, today: days[0].date, days: days, picks: picks, max: BK_MAX, full: Boolean(state.bkFull), times: state.bkTimes ? Object.assign({}, state.bkTimes) : null };
+}
+let bkNo = 0;
+function bkLook(id, date) {
+  const l = opt("lookup"), x = bkFind(id);
+  if (!x) return;
+  const q = "What times are open for " + x.name + (date ? " on " + date : "") + "?";
+  if (!inCard() || !l || !l.tool) { ask(q); return; }
+  const no = ++bkNo, set = (o) => { state.bkTimes = Object.assign({ item: id, date: date, times: [], busy: false, error: "" }, o); render(); };
+  let answered = false;
+  set({ busy: true });
+  callFirst(l.tool, withLang(Object.assign({}, biz(), clean({ service: id, date: date })))).then((raw) => {
+    answered = true;
+    if (no !== bkNo) return;
+    const sc = pickStructured(raw), s = sc && sc.slots;
+    if (!s) throw new Error("That did not work.");
+    // The card's own result, so the same one sent on by the host does not open the slots screen.
+    try { state.ownOut = JSON.stringify(sc); } catch (e) {}
+    set({ date: s.date, times: s.times || [] });
+  }).catch((e) => {
+    if (!(e && e.toolResult)) crashReport(answered ? "error" : "call", e, { tool: l.tool });
+    if (no === bkNo) set({ error: (p().restricted || []).indexOf(l.tool) >= 0 ? "This part needs you to sign in first." : (e && e.message) || "That did not work." });
+  });
+}
+function bkHandlers(on) {
+  if (!bkOn()) return;
+  on("[data-book]", (b) => {
+    const s = b.dataset.book || "", at = s.indexOf(":"), act = at < 0 ? s : s.slice(0, at), arg = at < 0 ? "" : s.slice(at + 1), a = arg.split("@");
+    state.bkFull = false;
+    if (act === "pick") {
+      const l = bkPicks(), i = l.indexOf(arg);
+      if (i >= 0) l.splice(i, 1); else if (l.length < BK_MAX && bkFind(arg)) l.push(arg); else state.bkFull = true;
+      state.bk = l; state.noTrail = false; save(); render(); return;
+    }
+    if (act === "clear") { bkClear(); save(); render(); return; }
+    if (act === "row") {
+      const k = arg.indexOf(":"), l = (p().book.lists || []).find((x) => x.key === arg.slice(0, k)), x = bkFind(arg.slice(k + 1));
+      if (l && x) run(l.tool, { id: x.id }, "Tell me more about " + x.name + ".");
+      return;
+    }
+    const x = (p().book.items || []).find((i) => i.id === a[0]);
+    if (!x) return;
+    // 0.93.0 (formSlots): an item with a form of the business's own opens that form.
+    const fk = (p().customForms || []).find((f) => f.usedFor === "service" && f.usedForId === x.id);
+    if (fk && inCard() && cform(fk.key)) { state.cf = fk.key; state.rf = state.open; state.view = "cform"; state.error = ""; render(); return; }
+    if (act === "times") bkLook(x.id, a[1] || "");
+    else if (act === "time" && a[2]) { state.pick = { type: "appt", id: x.id, name: x.name, date: a[1], time: a[2] }; state.view = "request"; state.error = ""; state.noTrail = false; render(); if (p().phoneTop) toTop(); }
+  });
+  // A note is typed without drawing the card again, so the box keeps its focus.
+  app.querySelectorAll("[data-lay-note]").forEach((n) => n.addEventListener("input", () => { layUi()["note-" + n.dataset.layNote] = n.value; state.noTrail = false; }));
+}
+function bkClear() { state.bk = []; state.bkFull = false; bkNotes().forEach((k) => delete state.lay[k]); }
 // What a layout returns is drawn without scripts, frames, forms or inline event handlers.
 function cleanHtml(html) {
   const t = document.createElement("template");
@@ -1920,7 +2149,7 @@ function shellHandlers(on) {
     }
     if (act === "undate") { const q = stayQ(); q.start = ""; q.end = ""; state.sqKeep = ""; state.f.start = ""; state.f.end = ""; state.error = ""; save(); render(); return; }
     if (act === "search") { delete ui.panel; if (datesOk() && !pricedStay()) { runStay(); return; } if (!datesOk()) { ui.panel = "dates"; if (!stayNow()) { runStay(); return; } } render(); return; }
-    if (act === "all") { ui.all = "1"; if (canMode() && curMode() !== "fullscreen") { displayMode("fullscreen"); state.full = true; setTimeout(render, 250); } render(); return; }
+    if (act === "all") { ui.all = "1"; if (canMode() && curMode() !== "fullscreen") { displayMode("fullscreen"); state.full = true; setTimeout(render, 250); } render(); if (p().phoneTop) toTop(); return; }
     if (act === "exit") { delete ui.all; displayMode("inline"); state.full = false; setTimeout(render, 250); return; }
     delete ui.panel; delete ui.photo; delete ui.more;
     if (act === "home") { state.homePick = arg; if (homeOf(arg)) { setHome(arg); save(); } go(stayNow() ? "availability" : "menu"); if (inCard() && datesOk() && !pricedStay() && !state.busy) { runStay(); toTop(); return; } }
@@ -2245,10 +2474,10 @@ function aheadMonth(month) {
   // No home for the party: what to say about that is the server's.
   if (!fit.length) return null;
   const at = dayDiff(d.from, month + "-01"), n = dayDiff(month + "-01", monthBy(month, 1) + "-01");
-  const homes = fit.map((h) => ({ id: h.id, name: h.name, free: h.free.slice(at, at + n).map((x) => (x < 0 ? null : d.prices[x])) }));
+  const homes = fit.map((h) => ({ id: h.id, name: h.name, unsure: h.unsure, free: h.free.slice(at, at + n).map((x) => (x < 0 ? null : d.prices[x])) }));
   const days = Array.from({ length: n }, (_, i) => {
     const date = month + "-" + String(i + 1).padStart(2, "0"), own = homes.filter((h) => h.free[i] !== null)[0];
-    return { date: date, state: date < today ? "past" : own ? "open" : "soldout", from: own && date >= today && !d.pricesByHome ? own.free[i] : null };
+    return Object.assign({ date: date, state: date < today ? "past" : own ? "open" : "soldout", from: own && date >= today && !d.pricesByHome ? own.free[i] : null }, own && !homes.some((h) => h.free[i] !== null && !h.unsure) ? { unsure: true } : {});
   });
   const query = Object.assign({}, s.query, { start: "", end: "", nights: 0, month: month, adults: q.adults, children: q.children, rooms: q.rooms }, trip1() ? { dogs: q.dogs } : {});
   const stay = Object.assign({}, s, { query: query, problem: null, rooms: [], soldOut: [], tooSmall: d.homes.filter((h) => fit.indexOf(h) < 0).map((h) => h.name), noDogs: [], homes: homes, pricesByHome: d.pricesByHome,
@@ -2391,35 +2620,58 @@ function homeDays(s, id) {
     const own = id ? list[0] : null, free = open(own, i) && d.state !== "past" && d.state !== "closed";
     const ends = Boolean(q.start && !q.end && d.date > q.start) && (list.length ? list : [null]).some((h) => days.every((x, j) => j >= i || x.date < q.start || open(h, j)));
     if (d.state === "wait") return { date: d.date, state: "wait", from: "", ends: false };
-    return { date: d.date, state: d.state === "past" || d.state === "closed" ? d.state : free ? "open" : "soldout", from: free ? (own ? own.free[i] : d.from) : "", ends };
+    return { date: d.date, state: d.state === "past" || d.state === "closed" ? d.state : free ? "open" : "soldout", from: free ? (own ? own.free[i] : d.from) : "", ends, unsure: Boolean(p().syncedDates && free && (own ? own.unsure : d.unsure)) };
   });
 }
 function homeGrid(s, id) {
   const q = stayQ(), cal = s.calendar || {}, days = homeDays(s, id), first = days.length ? new Date(days[0].date + "T00:00:00Z").getUTCDay() : 0;
   const nav = (m, sign, label) => '<button class="calnav" data-smonth="' + esc(m || "") + '" data-shome="' + esc(id) + '"' + (m ? "" : " disabled") + ' aria-label="' + label + '">' + sign + "</button>";
-  return '<div class="calhd">' + nav(cal.prev, "‹", "Previous month") + "<b>" + esc(monthName(cal.month)) + "</b>" + nav(cal.next, "›", "Next month") + '</div><div class="cal hc">' +
+  return '<div class="calhd">' + nav(cal.prev, "‹", "Previous month") + "<b>" + esc(monthName(cal.month)) + "</b>" + nav(cal.next, "›", "Next month") + '</div><div class="cal hc' + (p().syncedDates ? " sd" : "") + '">' +
     DOW.map((d) => '<span class="dw">' + d + "</span>").join("") + Array.from({ length: first }, () => '<span class="cd blank"></span>').join("") +
     days.map((d) => {
-      const cls = ["cd", d.state, d.date === q.start ? "start" : "", d.date === q.end ? "end" : "", q.start && q.end && d.date > q.start && d.date < q.end ? "in" : ""].join(" ");
+      const cls = ["cd", d.state, d.date === q.start ? "start" : "", d.date === q.end ? "end" : "", q.start && q.end && d.date > q.start && d.date < q.end ? "in" : "", d.unsure ? "unsure" : ""].join(" ");
       return '<button class="' + cls + '" data-sday="' + esc(d.date) + '" data-shome="' + esc(id) + '"' + (d.ends ? ' data-ends="1"' : "") + (d.state === "open" || d.ends ? "" : " disabled") + "><b>" + Number(d.date.slice(8)) + "</b>" + (d.state === "open" && d.from ? "<small>" + esc(String(d.from).replace(/\.00$/, "")) + "</small>" : d.state === "soldout" ? "<small>Full</small>" : "") + "</button>";
-    }).join("") + "</div>";
+    }).join("") + "</div>" + (days.some((d) => d.unsure) ? '<div class="note">' + unsureText(s) + "</div>" : "");
+}
+// 0.207.0 (syncedDates): what to do about nights that are free by dates that were not read for a while.
+const unsureText = (s) => (s.book === "site" ? "Dates with a dashed border are not confirmed. Check them on the booking site before you book." : "Dates with a dashed border are not confirmed. Check them with the business before you book.");
+const TAKEN = "This property is unavailable for some of your selected dates. Please choose another date range.";
+/** Book online looks once more whether the home is still free; when that cannot be told in a few seconds, the booking site says. */
+async function openSite(b) {
+  const id = b.dataset.recheck, href = b.dataset.href, lookup = opt("lookup"), av = state.data.availability, q = ((av || {}).stay || {}).query, view = state.view, home = state.homePick;
+  if (!p().syncedDates || !inCard() || !lookup || !q || !q.start || !q.end) { openLink(href); return; }
+  if (state.siteBusy) return;
+  state.siteBusy = true; b.disabled = true;
+  let sc = null;
+  try {
+    const call = callFirst(lookup.tool, withLang(Object.assign({}, biz(), stayCallArgs(stayQ()))));
+    call.catch(() => {});
+    sc = pickStructured(await Promise.race([call, new Promise((ok) => setTimeout(() => ok(null), 4000))]));
+  } catch (e) { sc = null; }
+  state.siteBusy = false; b.disabled = false;
+  // The customer changed the dates or went elsewhere meanwhile.
+  if (state.data.availability !== av || state.view !== view || state.homePick !== home) return;
+  const now = sc && sc.availability && sc.availability.stay;
+  if (!now || (now.rooms || []).some((r) => r.id === id)) { openLink(href); return; }
+  state.data.availability = sc.availability; months.clear(); ahead = null;
+  state.error = TAKEN; render();
+  const said = app.querySelector(".err"); if (said && said.scrollIntoView) said.scrollIntoView({ block: "center" });
 }
 // 0.176.0 (steadyStay): the line that says the screen is checking keeps its place when it is empty, so nothing below moves.
 const stayStatus = (t) => (p().steadyStay ? '<div class="note stst" role="status">' + (state.busy ? t : "") + "</div>" : state.busy ? '<div class="note">' + t + "</div>" : "");
 // The button that books or requests a home or room, by how the business takes its bookings.
 function roomButton(s, r) {
   const request = opt("request");
-  const label = s.book === "pay" || s.payHere ? "Book & pay " + r.total : s.book === "whatsapp" ? "Book on WhatsApp" : s.book === "site" ? "Book online" : (request ? request.title : "Request the booking");
+  const label = PAY && PAY.here(s) ? PAY.button(r.total) : s.book === "whatsapp" ? "Book on WhatsApp" : s.book === "site" ? "Book online" : (request ? request.title : "Request the booking");
   // 0.105.0: the business's own booking site, opened for this home and these dates; nothing is sent from the card.
-  return s.book === "site" ? (r.bookUrl ? '<button class="btn go" data-href="' + esc(addonHref(r)) + '">' + esc(label) + "</button>" : "")
+  return s.book === "site" ? (r.bookUrl ? '<button class="btn go"' + (p().syncedDates ? ' data-recheck="' + esc(r.id) + '"' : "") + ' data-href="' + esc(addonHref(r)) + '">' + esc(label) + "</button>" : "")
     : s.book === "request" ? '<button class="btn go" data-pick-stay="' + esc(r.id) + '" data-name="' + esc(r.name) + '" data-total="' + esc(r.total) + '">' + esc(label) + "</button>"
     : '<button class="' + (s.book === "whatsapp" ? "btn wa" : "btn go") + '" data-book-room="' + esc(r.id) + '" data-name="' + esc(r.name) + '"' + (state.busy ? " disabled" : "") + ">" + (s.book === "whatsapp" ? icon("whatsapp") : "") + esc(label) + "</button>";
 }
 // What the booking button does, the check-in times and the cancellation line, under the homes or rooms.
 function stayPolicies(s, sp, homes, hc) {
   const pol = s.policies || {};
-  const how = s.book === "pay" ? "Book & pay opens " + (s.checkout ? s.checkout.label : "the hotel") + "'s secure page; the " + (homes && hc ? "dates are" : "room is") + " held for 30 minutes while you pay. Card details are never entered here."
-    : s.payHere ? "Book & pay asks for your name and email, then opens a secure Stripe page. The dates are held for 30 minutes while you pay."
+  const how = PAY && PAY.here(s) ? PAY.how(s, homes && hc)
     : s.book === "site" ? "Book online opens " + (p().businessName || "the business") + "'s own booking site with your dates" + ((s.rooms || []).some((r) => r.bookAddons) ? " and the add-ons you chose" : "") + ". You book and pay there; the price on that site is the price, and nothing is booked or paid here."
     : s.book === "whatsapp" ? (sp === "nights" && !s.chat && !s.rooms.some((r) => r.per) ? "Book on WhatsApp opens the hotel's concierge with your visit code; nothing is booked until you pay there." : "Book on WhatsApp opens a chat with " + (p().businessName || "the business") + "; nothing is booked or paid until it is confirmed there.")
     : (sp === "nights" && !homes ? "The hotel" : (p().businessName || "The business")) + " confirms your request by email; nothing is held or charged here." + (sp !== "nights" ? " Prices can differ by day." : "");
@@ -2433,7 +2685,7 @@ function stayScreen() {
   const sp = s.span || "nights", w = stayWords(sp);
   const homes = Boolean(p().homeWords), hc = homeCal(s);
   const intro = '<div class="sum"><div><b>' + esc(w.title) + "</b><span>" + (pol.ratePlan ? esc(pol.ratePlan) + " · " : "") + esc(pol.tax || "") +
-    (s.checkout && s.checkout.testMode ? '<span class="testtag">' + esc(s.checkout.label) + " TEST</span>" : "") + "</span></div></div>";
+    (PAY ? PAY.test(s) : "") + "</span></div></div>";
   // Calendar: the first tap is check-in, the next one after it check-out.
   const first = cal.days.length ? new Date(cal.days[0].date + "T00:00:00Z").getUTCDay() : 0;
   const cells = DOW.map((d) => '<span class="dw">' + d + "</span>").join("") + Array.from({ length: first }, () => '<span class="cd blank"></span>').join("") +
@@ -2475,7 +2727,7 @@ function stayScreen() {
       // sleeps and what it offers, so those chips go. Drawn from the same listing (homeList): the look-up's answer has no
       // amenities. A stay's extra (r.per) keeps its line of text.
       const parts = homes && p().ratesDetails && !r.per;
-      const chips = [r.view ? r.view + " view" : "", r.bed, r.max && !parts ? "Up to " + r.max + " people" : ""].filter(Boolean).map((c) => '<span class="chip">' + esc(c) + "</span>").join("") +
+      const chips = [p().syncedDates && r.unsure ? "Dates not confirmed" : "", r.view ? r.view + " view" : "", r.bed, r.max && !parts ? "Up to " + r.max + " people" : ""].filter(Boolean).map((c) => '<span class="chip">' + esc(c) + "</span>").join("") +
         (r.left != null && r.left <= 3 && !hc ? '<span class="chip left">Only ' + r.left + " left</span>" : "") + (parts ? [] : r.amenities || []).map((c) => '<span class="chip">' + esc(c) + "</span>").join("");
       const nights = w.breakdown && r.nightly && r.nightly.length > 1 ? "<details" + (focus ? " open" : "") + "><summary>" + esc(w.breakdown) + "</summary>" + r.nightly.map((n) => "<div><span>" + esc(shortDay(n.date)) + "</span><span>" + esc(n.rate) + "</span></div>").join("") + "</details>" : "";
       // 0.150.0 (homeCalendars): the home's own month, at its own prices, open on the first home; a booking that could
@@ -2494,8 +2746,10 @@ function stayScreen() {
   const concierge = s.concierge ? '<div class="actions" style="margin-top:12px"><button class="btn wa" data-href="' + esc(s.concierge) + '">' + icon("whatsapp") + "Questions? Chat with the concierge</button></div>" : "";
   // 0.121.0: the home chosen in All property listings, named above the calendar.
   const picked = (p().homeList || []).filter((h) => h.id === state.homePick)[0];
+  const lost = Boolean(p().syncedDates && hc && asked && !s.problem && !s.dogsTaken && !s.rooms.length && (s.soldOut || []).length && (picked ? s.soldOut.indexOf(picked.name) >= 0 : (p().homeList || []).length === 1));
+  if (lost) rooms = state.error === TAKEN ? "" : '<div class="empty">' + TAKEN + "</div>";
   const missed = hc && listed && picked && !focus && !s.rooms.some((r) => r.id === picked.id);
-  const chosen = missed ? '<div class="note">' + esc(fill("{home} is not free on every night you chose.", { home: picked.name })) + "</div>"
+  const chosen = missed ? '<div class="note">' + esc(p().syncedDates ? TAKEN : fill("{home} is not free on every night you chose.", { home: picked.name })) + "</div>"
     : picked && !focus && !(hc && asked) ? '<div class="note">Choose your dates for <b>' + esc(picked.name) + "</b>.</div>" : "";
   if (hc) {
     const top1 = state.error && shown.some((r) => r.id === state.bookTry) && listed ? "" : errLine();
@@ -2665,10 +2919,7 @@ function statusView() {
   const s = state.data.status || {};
   const body = s.missing ? '<div class="sum"><div><b>' + esc(s.ref || "No reference") + "</b><span>" + (trip1() && s.ref && s.ref === state.sentRef ? "Your request was sent. No status is published for it yet. The business replies to requests by email." : "No status is published for this reference. The business replies to requests by email.") + "</span></div></div>"
     : '<div class="sum"><div><b>' + esc(s.status) + "</b><span>" + esc(s.ref) + (s.updated ? " · updated " + esc(s.updated) : "") + "</span></div></div>" + (s.note ? '<div class="note">' + esc(s.note) + "</div>" : "");
-  // 0.13.0: a payment's state, from the provider via the status tool.
-  const pay = s.pay ? '<div style="margin:4px 0 6px">' + (s.pay.paid ? '<span class="paid">\u2713 Paid ' + esc(s.pay.total) + "</span>" : s.pay.waiting ? '<span class="wait">Waiting for payment</span>' : '<span class="wait">Not paid</span>') + "</div>" : "";
-  if (s.pay && s.pay.waiting) state.payRef = s.ref;
-  const again = s.pay && s.pay.waiting ? '<button class="btn" data-act="paid">Check again</button>' : "";
+  const pay = PAY ? PAY.state(s) : "", again = PAY ? PAY.again(s) : "";
   return top("Status") + pay + body + '<div class="actions" style="margin-top:12px">' + again + '<button class="btn" data-act="status">Check another</button></div>' + links("status");
 }
 function linkButtons(list) {
@@ -2905,6 +3156,45 @@ function committeesView() {
     (join ? '<div class="actions" style="margin-top:14px"><button class="primary" data-ask="' + esc("I'd like to join a committee of " + (d.business || "the chamber") + ".") + '">Ask about joining a committee</button></div>' : "") +
     '<div class="note">These are the committees ' + esc(d.business || "the business") + " publishes. Who may join each one is up to " + esc(d.business || "the business") + ".</div>" + links("committees");
 }
+// 0.202.0 (own-plugins.ts): the business's other plugins, as it listed them. Each opens on its own page (data-href,
+// https only); a picture comes through BizPlug's own picture route (cardPicture) and is dropped if it does not load.
+function pluginsView() {
+  const d = state.data.plugins || { items: [] };
+  const o = opt("plugins");
+  const list = (d.items || []).map((x) =>
+    '<div class="cm plg"><span class="plgp" aria-hidden="true">' + (x.picture ? '<img src="' + esc(x.picture) + '" alt="" loading="lazy" data-soc-img>' : icon("plugins")) + '</span><div class="plgb"><b>' + esc(x.name) + "</b>" + (x.about ? "<p>" + esc(x.about) + "</p>" : "") +
+    (/^https:\/\//.test(x.url || "") ? '<div class="actions" style="margin-top:10px"><button class="btn go" data-href="' + esc(x.url) + '">Open it</button></div>' : "") + "</div></div>").join("");
+  return top(o ? o.title : "Our plugins") + '<div class="list" style="margin-top:10px">' + list + "</div>" + errLine() +
+    '<div class="note">These are the plugins the business lists as its own. Each opens on its own page.</div>' + links("plugins");
+}
+// 0.203.0 (all-plugins.ts): the plugins of the businesses listed in BizPlug's business directory. Every one comes with the
+// result; the search and the industry chips narrow them here, AP_PAGE at a time (apApply hides the rest without drawing
+// again, so the search box keeps its place). Each opens its page on BizPlug (data-href); a logo comes through cardPicture.
+const AP_PAGE = 12;
+function allPluginsView() {
+  const d = state.data.allplugins || { items: [], industries: [] };
+  const o = opt("allplugins");
+  const ind = state.apInd || "";
+  const chips = (d.industries || []).length > 1 ? '<div class="qs" style="margin:8px 0 2px">' + chip("All", "data-apind", "", !ind) + d.industries.map((n) => chip(esc(n), "data-apind", n, ind === n)).join("") + "</div>" : "";
+  const list = (d.items || []).map((x, i) =>
+    '<div class="cm plg" data-api="' + i + '" data-aptext="' + esc((x.name + " " + x.industry + " " + (x.about || "")).toLowerCase()) + '" data-apin="' + esc(x.industry) + '"><span class="plgp" aria-hidden="true">' + (x.picture ? '<img src="' + esc(x.picture) + '" alt="" loading="lazy" data-soc-img>' : icon("plugins")) + '</span><div class="plgb"><b>' + esc(x.name) + '</b><div class="plgk">' + esc(x.industry) + "</div>" + (x.about ? '<p class="clamp" style="-webkit-line-clamp:2">' + esc(x.about) + "</p>" : "") +
+    (/^https:\/\//.test(x.url || "") ? '<div class="actions" style="margin-top:10px"><button class="btn go" data-href="' + esc(x.url) + '">Open it</button></div>' : "") + "</div></div>").join("");
+  return top(o ? o.title : "Plugins on BizPlug") +
+    '<div class="find"><input type="search" data-apq autocomplete="off" value="' + esc(state.apq || "") + '" placeholder="Search by name or what it does" aria-label="Search by name or what it does"></div>' + chips +
+    '<p class="apcount" data-apcount></p><div class="list" style="margin-top:6px">' + list + '</div><div class="actions" style="margin-top:12px"><button class="btn" data-apmore>Show more</button></div>' + errLine() +
+    '<div class="note">These are the businesses listed in BizPlug&rsquo;s business directory. Each opens on its own page on BizPlug.</div>' + links("allplugins");
+}
+function apApply(app) {
+  const words = String(state.apq || "").toLowerCase().split(/\s+/).filter(Boolean), ind = state.apInd || "";
+  const cards = Array.from(app.querySelectorAll("[data-api]"));
+  const hits = cards.filter((c) => (!ind || c.dataset.apin === ind) && words.every((w) => (c.dataset.aptext || "").includes(w)));
+  const n = state.apN || AP_PAGE;
+  cards.forEach((c) => { c.hidden = true; });
+  hits.slice(0, n).forEach((c) => { c.hidden = false; });
+  const more = app.querySelector("[data-apmore]"), count = app.querySelector("[data-apcount]");
+  if (more) more.hidden = hits.length <= n;
+  if (count) count.textContent = hits.length ? tr("Showing {n} of {total}").split("{n}").join(String(Math.min(n, hits.length))).split("{total}").join(String(hits.length)) : tr("No plugin matches. Try other words or All.");
+}
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function newsView() {
   const d = state.data.news || { items: [] };
@@ -3088,7 +3378,7 @@ function memberMessagesView() {
 
 // ---- Direct offers (version 0.47.0, vrp.ts) ----
 // The host's own website signed this offer and the server checked it. The card shows only what the offer says and
-// books nothing: Book & pay opens the host's signed booking link, where the guest confirms and pays on the host's site.
+// books nothing: its button opens the host's signed booking link, where the guest confirms on the host's site.
 // An offer is valid for at most 15 minutes; after that the card asks for a new one instead of offering the link.
 const offerOpt = () => state.options.findIndex((o) => o.kind === "directoffer");
 const otherDates = () => { const i = offerOpt(); return i >= 0 ? '<button class="btn" data-open="' + i + '">Check other dates</button>' : ""; };
@@ -3118,7 +3408,7 @@ function directOfferView() {
   const refund = rules.refund ? '<ul style="margin:0;padding-left:18px">' + rules.refund.map((r) => "<li>" + esc(r) + "</li>").join("") + "</ul>" : "<p>Not stated in the offer.</p>";
   const book = expired
     ? '<button class="primary" data-act="oagain">Check the price again</button>'
-    : '<button class="primary" data-href="' + esc(d.bookingUrl) + '">Book &amp; pay on ' + site + "</button>";
+    : '<button class="primary" data-href="' + esc(d.bookingUrl) + '">' + (PAY ? PAY.word : "Book") + " on " + site + "</button>";
   return head +
     '<div class="sent"><b>' + esc(d.total) + "</b><p>Total for " + esc(String(d.nights)) + (d.nights === 1 ? " night" : " nights") + ", " + esc(String(d.guests)) + (d.guests === 1 ? " guest" : " guests") + "</p>" +
       (d.noAddOnFees ? '<p class="note">No booking, service or cleaning fees on top, as the host states.</p>' : "") + "</div>" +
@@ -3149,7 +3439,7 @@ function systemOfferView(d) {
   const nights = (d.nightly || []).map((n) => '<div class="it"><div class="nm"><span>' + esc(n.date) + "</span><b>" + esc(n.rate) + "</b></div></div>").join("") +
     (d.adjustments || []).map((a) => '<div class="it"><div class="nm"><span>' + esc(a.label) + "</span><b>" + esc(a.amount) + "</b></div></div>").join("");
   const refund = rules.refund ? '<ul style="margin:0;padding-left:18px">' + rules.refund.map((r) => "<li>" + esc(r) + "</li>").join("") + "</ul>" : "<p>Not stated in the offer.</p>";
-  const book = !expired && d.bookingUrl ? '<button class="primary" data-href="' + esc(d.bookingUrl) + '">Book &amp; pay</button>' : "";
+  const book = !expired && d.bookingUrl ? '<button class="primary" data-href="' + esc(d.bookingUrl) + '">' + (PAY ? PAY.word : "Book") + "</button>" : "";
   return head +
     '<div class="sent"><b>' + esc(d.total) + "</b><p>Total for " + esc(String(d.nights)) + (d.nights === 1 ? " night" : " nights") + ", " + esc(String(d.guests)) + (d.guests === 1 ? " guest" : " guests") + "</p></div>" +
     (nights ? '<div class="qlabel" style="margin-top:12px">Night by night</div><div class="list">' + nights + "</div>" : "") +
@@ -3714,7 +4004,7 @@ function tripRequestView() {
     box("name", "Full name", { auto: "name" }) + box("email", "Email", { type: "email", auto: "email" }) + box("phone", "Phone or WhatsApp", { type: "tel", auto: "tel", optional: true, placeholder: "+1 555 010 1234" }) + box("arrival", "Arrival time", { optional: true, placeholder: "e.g. 6 pm" }) + box("notes", "Anything else?", { optional: true, area: true }) +
     (plan ? '<label class="check"><input type="checkbox" data-share' + (state.f.share === "no" ? "" : " checked") + "> <span>" + esc(fill("Share my plan and saved picks with the {host}", W())) + '</span></label><details class="note" style="margin:0"><summary>See what is shared</summary><div style="white-space:pre-line">' + esc(plan) + "</div></details>" : "") +
     (trailLines().length ? '<div class="sum trail"><div><b>Sent with your request</b>' + trailLines().map((l) => "<span>" + esc(l) + "</span>").join("") + '<button class="link" data-act="notrail">Leave these out</button></div></div>' : "") + errLine() +
-    '<div class="actions">' + primary("Send request", "trsend") + '<button class="btn" data-act="unpick">Back</button></div><div class="note">' + (((state.data.availability || {}).stay || {}).payHere ? "Next, you pay on a secure Stripe page. The dates are held for 30 minutes while you pay." : "The business confirms every request itself. Nothing is booked, held or charged here.") + "</div></div>";
+    '<div class="actions">' + primary("Send request", "trsend") + '<button class="btn" data-act="unpick">Back</button></div><div class="note">' + (PAY && PAY.next() ? PAY.next() : "The business confirms every request itself. Nothing is booked, held or charged here.") + "</div></div>";
 }
 function sendTrip() {
   const e = {}, ph = v("phone");
@@ -4297,7 +4587,7 @@ function exhibitorView() {
 const TOPICS = ["Exhibiting", "Sponsoring", "Visiting", "Speaking", "Other"];
 // ---- Tickets (version 0.55.0, ticket-tailor.ts) ----
 // The business's upcoming events from its own Ticket Tailor box office: each with its date, place and ticket types.
-// Buy tickets opens the event's own Ticket Tailor checkout (through the site's /tickets address); nothing is sold here.
+// Buy tickets opens the event's own Ticket Tailor page (through the site's /tickets address); nothing is sold here.
 const TT_STATUS = { on_sale: "On sale", sold_out: "Sold out", unavailable: "Not on sale now", locked: "Needs an access code" };
 // ---- My registration (version 0.58.0, registration-self-service.ts) ----
 // The attendee types their email, gets a 6-digit code there, then sees and changes only their own tickets. What they
@@ -4550,16 +4840,7 @@ function requestView() {
     '<div class="actions">' + primary("Send request", "request") + '<button class="btn" data-act="unpick">Back</button></div>' +
     '<div class="note">The business confirms every request itself. Nothing is booked, held or charged here.</div></div>';
 }
-// 0.13.0: the pay step. The total and the provider come from the server; the card only opens the provider's own page
-// (card details are never typed here) and asks the status tool whether it was paid.
-function payBox(s) {
-  const pay = s.pay;
-  if (!pay || !/^https:\/\//.test(pay.url)) return "";
-  state.payRef = s.reference;
-  return '<div class="pay"><div class="amt"><div><span>To pay' + (pay.testMode ? '<span class="tag">TEST</span>' : "") + "</span><b>" + esc(pay.total) + "</b></div><span>" + esc(pay.provider) + " checkout</span></div>" +
-    '<div class="actions"><button class="primary" data-href="' + esc(pay.url) + '"' + (pay.back ? ' data-back="1"' : "") + '>Pay now</button>' + (opt("status") && !pay.door ? '<button class="btn" data-act="paid">I\u2019ve paid</button>' : "") + "</div>" +
-    "<p>You pay on " + esc(pay.provider) + "\u2019s page, in the business\u2019s name. Card details are never entered in the chat." + (pay.testMode ? " Test mode: no real money; use the test card 4242 4242 4242 4242." : "") + " The page stays open for 30 minutes.</p></div>";
-}
+const payBox = (s) => (PAY ? PAY.box(s) : "");
 function sentView() {
   const s = state.data.sent || { lines: [] };
   if (trip1() && s.reference) return tripSentView();
@@ -4894,6 +5175,12 @@ function openTab(i) {
   if (o.kind === "forms") { state.formSel = ""; state.data.forms = { items: p().forms || [] }; state.view = "forms"; render(); return; }
   if (o.kind === "membership") { state.mlevel = -1; run(o.tool, { section: o.kind }, o.example); return; }
   if (o.kind === "committees" || o.kind === "news" || o.kind === "social") { state.socNet = ""; run(o.tool, { section: o.kind }, o.example); return; }
+  // 0.202.0: Our plugins, on its own screen.
+  if (o.kind === "plugins") { run(o.tool, { section: "plugins" }, o.example); return; }
+  // 0.203.0: Plugins on BizPlug, with its search and industry filter reset.
+  // 0.205.0: the event's WhatsApp assistant, drawn from what the menu brought; nothing is called.
+  if (o.kind === "waassistant") { state.error = ""; state.view = "waassistant"; render(); return; }
+  if (o.kind === "allplugins") { state.apq = ""; state.apInd = ""; state.apN = AP_PAGE; run(o.tool, { section: "allplugins" }, o.example); return; }
   // 0.4.0: the business's published information and its questions and answers show in the card first.
   if (o.kind === "question" && nav() && inCard()) { state.open = i; run(o.tool, {}, "", () => { state.view = "form"; render(); }); return; }
   // 0.171.0 (requestEntry): on a vacation rental, Request a stay goes to the form at once with a home and dates, or to
@@ -4963,11 +5250,27 @@ function enterFx(app) {
   app.classList.toggle("fx-in", fresh);
   if (fresh) app.querySelectorAll(FX_ITEMS).forEach((el, i) => { el.classList.add("fxi"); el.style.setProperty("--i", String(Math.min(i, 10))); });
 }
+// 0.206.0 (cardFonts): the heading and text fonts: the business's choice, else its theme's, else its layout's, else the
+// card's own. The terminal style keeps its monospace font unless the business itself chose another. An older plugin
+// sends no fonts, and then nothing is set.
+function applyFonts() {
+  const f = p().fonts, el = document.documentElement, mono = el.dataset.style === "terminal";
+  const lay = (f && LAYOUTS[activeLayout()] && LAYOUTS[activeLayout()].fonts) || {};
+  // Courier's own Arabic letters are thin and stretched, so in a right-to-left language the typewriter font leaves them to the device's font.
+  const code = curLang(), rtl = langs().some((l) => l.code === code && l.dir === "rtl");
+  const stack = (id) => (typeof id !== "string" || !Object.prototype.hasOwnProperty.call(FONTS, id) ? "" : rtl && id === "typewriter" ? '"American Typewriter",' + FONTS.modern : FONTS[id]);
+  const pick = (k) => (f ? stack((f.own || {})[k]) || (mono ? "" : stack((f.theme || {})[k]) || stack(lay[k])) : "");
+  const h = pick("heading"), t = pick("text");
+  const put = (k, v) => { if (v) el.style.setProperty(k, v); else el.style.removeProperty(k); };
+  put("--fh", h); put("--ft", t); put("--ftt", mono ? t : "");
+  if (h) el.dataset.fh = ""; else delete el.dataset.fh;
+}
 function applyTheme(mode) {
   // A picked theme's named style (card-themes.ts): "sport" slants the tabs and tags; "terminal" is a green screen.
   const style = decor() && decor().style;
   if (style === "sport" || style === "terminal") document.documentElement.dataset.style = style; else delete document.documentElement.dataset.style;
   applyFx();
+  applyFonts();
   const t = p().theme, root = document.documentElement.style;
   if (!t) return;
   root.setProperty("--a1", t.a1); root.setProperty("--a2", t.a2); root.setProperty("--ink", t.ink); root.setProperty("--glow", t.glow);
@@ -5033,8 +5336,21 @@ function busyMark() {
 // 0.176.0 (hostOnce): in full screen each side scrolls itself, and drawing the card again put both back to their top.
 const paneTops = () => [".pane.l", ".pane.r"].map((x) => { const el = document.querySelector("#app>.split>" + x); return el ? el.scrollTop : 0; });
 const screenKey = () => [state.view, state.open, state.sel].join("|");
+// 0.209.0 (screenKeep): what the customer sees as one screen. In a layout with its own frame, the homes list and a home's
+// page stay the same screen when their dates load, though the card's own view changes from the menu to the availability.
+function placeKey() {
+  const s = shellOn() ? shellScreen() : "card";
+  return s === "card" ? "view:" + state.view : ["lay", s, state.homePick || ""].join(":");
+}
+/** Back to where the card was scrolled to: the window scrolls on an iPhone, the page's body in Chrome. */
+function backTo(y) {
+  if (y <= 0 || Math.abs(pageTop() - y) < 2) return;
+  window.scrollTo(0, y);
+  if (Math.abs(pageTop() - y) >= 2) document.body.scrollTop = y;
+}
 function render() {
   const tops = p().hostOnce ? paneTops() : null;
+  const keepY = p().screenKeep ? pageTop() : 0;
   busyMark();
   fitRoom();
   const t0 = p() && p().theme;
@@ -5046,7 +5362,7 @@ function render() {
   // 0.35.0: a video that is playing is left alone when the card is drawn again for something else (a new theme).
   const playing = app.querySelector(".player iframe");
   if (state.view === "video" && state.vid && !state.vidBlocked && playing && playing.dataset.vid === (videoOf(state.vid) || {}).id) return;
-  const views = { mytrip: menuView, meetform: meetFormView, meet: meetView, mtgform: mtgFormView, meetingSent: meetingSentView, mycal: mycalView, mcatt: mcAttView, mcone: mcOneView, cform: cformView, mwrite: mwriteView, memberMessage: memberMessageView, memberMessages: memberMessagesView, shortlist: shortlistView, slform: slformView, aform: aformView, alist: alistView, adetail: adetailView, adone: adoneView, await: awaitView, item: itemView, option: optionView, info: infoView, events: eventsScreen, menu: menuView, form: formView, asked: askedView, catalog: catalogView, availability: availabilityView, slots: slotsView, estimate: estimateView, status: statusView, contact: contactView, request: requestView, sent: sentView, confirm: confirmView, whatsapp: whatsappView, members: membersView, member: memberView, collection: collectionView, collitem: collectionItemView, membership: membershipView, committees: committeesView, news: newsView, social: socialView, video: videoView, forms: formsView, collab: collabView, visitform: visitFormView, visit: visitView, directOffer: directOfferView, visits: visitsView, places: placesView, area: areaView, house: houseView, dishes: dishesView, mealform: mealFormView, mealPlan: mealPlanView, plan: planView, planform: planFormView, match: matchView, matchform: matchFormView, homes: homesView, trip: tripView, trips: () => (tripLayout() === "cards" ? tripsViewC() : tripsView()), tripcode: tripCodeView, itinerary: () => (tripLayout() === "cards" ? itineraryViewC() : itineraryView()), tday: () => (tripLayout() === "cards" ? tripDayViewC() : itineraryView()), tprices: () => (tripLayout() === "cards" ? tripPricesViewC() : tripPricesView()), features: featuresView, pricing: pricingView, guides: guidesView, support: supportView, agenda: agendaView, speakers: speakersView, speaker: speakerView, session: sessionView, exhibitors: exhibitorsView, exhibitor: exhibitorView, enquiry: enquiryView, tickets: ticketsView, myreg: myregView, survey: surveyView, surveySent: surveySentView, activity: activityView, opening: openingView, courses: learnView };
+  const views = { mytrip: menuView, meetform: meetFormView, meet: meetView, mtgform: mtgFormView, meetingSent: meetingSentView, mycal: mycalView, mcatt: mcAttView, mcone: mcOneView, cform: cformView, mwrite: mwriteView, memberMessage: memberMessageView, memberMessages: memberMessagesView, shortlist: shortlistView, slform: slformView, aform: aformView, alist: alistView, adetail: adetailView, adone: adoneView, await: awaitView, item: itemView, option: optionView, info: infoView, events: eventsScreen, menu: menuView, form: formView, asked: askedView, catalog: catalogView, availability: availabilityView, slots: slotsView, estimate: estimateView, status: statusView, contact: contactView, request: requestView, sent: sentView, confirm: confirmView, whatsapp: whatsappView, members: membersView, member: memberView, collection: collectionView, collitem: collectionItemView, membership: membershipView, committees: committeesView, news: newsView, social: socialView, plugins: pluginsView, allplugins: allPluginsView, waassistant: waAssistantView, video: videoView, forms: formsView, collab: collabView, visitform: visitFormView, visit: visitView, directOffer: directOfferView, visits: visitsView, places: placesView, area: areaView, house: houseView, dishes: dishesView, mealform: mealFormView, mealPlan: mealPlanView, plan: planView, planform: planFormView, match: matchView, matchform: matchFormView, homes: homesView, trip: tripView, trips: () => (tripLayout() === "cards" ? tripsViewC() : tripsView()), tripcode: tripCodeView, itinerary: () => (tripLayout() === "cards" ? itineraryViewC() : itineraryView()), tday: () => (tripLayout() === "cards" ? tripDayViewC() : itineraryView()), tprices: () => (tripLayout() === "cards" ? tripPricesViewC() : tripPricesView()), features: featuresView, pricing: pricingView, guides: guidesView, support: supportView, agenda: agendaView, speakers: speakersView, speaker: speakerView, session: sessionView, exhibitors: exhibitorsView, exhibitor: exhibitorView, enquiry: enquiryView, tickets: ticketsView, myreg: myregView, survey: surveyView, surveySent: surveySentView, activity: activityView, opening: openingView, courses: learnView };
   // 0.147.0: the presentation takes the whole card, also in full screen, where the menu is otherwise on the left.
   if (state.view === "deck" && !(state.deck && deckOf())) { state.view = "menu"; state.deck = null; }
   if (state.view === "deck" || state.view === "lesson") app.classList.remove("is-shell");
@@ -5075,12 +5391,12 @@ function render() {
   if (framed) {
     app.classList.remove("is-split");
     const ends = shellHome();
-    app.innerHTML = topPicture() + decorTop(true) + framed + (ends ? '<div class="shend">' + menuEvents() + cardFooter() + contactBar() + "</div>" : "") + decorBottom();
+    app.innerHTML = topPicture() + decorTop(true) + framed + (ends ? '<div class="shend">' + menuEvents() + waBar(true) + cardFooter() + contactBar() + "</div>" : waBar(false) ? '<div class="shend">' + waBar(false) + "</div>" : "") + decorBottom();
   } else if (splitOn() && state.view !== "loading") {
     // 0.49.0, full screen on a computer: the menu stays on the left, and what the customer opened shows on the right.
     const menuHead = p().layoutHome && evHome() ? layHome() && Boolean(LAYOUTS[activeLayout()].own) : p().bound && activeLayout() && LAYOUTS[activeLayout()].own && !picker();
     const menuNow = evHome() ? "" : menuView();
-    const left = (menuHead ? "" : header() + decorMid()) + (lnBars() ? "" : menuBars()) + (evHome() ? (layHome() ? "" : menuExtras()) + evHomeLeft() : menuNow + menuEvents()) + cardFooter() + contactBar();
+    const left = (menuHead ? "" : header() + decorMid()) + (lnBars() ? "" : menuBars()) + (evHome() ? (layHome() ? "" : menuExtras()) + evHomeLeft() : menuNow + menuEvents()) + waBar(true) + cardFooter() + contactBar();
     // 0.113.0: beside the events list, the event that was opened, or the hint.
     const opened = evHome() && (state.view === "menu" || state.view === "events") ? evAll(state.data.events || state.menuEv).filter((e) => e.id === (state.efly || state.ev))[0] : null;
     const right = opened ? '<div class="epane">' + evSheet(opened) + "</div>" : evHome() && (state.view === "menu" || state.view === "events") ? '<div class="splithint"><b>Choose an event on the left</b><span>Its details open here. Questions you send to ' + esc(AI()) + " are answered in the chat beside the card.</span></div>" : state.view === "menu"
@@ -5090,7 +5406,7 @@ function render() {
     app.classList.add("is-split");
   } else {
     app.classList.remove("is-split");
-    app.innerHTML = topPicture() + decorTop(ownHead) + (ownHead ? "" : header() + decorMid()) + (state.view === "menu" && lnBars() ? "" : reminderBar() + noticeBar() + fullBar() + langBar() + menuStatus) + body + (state.view === "menu" || homeNow ? menuEvents() + cardFooter() + contactBar() : "") + decorBottom();
+    app.innerHTML = topPicture() + decorTop(ownHead) + (ownHead ? "" : header() + decorMid()) + (state.view === "menu" && lnBars() ? "" : reminderBar() + noticeBar() + fullBar() + langBar() + menuStatus) + body + (state.view === "menu" || homeNow ? menuEvents() + waBar(true) + cardFooter() + contactBar() : waBar(false)) + decorBottom();
   }
   // A side panel opens level with what was tapped when the card is taller than the screen (inline in ChatGPT the
   // card's frame is as tall as the card, so a panel pinned to its top could open far above what the customer sees).
@@ -5098,7 +5414,12 @@ function render() {
   // the card scrolls itself; inline its frame is as tall as the card and this does nothing).
   if (tops && (tops[0] || tops[1])) [".pane.l", ".pane.r"].forEach((x, i) => { const el = app.querySelector(".split>" + x); if (el && tops[i] && (i === 0 || (state.shownKey === screenKey() && (state.view === "availability" || state.shownData === state.data[state.view])))) el.scrollTop = tops[i]; });
   state.shownKey = screenKey(); state.shownData = state.data[state.view];
-  if (p() && p().homeFocus && state.view !== state.shownView) toTop();
+  // 0.209.0 (screenKeep): the same screen drawn again (a month, a date, a panel) stays where it was. Safari's engine goes to
+  // the top when the card's content is replaced, so an iPhone needs it put back.
+  const place = p().screenKeep ? placeKey() : "";
+  if (p() && p().homeFocus && state.view !== state.shownView && !(place && place === state.shownPlace)) toTop();
+  else if (place) backTo(keepY);
+  state.shownPlace = place;
   state.shownView = state.view;
   placeSpot();
   placeSheet(app.querySelector(".fly .sheet"));
@@ -5232,16 +5553,22 @@ function render() {
   });
   // 0.31.0: a layout's own state (a tab, an open panel): data-lay="key:value"; an empty value clears the key.
   shellHandlers(on);
+  bkHandlers(on);
   on("[data-lay]", (b) => {
+    const page = (state.lay || {}).view || "";
     state.lay = state.lay || {};
     // Several pairs at once: data-lay="tab:3;more:".
     (b.dataset.lay || "").split(";").forEach((pair) => { const k = pair.split(":")[0].trim(), val = pair.slice(pair.indexOf(":") + 1).trim(); if (!k) return; if (!val || pair.indexOf(":") < 0) delete state.lay[k]; else state.lay[k] = val; });
+    if (bkOn()) { state.bkFull = false; if (/note-/.test(b.dataset.lay)) state.noTrail = false; save(); }
     render();
+    // Another page of the layout opens at its top (its key is "view").
+    if (bkOn() && (state.lay.view || "") !== page) toTop();
   });
   const layFilter = app.querySelector(".lay input[data-lay-filter]");
   if (layFilter) wireLayoutFilter(layFilter.closest(".lay"), layFilter);
   // 0.182.0 (calendarFeed): Subscribe to calendar and a list entry's Add to calendar are counted, by the entry's own key.
-  on("[data-href]", (b) => { if (b.dataset.feed) tap("feed", "calendar"); else if (b.dataset.cal) tap("cal", b.dataset.cal); openLink(b.dataset.href, b.dataset.back === "1"); });
+  on("[data-waopen]", () => { state.error = ""; state.view = "waassistant"; toTop(); render(); });
+  on("[data-href]", (b) => { if (b.dataset.feed) tap("feed", "calendar"); else if (b.dataset.cal) tap("cal", b.dataset.cal); if (b.dataset.recheck) { openSite(b); return; } openLink(b.dataset.href, b.dataset.back === "1"); });
   // 0.134.0 (tourPopup): the tour opens over the card, and follows the card when the host changes its size.
   on("[data-tour]", (b) => openTour(b.dataset.tour, b.dataset.name || "", b));
   placeTour();
@@ -5318,7 +5645,7 @@ function render() {
   on("[data-oalt]", (b) => { const o = opt("directoffer"), w = b.dataset.oalt.split("|"); run(o && o.tool, offerArgs(w[0], w[1]), (o && o.example) || ""); });
   on("[data-owhen]", (b) => { const w = b.dataset.owhen.split("|"); state.f.start = w[0]; state.f.end = w[1]; render(); });
   on('[data-act="again"]', () => { state.open = state.options.findIndex((x) => x.kind === "lookup"); state.hint = ""; state.view = "form"; state.error = ""; render(); });
-  on('[data-act="paid"]', () => { const st = opt("status"); if (state.payRef && st) run(st.tool, { reference: state.payRef }, "I have paid. What is the status of " + state.payRef + "?"); });
+  if (PAY) PAY.wire(on);
   on('[data-act="status"]', () => { state.open = state.options.findIndex((x) => x.kind === "status"); state.hint = ""; state.view = "form"; state.error = ""; render(); });
   on("[data-more]", (b) => { state.cart[b.dataset.more] = Math.min((state.cart[b.dataset.more] || 0) + 1, 99); render(); });
   on("[data-less]", (b) => { state.cart[b.dataset.less] = Math.max((state.cart[b.dataset.less] || 0) - 1, 0); render(); });
@@ -5347,6 +5674,8 @@ function render() {
     if (homeCal((state.data.availability || {}).stay || {})) {
       if (b.dataset.shome) state.homePick = b.dataset.shome;
       if (b.dataset.ends) { q.end = d; stayAsk(); return; }
+      // 0.207.0: a later day that the home cannot be stayed in until starts a new stay, and the card says why.
+      if (p().syncedDates && q.start && !q.end && d > q.start) state.error = b.dataset.shome ? TAKEN : stayWords("nights").none;
       q.start = d; q.end = ""; render(); return;
     }
     if (q.start && !q.end && (sp === "days" ? d >= q.start : d > q.start)) { q.end = d; stayAsk(); return; }
@@ -5413,6 +5742,12 @@ function render() {
   on('[data-act="request"]', () => guard(() => run(request && request.tool, requestArgs(), request ? request.title : "Send my request")));
   // 0.30.0: Social media filters, and a picture that does not load gives way to the network's colour.
   on("[data-soc]", (b) => { state.socNet = b.dataset.soc || ""; render(); });
+  // 0.203.0: Plugins on BizPlug's search, industry chips and Show more.
+  on("[data-apind]", (b) => { state.apInd = b.dataset.apind || ""; state.apN = AP_PAGE; render(); });
+  on("[data-apmore]", () => { state.apN = (state.apN || AP_PAGE) + AP_PAGE; apApply(app); });
+  const apq = app.querySelector("[data-apq]");
+  if (apq) apq.addEventListener("input", () => { state.apq = apq.value; state.apN = AP_PAGE; apApply(app); });
+  if (app.querySelector("[data-api]")) apApply(app);
   // 0.35.0: a tapped YouTube video opens on its own screen, and only there is YouTube's player built: an iframe to
   // youtube-nocookie.com for that one video. Going back draws the card again, which removes it.
   on("[data-vid]", (b) => { const x = ((state.data.social || {}).posts || [])[Number(b.dataset.vid)]; if (!videoOf(x)) return; state.vid = x; state.view = "video"; state.error = ""; render(); });
@@ -5671,6 +6006,7 @@ if (window.openai) {
   load();
   hostOutput(oa().toolOutput);
   phoneFull();
+  tapLanded();
   if (!state.plugin) nothingSoon();
   // ChatGPT sends this whenever any of its globals changes, many times while a card is open (its height, its
   // safe area, the card's own saved state). The card is drawn again only for what it reads: new tool output, the
@@ -5696,6 +6032,7 @@ if (window.openai) {
       receive(gl.toolOutput); firstScreen(); phoneFull();
     }
     else if ("theme" in gl || "locale" in gl || "displayMode" in gl) render();
+    if (gl.displayMode || gl.toolOutput) tapLanded();
   }, { passive: true });
 }
 // The layout depends on the width only (side by side from 640 px, split in full screen from 900 px); a change of
@@ -5781,55 +6118,106 @@ if (!window.openai && window.parent !== window) {
 `;
 
 /**
+ * Everything the card draws about paying, in one piece: the button and wording of a stay paid here (0.150.0), a
+ * payment's state from the provider through the status tool, and the pay step after a request (0.13.0). The total and
+ * the provider come from the server; the card opens the provider's own page, and card details are never typed in it.
+ *
+ * A plugin that takes no payment (NO_PAYMENTS) gets a card without it: `PAY` is null there. Anthropic's directory
+ * refuses a card with payment code or card fields (docs/submission-findings.md), whether or not a business uses it.
+ */
+const PAY_JS = String.raw`{
+  word: "Book &amp; pay",
+  here: (s) => s.book === "pay" || Boolean(s.payHere),
+  button: (total) => "Book & pay " + total,
+  how: (s, dates) => s.book === "pay" ? "Book & pay opens " + (s.checkout ? s.checkout.label : "the hotel") + "'s secure page; the " + (dates ? "dates are" : "room is") + " held for 30 minutes while you pay. Card details are never entered here."
+    : "Book & pay asks for your name and email, then opens a secure Stripe page. The dates are held for 30 minutes while you pay.",
+  next: () => (((state.data.availability || {}).stay || {}).payHere ? "Next, you pay on a secure Stripe page. The dates are held for 30 minutes while you pay." : ""),
+  test: (s) => (s.checkout && s.checkout.testMode ? '<span class="testtag">' + esc(s.checkout.label) + " TEST</span>" : ""),
+  state: (s) => (s.pay ? '<div style="margin:4px 0 6px">' + (s.pay.paid ? '<span class="paid">\u2713 Paid ' + esc(s.pay.total) + "</span>" : s.pay.waiting ? '<span class="wait">Waiting for payment</span>' : '<span class="wait">Not paid</span>') + "</div>" : ""),
+  again: (s) => { if (!s.pay || !s.pay.waiting) return ""; state.payRef = s.ref; return '<button class="btn" data-act="paid">Check again</button>'; },
+  box: (s) => {
+    const pay = s.pay;
+    if (!pay || !/^https:\/\//.test(pay.url)) return "";
+    state.payRef = s.reference;
+    return '<div class="pay"><div class="amt"><div><span>To pay' + (pay.testMode ? '<span class="tag">TEST</span>' : "") + "</span><b>" + esc(pay.total) + "</b></div><span>" + esc(pay.provider) + " checkout</span></div>" +
+      '<div class="actions"><button class="primary" data-href="' + esc(pay.url) + '"' + (pay.back ? ' data-back="1"' : "") + '>Pay now</button>' + (opt("status") && !pay.door ? '<button class="btn" data-act="paid">I\u2019ve paid</button>' : "") + "</div>" +
+      "<p>You pay on " + esc(pay.provider) + "\u2019s page, in the business\u2019s name. Card details are never entered in the chat." + (pay.testMode ? " Test mode: no real money; use the test card 4242 4242 4242 4242." : "") + " The page stays open for 30 minutes.</p></div>";
+  },
+  wire: (on) => on('[data-act="paid"]', () => { const st = opt("status"); if (state.payRef && st) run(st.tool, { reference: state.payRef }, "I have paid. What is the status of " + state.payRef + "?"); }),
+}`;
+const PAY_CSS = `.pay{margin-top:12px;padding:14px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(135deg,var(--glow),transparent)}
+.pay .amt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pay .amt b{font-size:22px}
+.pay .amt span{color:var(--muted);font-size:12.5px}
+.pay .tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em;background:#f5b94233;color:#f5b942}
+.pay .actions{margin-top:10px}
+.pay p{color:var(--muted);font-size:12.5px;margin-top:8px}
+`;
+/** The card's words that belong to paying: a card without PAY_JS does not carry their translations. */
+const PAY_WORDS = /\bbook (&|&amp;) pay\b|\bpay now\b|\bto pay\b|stripe|test card|card details|waiting for payment|\bnot paid\b|\bve paid\b|^✓ paid|\bcheckout\b/i;
+
+/**
  * The card's HTML with a set of layout packages: the built-in ones (layouts.generated.ts) and those the team added
  * in /admin/portal (card-layouts-store.ts, checked with layout-check.ts before they get here). Each package runs in
  * its own function scope; layout-check.ts kept page access, events and timers out of it.
  *
  * 0.163.0: `games3d` is the card of a plugin with a 3D game switched on (GAMES_3D). It has GamezPlug's kit 2.6 in place of
  * 2.1, the painter for it, and the 3D games with their data and pictures. The card of every other plugin has none of it.
+ *
+ * `languages` are the card languages whose words it carries (cardLanguages below); without it, every one of them.
+ * `payments` false is the card of a plugin that takes no payment (NO_PAYMENTS): it has nothing of PAY_JS.
  */
-function buildCard(packages: LayoutPackage[], games3d = false): string {
-  const code = packages.map((l) => `LAYOUTS[${JSON.stringify(l.meta.id)}] = (function () {\n"use strict";\n${l.js}\nreturn { render: render, own: ${l.meta.ownHeader ? "true" : "false"}, foot: ${l.meta.ownFooter ? "true" : "false"}, inner: ${l.meta.inner ? "true" : "false"}, shell: ${l.meta.shell ? "true" : "false"}, lessons: ${l.meta.lessons ? "true" : "false"} };\n})();`).join("\n");
+function buildCard(packages: LayoutPackage[], games3d = false, languages: readonly string[] | null = null, payments = true): string {
+  const code = packages.map((l) => `LAYOUTS[${JSON.stringify(l.meta.id)}] = (function () {\n"use strict";\n${l.js}\nreturn { render: render, own: ${l.meta.ownHeader ? "true" : "false"}, foot: ${l.meta.ownFooter ? "true" : "false"}, inner: ${l.meta.inner ? "true" : "false"}, shell: ${l.meta.shell ? "true" : "false"}, lessons: ${l.meta.lessons ? "true" : "false"}, book: ${l.meta.book ? "true" : "false"}, fonts: ${JSON.stringify(cleanFonts(l.meta.fonts))} };\n})();`).join("\n");
   // 0.122.0: the kit's runtime, then each activity's screen.js as a function of its own, strict, with nothing of the card in reach.
   // 0.139.0: GamezPlug's game kit first (pure helpers, no page access), which the runtime hands to every game as ctx.kit.
   const acts = `${games3d ? `${GAME_KIT_3D_JS}\n${GAME_3D_JS}` : GAME_KIT_JS}\n${ACTIVITY_RUNTIME_JS}\n` + BUILT_ACTIVITIES.filter((b) => b.js).map((b) => `ACT_SCREENS[${JSON.stringify(b.activity.id)}] = (function () {\n"use strict";\n${b.js}\nreturn render;\n})();`).join("\n") + "\n" + BUILT_ACTIVITIES.filter((b) => b.game && (games3d || !b.files)).map((b) => `${b.files ? `ACT_FILES[${JSON.stringify(b.activity.id)}] = ${JSON.stringify(b.files)};\n` : ""}ACT_GAMES[${JSON.stringify(b.activity.id)}] = (function () {\n"use strict";\n${b.game}\nreturn game;\n})();`).join("\n");
-  const script = SCRIPT_SRC.replace("__LEARN__", () => LESSON_JS).replace("__LAYOUTS__", () => code).replace("__ACTIVITIES__", () => acts).replace("__ICONS__", JSON.stringify(ICONS)).replace("__MARK__", JSON.stringify(MARK)).replace("__MAIL__", JSON.stringify(`${siteConfig.url}/connect/email`)).replace("__UI_LANG__", () => JSON.stringify(CARD_UI)).replace("__BUILD__", () => JSON.stringify(BUILD));
+  const script = SCRIPT_SRC.replace("__LEARN__", () => LESSON_JS).replace("__LAYOUTS__", () => code).replace("__ACTIVITIES__", () => acts).replace("__ICONS__", JSON.stringify(ICONS)).replace("__MARK__", JSON.stringify(MARK)).replace("__MAIL__", JSON.stringify(`${siteConfig.url}/connect/email`)).replace("__UI_LANG__", () => JSON.stringify(uiWords(languages, payments))).replace("__PAY__", () => (payments ? PAY_JS : "null")).replace("__BUILD__", () => JSON.stringify(BUILD));
   // 0.31.0: the layouts' own styles, each scoped under .lay-<id> (layout-check.ts), after the card's. A style
   // closing tag in a layout's CSS would end the style element, so it is taken out.
   const layoutCss = ".lay [hidden]{display:none!important}\n.lay svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n" + packages.map((l) => l.css.replace(/<\/style/gi, "")).join("\n");
   // 0.122.0: the activities' styles: the runtime's (.act…), then each activity's own, scoped under .act-<id> by the kit's checker.
   const activityCss = "\n.actwrap{display:grid;gap:10px}.actbox{padding:2px 0}\n" + [ACTIVITY_RUNTIME_CSS, ...BUILT_ACTIVITIES.map((b) => b.css)].join("\n").replace(/<\/style/gi, "");
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${CSS}${LESSON_CSS}${layoutCss}${activityCss}</style></head><body><div id="app"></div><script type="module">${script.replace(/<\/script/gi, "<\\/script")}</script></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${CSS}${payments ? PAY_CSS : ""}${LESSON_CSS}${layoutCss}${activityCss}</style></head><body><div id="app"></div><script type="module">${script.replace(/<\/script/gi, "<\\/script")}</script></body></html>`;
 }
 const uriOf = (html: string) => `ui://bizplug/plugin-${createHash("sha256").update(html).digest("hex").slice(0, 12)}.html`;
 
-let PLUGIN_HTML = buildCard(LAYOUT_PACKAGES);
+/**
+ * The card's own words in the languages it carries. A language it does not carry keeps one text, the one a card with
+ * nothing to draw says in the host's language (nothingText), because that card never learned what the plugin offers.
+ */
+const NOTHING_TO_SHOW = "Nothing to show in this card.";
+const uiWords = (languages: readonly string[] | null, payments = true): Record<string, Record<string, string>> =>
+  Object.fromEntries(Object.entries(CARD_UI).map(([l, words]) => [l, !languages || languages.includes(l) ? (payments ? words : Object.fromEntries(Object.entries(words).filter(([k]) => !PAY_WORDS.test(k)))) : { [NOTHING_TO_SHOW]: words[NOTHING_TO_SHOW] }]));
+
 let extraKey = "";
 let inUse = LAYOUT_PACKAGES;
-/** 0.163.0: the 3D games' card and its address, built when a plugin first asks for it, with the same layouts. */
-let card3d: { html: string; uri: string } | null = null;
-const games3dCard = () => {
-  if (!card3d) {
-    const html = buildCard(inUse, true);
-    card3d = { html, uri: uriOf(html) };
-  }
-  return card3d;
-};
-
-export const pluginWidgetHtml = (frames: Frames = false) => (hasGames3d(frames) ? games3dCard().html : PLUGIN_HTML);
 /**
- * Content-addressed: a changed card gets a new URI, so ChatGPT never shows a stale copy. It changes with a deploy
- * and when the layouts in use change (withLayouts); `let`, so importers read the current one.
+ * The cards built with the layouts in use, by what they carry: the 3D games or not, and which languages. Each is built
+ * when a plugin first asks for it. The oldest goes when there are many: a card is about 1.3 MB.
  */
-export let PLUGIN_WIDGET_URI = uriOf(PLUGIN_HTML);
+const cards = new Map<string, { html: string; uri: string }>();
+const MAX_CARDS = 24;
+function cardFor(frames: Frames): { html: string; uri: string } {
+  const games3d = hasGames3d(frames), languages = languagesIn(frames), payments = !hasNoPayments(frames);
+  const key = `${games3d ? "3d" : ""}${payments ? "" : "nopay"}|${languages ? languages.join(",") : "all"}`;
+  let card = cards.get(key);
+  if (!card) {
+    const html = buildCard(inUse, games3d, languages, payments);
+    card = { html, uri: uriOf(html) };
+    if (cards.size >= MAX_CARDS) cards.delete(cards.keys().next().value!);
+    cards.set(key, card);
+  }
+  return card;
+}
+
+/**
+ * The card's address is content-addressed: a changed card gets a new URI, so ChatGPT never shows a stale copy. It
+ * changes with a deploy, when the layouts in use change (withLayouts) and when a plugin offers another card language.
+ */
+export const pluginWidgetHtml = (frames: Frames = false) => cardFor(frames).html;
 /** Any plugin card URI ever published; ChatGPT keeps old URIs for hours and they read the current card. */
 export const isPluginWidgetUri = (uri: unknown): uri is string => typeof uri === "string" && /^ui:\/\/bizplug\/plugin-[0-9a-z]+\.html$/.test(uri);
-
-/**
- * 0.23.0: the same card under its own address for an MCP Apps host (Claude), which reads it as
- * text/html;profile=mcp-app. ChatGPT keeps the address above, so nothing changes there.
- */
-export let PLUGIN_APP_URI = PLUGIN_WIDGET_URI.replace(/\.html$/, ".app.html");
 
 /**
  * Builds the card again with exactly these layout packages, when they differ from the ones it has: the layouts at
@@ -5842,10 +6230,7 @@ export function withLayouts(packages: LayoutPackage[]): void {
   if (key === extraKey) return;
   extraKey = key;
   inUse = uniquePackages(packages);
-  card3d = null;
-  PLUGIN_HTML = buildCard(inUse);
-  PLUGIN_WIDGET_URI = uriOf(PLUGIN_HTML);
-  PLUGIN_APP_URI = PLUGIN_WIDGET_URI.replace(/\.html$/, ".app.html");
+  cards.clear();
 }
 const uniquePackages = (packages: LayoutPackage[]) => packages.filter((l, i) => packages.findIndex((x) => x.meta.id === l.meta.id) === i);
 
@@ -5856,10 +6241,14 @@ let oneOff: { key: string; html: string } | null = null;
  */
 export function cardHtmlWith(packages: LayoutPackage[]): string {
   const key = createHash("sha256").update(JSON.stringify(packages)).digest("hex");
-  if (key === extraKey) return PLUGIN_HTML;
+  if (key === extraKey) return pluginWidgetHtml();
   if (oneOff?.key !== key) oneOff = { key, html: buildCard(uniquePackages(packages)) };
   return oneOff.html;
 }
+/**
+ * 0.23.0: the same card under its own address (`.app.html`) for an MCP Apps host (Claude), which reads it as
+ * text/html;profile=mcp-app. ChatGPT keeps the address without it.
+ */
 export const isPluginAppUri = (uri: unknown): uri is string => typeof uri === "string" && /^ui:\/\/bizplug\/plugin-[0-9a-z]+\.app\.html$/.test(uri);
 
 /**
@@ -5886,10 +6275,27 @@ export const MICROPHONE = "permission:microphone";
  * with a 3D game switched on reads the card that can play it ("g"; buildCard `games3d`). It frames nothing.
  */
 export const GAMES_3D = "card:games-3d";
+/**
+ * Not a permission either: a plugin that takes no payment and books no paid stay (takesNoPayment in plugin-mcp.ts)
+ * reads a card without the pay step. Its address differs because its content does.
+ */
+export const NO_PAYMENTS = "card:no-payments";
+/**
+ * Not a permission either: the card languages this plugin offers next to English, and so the only ones whose words its
+ * card carries. All sixteen are about 690 KB, and Anthropic's directory refuses a plugin whose card is over 2 MB
+ * (docs/submission-findings.md). Without this entry the card carries every language (the previews and the checks).
+ */
+const LANGUAGES = "card:languages:";
+export const cardLanguages = (languages: readonly string[]): string => LANGUAGES + [...languages].sort().join(",");
+function languagesIn(frames: Frames): string[] | null {
+  const entry = Array.isArray(frames) ? (frames as readonly string[]).find((f) => f.startsWith(LANGUAGES)) : undefined;
+  return entry === undefined ? null : entry.slice(LANGUAGES.length).split(",").filter(Boolean);
+}
 const hasGames3d = (frames: Frames) => Array.isArray(frames) && frames.includes(GAMES_3D);
+const hasNoPayments = (frames: Frames) => Array.isArray(frames) && frames.includes(NO_PAYMENTS);
 const asksMic = (frames: Frames) => Array.isArray(frames) && frames.includes(MICROPHONE);
 const permissions = (frames: Frames) => (asksMic(frames) ? { permissions: { microphone: {} } } : {});
-export const frameOrigins = (frames: Frames = false): string[] => (frames === true ? [VIDEO_FRAME_ORIGIN] : frames ? [...new Set(frames)].filter((o) => o !== MICROPHONE && o !== GAMES_3D) : []);
+export const frameOrigins = (frames: Frames = false): string[] => (frames === true ? [VIDEO_FRAME_ORIGIN] : frames ? [...new Set(frames)].filter((o) => o !== MICROPHONE && o !== GAMES_3D && o !== NO_PAYMENTS && !o.startsWith(LANGUAGES)) : []);
 /** The part of the card's address that names what it may frame: "yt" for YouTube's player, "t" and a hash for tours. */
 function frameTag(frames: Frames): string {
   const all = frameOrigins(frames), rest = all.filter((o) => o !== VIDEO_FRAME_ORIGIN).sort();
@@ -5897,7 +6303,7 @@ function frameTag(frames: Frames): string {
   for (const c of rest.join(" ")) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
   return (hasGames3d(frames) ? "g" : "") + (asksMic(frames) ? "m" : "") + (all.includes(VIDEO_FRAME_ORIGIN) ? "yt" : "") + (rest.length ? "t" + h.toString(16).padStart(8, "0") : "");
 }
-const cardUri = (app: boolean, frames: Frames) => (hasGames3d(frames) ? (app ? games3dCard().uri.replace(/\.html$/, ".app.html") : games3dCard().uri) : app ? PLUGIN_APP_URI : PLUGIN_WIDGET_URI);
+const cardUri = (app: boolean, frames: Frames) => (app ? cardFor(frames).uri.replace(/\.html$/, ".app.html") : cardFor(frames).uri);
 export const pluginCardUri = (app = false, frames: Frames = false) => cardUri(app, frames).replace(/^(ui:\/\/bizplug\/plugin-[0-9a-f]+)/, "$1" + frameTag(frames));
 
 /** tools/list _meta for show_menu: the card it renders in. With `app`, the card for an MCP Apps host. */

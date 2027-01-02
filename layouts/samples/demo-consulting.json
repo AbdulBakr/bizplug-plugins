@@ -1,0 +1,626 @@
+{
+  "view": "menu",
+  "title": "Demo Consulting",
+  "subtitle": "Book a discovery call",
+  "options": [
+    {
+      "tool": "find_call_slots",
+      "kind": "lookup",
+      "title": "Call times",
+      "description": "See the open times for a discovery call.",
+      "example": "When could we have a discovery call this week?",
+      "before": {
+        "title": "Open times",
+        "description": "See what can be booked and the open times on a day.",
+        "example": "What times are open this week?"
+      }
+    },
+    {
+      "tool": "request_discovery_call",
+      "kind": "request",
+      "title": "Request a discovery call",
+      "description": "Ask for a discovery call. The firm confirms it.",
+      "example": "Book the first open time on Tuesday",
+      "before": {
+        "title": "Request the appointment",
+        "description": "Ask for an open time. The business confirms the appointment.",
+        "example": "Book the first open time on Tuesday"
+      }
+    },
+    {
+      "tool": "get_business_info",
+      "kind": "question",
+      "title": "Ask a question",
+      "description": "Answers from the business's own information: practice areas, process and consultation requests.",
+      "example": "Do you work with companies my size?"
+    },
+    {
+      "tool": "get_call_status",
+      "kind": "status",
+      "title": "Call status",
+      "description": "Check a call request with its reference.",
+      "example": "What's the status of my call request?",
+      "before": {
+        "title": "Request status",
+        "description": "Check a request with its reference.",
+        "example": "What's the status of my request?"
+      }
+    },
+    {
+      "tool": "get_contact",
+      "kind": "contact",
+      "title": "Contact the business",
+      "description": "Phone, email, website and opening hours.",
+      "example": "How do I contact the business?"
+    }
+  ],
+  "plugin": {
+    "title": "Demo Consulting",
+    "subtitle": "Book a discovery call",
+    "bound": true,
+    "inCard": true,
+    "nav": true,
+    "stayCal": false,
+    "countBase": "https://www.bizplug.ai/go/consulting/demo-consulting",
+    "crash": "https://www.bizplug.ai/go/consulting",
+    "listing": "panel",
+    "listingGrid": true,
+    "eventPanels": true,
+    "askMore": true,
+    "askHint": true,
+    "homeFocus": true,
+    "phoneRoom": true,
+    "phoneKeep": true,
+    "screenKeep": true,
+    "phoneTop": true,
+    "progressSolid": true,
+    "hostResend": true,
+    "tabLoading": true,
+    "newsAsk": true,
+    "footerOnce": true,
+    "hostOnce": true,
+    "steadyStay": true,
+    "ratesDetails": true,
+    "monthsAhead": true,
+    "itemPicture": true,
+    "phoneFix": true,
+    "phoneFull": true,
+    "serviceTaps": true,
+    "askMoreHint": true,
+    "assistantAsk": true,
+    "itemAsks": {},
+    "askFeedback": true,
+    "askWhere": true,
+    "askedNotes": true,
+    "askPanel": true,
+    "followCards": true,
+    "menuAsk": true,
+    "layoutAsk": true,
+    "slug": "demo-consulting",
+    "quick": {
+      "services": [
+        {
+          "id": "discovery-call",
+          "name": "Discovery call"
+        },
+        {
+          "id": "strategy-session",
+          "name": "Strategy session"
+        },
+        {
+          "id": "operations-review",
+          "name": "Operations review"
+        },
+        {
+          "id": "team-workshop",
+          "name": "Team workshop"
+        },
+        {
+          "id": "growth-planning-session",
+          "name": "Growth planning session"
+        },
+        {
+          "id": "follow-up-call",
+          "name": "Follow-up call"
+        },
+        {
+          "id": "owner-step-back",
+          "name": "Owner step-back"
+        },
+        {
+          "id": "operations-project",
+          "name": "Operations project"
+        }
+      ]
+    },
+    "businessName": "Demo Consulting",
+    "sample": true,
+    "engine": "appt",
+    "span": null,
+    "noun": "discovery call",
+    "needsContact": true,
+    "theme": {
+      "a1": "#67e8f9",
+      "a2": "#60a5fa",
+      "ink": "#06121f",
+      "bg": "#071a2b",
+      "glow": "rgba(103,232,249,.14)"
+    },
+    "fonts": {
+      "own": {},
+      "theme": {}
+    },
+    "banner": "https://www.bizplug.ai/banner/consulting/demo-consulting?v=bb9a5b3f06",
+    "pictures": {
+      "lookup": "https://www.bizplug.ai/banner/consulting/demo-consulting?part=option&k=lookup&v=e0925ec8b2",
+      "request": "https://www.bizplug.ai/banner/consulting/demo-consulting?part=option&k=request&v=d476c28f88",
+      "question": "https://www.bizplug.ai/banner/consulting/demo-consulting?part=option&k=question&v=2935838353",
+      "status": "https://www.bizplug.ai/banner/consulting/demo-consulting?part=option&k=status&v=6e28eb9c04",
+      "contact": "https://www.bizplug.ai/banner/consulting/demo-consulting?part=option&k=contact&v=2452144a2a"
+    },
+    "footer": {
+      "text": "Elmbrook\nFictitious demo business. The pictures are stock photos from Pexels, shown for illustration.",
+      "links": [
+        {
+          "label": "bizplug.ai",
+          "url": "https://www.bizplug.ai"
+        }
+      ],
+      "image": "https://www.bizplug.ai/banner/consulting/demo-consulting?part=footer&v=2452144a2a"
+    },
+    "confirmSend": true,
+    "layoutInner": true,
+    "layoutShell": true,
+    "layoutLessons": true,
+    "layoutBook": true,
+    "book": {
+      "items": [
+        {
+          "id": "discovery-call",
+          "name": "Discovery call",
+          "minutes": 30,
+          "amount": null,
+          "price": "",
+          "text": "A free first call about your company and what you want to work on.",
+          "image": null,
+          "photos": [],
+          "facts": [],
+          "link": ""
+        },
+        {
+          "id": "strategy-session",
+          "name": "Strategy session",
+          "minutes": 90,
+          "amount": 450,
+          "price": "$450.00",
+          "text": "A working session with the owner or leadership team on direction and priorities.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Trouble",
+              "value": "Everyone here has a different idea of where we are going",
+              "label": "Trouble",
+              "text": "Everyone here has a different idea of where we are going"
+            },
+            {
+              "key": "Your time",
+              "value": "90 minutes with the owner or leadership team",
+              "label": "Your time",
+              "text": "90 minutes with the owner or leadership team"
+            },
+            {
+              "key": "You get",
+              "value": "Notes from the session; A list of open decisions",
+              "label": "You get",
+              "text": "Notes from the session; A list of open decisions"
+            },
+            {
+              "key": "Who",
+              "value": "Ines Calloway, partner (made up)",
+              "label": "Who",
+              "text": "Ines Calloway, partner (made up)"
+            },
+            {
+              "key": "If it runs over",
+              "value": "We stop on time. A second session is a new request at the listed price.",
+              "label": "If it runs over",
+              "text": "We stop on time. A second session is a new request at the listed price."
+            },
+            {
+              "key": "Not for",
+              "value": "You already agree on the direction and need hands to do the work.",
+              "label": "Not for",
+              "text": "You already agree on the direction and need hands to do the work."
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "operations-review",
+          "name": "Operations review",
+          "minutes": 120,
+          "amount": 600,
+          "price": "$600.00",
+          "text": "A look at how the work gets done today, with a written list of points to discuss.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Trouble",
+              "value": "Nobody can say why orders take so long",
+              "label": "Trouble",
+              "text": "Nobody can say why orders take so long"
+            },
+            {
+              "key": "Your time",
+              "value": "2 hours, on site or on a video call",
+              "label": "Your time",
+              "text": "2 hours, on site or on a video call"
+            },
+            {
+              "key": "You get",
+              "value": "A written list of points to discuss",
+              "label": "You get",
+              "text": "A written list of points to discuss"
+            },
+            {
+              "key": "Who",
+              "value": "Marcus Oyelaran, partner (made up)",
+              "label": "Who",
+              "text": "Marcus Oyelaran, partner (made up)"
+            },
+            {
+              "key": "Not for",
+              "value": "You want every step measured. Look at the Operations project.",
+              "label": "Not for",
+              "text": "You want every step measured. Look at the Operations project."
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "team-workshop",
+          "name": "Team workshop",
+          "minutes": 180,
+          "amount": 1200,
+          "price": "$1,200.00",
+          "text": "A half-day workshop for up to 12 people on a topic agreed beforehand.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Trouble",
+              "value": "Two teams keep blaming each other",
+              "label": "Trouble",
+              "text": "Two teams keep blaming each other"
+            },
+            {
+              "key": "Your time",
+              "value": "Half a day for up to 12 people",
+              "label": "Your time",
+              "text": "Half a day for up to 12 people"
+            },
+            {
+              "key": "You get",
+              "value": "Notes of what was agreed; A list of who does what",
+              "label": "You get",
+              "text": "Notes of what was agreed; A list of who does what"
+            },
+            {
+              "key": "Who",
+              "value": "Marcus Oyelaran, partner (made up)",
+              "label": "Who",
+              "text": "Marcus Oyelaran, partner (made up)"
+            },
+            {
+              "key": "If it runs over",
+              "value": "The room is booked for the half day. We end on time and list what is still open.",
+              "label": "If it runs over",
+              "text": "The room is booked for the half day. We end on time and list what is still open."
+            },
+            {
+              "key": "Not for",
+              "value": "The trouble is between two people. Twelve in a room will not help.",
+              "label": "Not for",
+              "text": "The trouble is between two people. Twelve in a room will not help."
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "growth-planning-session",
+          "name": "Growth planning session",
+          "minutes": 90,
+          "amount": 480,
+          "price": "$480.00",
+          "text": "A session to lay out goals and steps for the next 12 months.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Trouble",
+              "value": "We don't know what to do next year",
+              "label": "Trouble",
+              "text": "We don't know what to do next year"
+            },
+            {
+              "key": "Your time",
+              "value": "90 minutes with whoever decides",
+              "label": "Your time",
+              "text": "90 minutes with whoever decides"
+            },
+            {
+              "key": "You get",
+              "value": "Notes with goals and next steps",
+              "label": "You get",
+              "text": "Notes with goals and next steps"
+            },
+            {
+              "key": "Who",
+              "value": "Ines Calloway, partner (made up)",
+              "label": "Who",
+              "text": "Ines Calloway, partner (made up)"
+            },
+            {
+              "key": "Not for",
+              "value": "You need a full budget. Look at the One-year plan.",
+              "label": "Not for",
+              "text": "You need a full budget. Look at the One-year plan."
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "follow-up-call",
+          "name": "Follow-up call",
+          "minutes": 45,
+          "amount": 180,
+          "price": "$180.00",
+          "text": "A call to go over progress and open questions after a session.",
+          "image": null,
+          "photos": [],
+          "facts": [],
+          "link": ""
+        },
+        {
+          "id": "owner-step-back",
+          "name": "Owner step-back",
+          "minutes": null,
+          "amount": 4200,
+          "price": "$4,200.00",
+          "text": "Decide which decisions stay with you and who takes the rest.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Trouble",
+              "value": "Everything waits for me to decide",
+              "label": "Trouble",
+              "text": "Everything waits for me to decide"
+            },
+            {
+              "key": "Weeks",
+              "value": "2",
+              "label": "Weeks",
+              "text": "2"
+            },
+            {
+              "key": "Your time",
+              "value": "3",
+              "label": "Your time",
+              "text": "3"
+            },
+            {
+              "key": "Plan",
+              "value": "List the decisions 1, Draft who decides what 2",
+              "label": "Plan",
+              "text": "List the decisions 1, Draft who decides what 2"
+            },
+            {
+              "key": "Your part",
+              "value": "Two talks 1, Try it for a week 2",
+              "label": "Your part",
+              "text": "Two talks 1, Try it for a week 2"
+            },
+            {
+              "key": "You get",
+              "value": "A list of who decides what; Spending limits on one page; A weekly meeting plan",
+              "label": "You get",
+              "text": "A list of who decides what; Spending limits on one page; A weekly meeting plan"
+            },
+            {
+              "key": "Who",
+              "value": "Ines Calloway, partner (made up)",
+              "label": "Who",
+              "text": "Ines Calloway, partner (made up)"
+            },
+            {
+              "key": "If it runs over",
+              "value": "The price stays the same unless you ask for more, agreed in writing first.",
+              "label": "If it runs over",
+              "text": "The price stays the same unless you ask for more, agreed in writing first."
+            },
+            {
+              "key": "Not for",
+              "value": "The person you would hand things to is not hired yet.",
+              "label": "Not for",
+              "text": "The person you would hand things to is not hired yet."
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "operations-project",
+          "name": "Operations project",
+          "minutes": null,
+          "amount": 6500,
+          "price": "$6,500.00",
+          "text": "Follow the work through your company, time each step and rank what to change.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Trouble",
+              "value": "Nobody can say why orders take so long",
+              "label": "Trouble",
+              "text": "Nobody can say why orders take so long"
+            },
+            {
+              "key": "Weeks",
+              "value": "5",
+              "label": "Weeks",
+              "text": "5"
+            },
+            {
+              "key": "Your time",
+              "value": "2",
+              "label": "Your time",
+              "text": "2"
+            },
+            {
+              "key": "Plan",
+              "value": "Interviews 1-2, Analysis 2-4, Report 5",
+              "label": "Plan",
+              "text": "Interviews 1-2, Analysis 2-4, Report 5"
+            },
+            {
+              "key": "Your part",
+              "value": "Interviews 1, Answer questions 3-4, Review 5",
+              "label": "Your part",
+              "text": "Interviews 1, Answer questions 3-4, Review 5"
+            },
+            {
+              "key": "You get",
+              "value": "A map of how work moves today; A ranked list of changes; A one-page plan for 90 days",
+              "label": "You get",
+              "text": "A map of how work moves today; A ranked list of changes; A one-page plan for 90 days"
+            },
+            {
+              "key": "Who",
+              "value": "Marcus Oyelaran, partner, with one analyst (made up)",
+              "label": "Who",
+              "text": "Marcus Oyelaran, partner, with one analyst (made up)"
+            },
+            {
+              "key": "If it runs over",
+              "value": "The price stays the same unless you ask for more, agreed in writing first.",
+              "label": "If it runs over",
+              "text": "The price stays the same unless you ask for more, agreed in writing first."
+            },
+            {
+              "key": "Not for",
+              "value": "You know what to change and need people to do it. This ends with a plan, not with staff.",
+              "label": "Not for",
+              "text": "You know what to change and need people to do it. This ends with a plan, not with staff."
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "one-year-plan",
+          "name": "One-year plan",
+          "minutes": null,
+          "amount": 9800,
+          "price": "$9,800.00",
+          "text": "Agree on a few goals, a budget and what you will stop doing.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Trouble",
+              "value": "We don't know what to do next year",
+              "label": "Trouble",
+              "text": "We don't know what to do next year"
+            },
+            {
+              "key": "Weeks",
+              "value": "4",
+              "label": "Weeks",
+              "text": "4"
+            },
+            {
+              "key": "Your time",
+              "value": "3",
+              "label": "Your time",
+              "text": "3"
+            },
+            {
+              "key": "Plan",
+              "value": "Read the numbers 1, Compare three directions 2-3, Write plan and budget 4",
+              "label": "Plan",
+              "text": "Read the numbers 1, Compare three directions 2-3, Write plan and budget 4"
+            },
+            {
+              "key": "Your part",
+              "value": "Kickoff 1, Leadership day 3, Review 4",
+              "label": "Your part",
+              "text": "Kickoff 1, Leadership day 3, Review 4"
+            },
+            {
+              "key": "You get",
+              "value": "A one-page plan; A budget by month; A list of what to stop",
+              "label": "You get",
+              "text": "A one-page plan; A budget by month; A list of what to stop"
+            },
+            {
+              "key": "Who",
+              "value": "Ines Calloway, partner, with one analyst (made up)",
+              "label": "Who",
+              "text": "Ines Calloway, partner, with one analyst (made up)"
+            },
+            {
+              "key": "If it runs over",
+              "value": "The price stays the same unless you ask for more, agreed in writing first.",
+              "label": "If it runs over",
+              "text": "The price stays the same unless you ask for more, agreed in writing first."
+            },
+            {
+              "key": "Not for",
+              "value": "You need to raise money next month. Speak to an accountant or a banker first.",
+              "label": "Not for",
+              "text": "You need to raise money next month. Speak to an accountant or a banker first."
+            },
+            {
+              "key": "Payment",
+              "value": "Half at the start, half at the end, arranged with the firm",
+              "label": "Payment",
+              "text": "Half at the start, half at the end, arranged with the firm"
+            }
+          ],
+          "link": ""
+        }
+      ],
+      "lists": [],
+      "currency": "USD",
+      "hours": {
+        "mon": [
+          "09:00",
+          "17:00"
+        ],
+        "tue": [
+          "09:00",
+          "17:00"
+        ],
+        "wed": [
+          "09:00",
+          "17:00"
+        ],
+        "thu": [
+          "09:00",
+          "17:00"
+        ],
+        "fri": [
+          "09:00",
+          "17:00"
+        ]
+      }
+    },
+    "contact": {
+      "title": "Contact BizPlug",
+      "description": "Questions about this plugin, or one like it for your business.",
+      "whatsapp": "https://wa.me/17047372724?text=Hi%20BizPlug%2C%20I'm%20using%20the%20Demo%20Consulting%20plugin%20in%20ChatGPT%20and%20would%20like%20to%20know%20more.",
+      "email": "mailto:info@bizplug.ai"
+    }
+  }
+}

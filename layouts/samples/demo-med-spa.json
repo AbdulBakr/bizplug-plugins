@@ -1,0 +1,640 @@
+{
+  "view": "menu",
+  "title": "Demo Med Spa",
+  "subtitle": "Book aesthetic treatments and consults",
+  "options": [
+    {
+      "tool": "find_treatment_slots",
+      "kind": "lookup",
+      "title": "Treatment times",
+      "description": "See treatments and consults, with the open times on a day.",
+      "example": "When can I book a consult this week?",
+      "before": {
+        "title": "Open times",
+        "description": "See what can be booked and the open times on a day.",
+        "example": "What times are open this week?"
+      }
+    },
+    {
+      "tool": "request_treatment",
+      "kind": "request",
+      "title": "Request a treatment",
+      "description": "Ask for a treatment or consult time. The med spa confirms it.",
+      "example": "Book the first open time on Saturday",
+      "before": {
+        "title": "Request the appointment",
+        "description": "Ask for an open time. The business confirms the appointment.",
+        "example": "Book the first open time on Tuesday"
+      }
+    },
+    {
+      "tool": "get_business_info",
+      "kind": "question",
+      "title": "Ask a question",
+      "description": "Answers from the business's own information: treatments, pricing and consultation requests.",
+      "example": "What does a first facial cost?"
+    },
+    {
+      "tool": "get_treatment_status",
+      "kind": "status",
+      "title": "Treatment status",
+      "description": "Check a treatment request with its reference.",
+      "example": "What's the status of my treatment request?",
+      "before": {
+        "title": "Request status",
+        "description": "Check a request with its reference.",
+        "example": "What's the status of my request?"
+      }
+    },
+    {
+      "tool": "get_contact",
+      "kind": "contact",
+      "title": "Contact the business",
+      "description": "Phone, email, website and opening hours.",
+      "example": "How do I contact the business?"
+    }
+  ],
+  "plugin": {
+    "title": "Demo Med Spa",
+    "subtitle": "Book aesthetic treatments and consults",
+    "bound": true,
+    "inCard": true,
+    "nav": true,
+    "stayCal": false,
+    "countBase": "https://www.bizplug.ai/go/med-spa/demo-med-spa",
+    "crash": "https://www.bizplug.ai/go/med-spa",
+    "listing": "panel",
+    "listingGrid": true,
+    "eventPanels": true,
+    "askMore": true,
+    "askHint": true,
+    "homeFocus": true,
+    "phoneRoom": true,
+    "phoneKeep": true,
+    "screenKeep": true,
+    "phoneTop": true,
+    "progressSolid": true,
+    "hostResend": true,
+    "tabLoading": true,
+    "newsAsk": true,
+    "footerOnce": true,
+    "hostOnce": true,
+    "steadyStay": true,
+    "ratesDetails": true,
+    "monthsAhead": true,
+    "itemPicture": true,
+    "phoneFix": true,
+    "phoneFull": true,
+    "serviceTaps": true,
+    "askMoreHint": true,
+    "assistantAsk": true,
+    "itemAsks": {},
+    "askFeedback": true,
+    "askWhere": true,
+    "askedNotes": true,
+    "askPanel": true,
+    "followCards": true,
+    "menuAsk": true,
+    "layoutAsk": true,
+    "slug": "demo-med-spa",
+    "quick": {
+      "services": [
+        {
+          "id": "signature-facial",
+          "name": "Signature Facial"
+        },
+        {
+          "id": "light-peel",
+          "name": "Light Chemical Peel"
+        },
+        {
+          "id": "laser-consult",
+          "name": "Laser Hair Removal Consult"
+        },
+        {
+          "id": "relaxation-massage",
+          "name": "Relaxation Massage"
+        },
+        {
+          "id": "skin-consultation",
+          "name": "Skin Consultation"
+        },
+        {
+          "id": "express-facial",
+          "name": "Express Facial"
+        },
+        {
+          "id": "microneedling",
+          "name": "Microneedling"
+        },
+        {
+          "id": "light-treatment",
+          "name": "Light Treatment for Redness and Spots"
+        }
+      ]
+    },
+    "businessName": "Demo Med Spa",
+    "sample": true,
+    "engine": "appt",
+    "span": null,
+    "noun": "treatment",
+    "needsContact": true,
+    "theme": {
+      "a1": "#f0abfc",
+      "a2": "#a78bfa",
+      "ink": "#1a1030",
+      "bg": "#140f24",
+      "glow": "rgba(240,171,252,.14)"
+    },
+    "fonts": {
+      "own": {},
+      "theme": {}
+    },
+    "banner": "https://www.bizplug.ai/banner/med-spa/demo-med-spa?v=88bdd76ae9",
+    "pictures": {
+      "lookup": "https://www.bizplug.ai/banner/med-spa/demo-med-spa?part=option&k=lookup&v=ded7834283",
+      "request": "https://www.bizplug.ai/banner/med-spa/demo-med-spa?part=option&k=request&v=b4be6eeebf",
+      "question": "https://www.bizplug.ai/banner/med-spa/demo-med-spa?part=option&k=question&v=d4b37c3860",
+      "status": "https://www.bizplug.ai/banner/med-spa/demo-med-spa?part=option&k=status&v=b6b29c407f",
+      "contact": "https://www.bizplug.ai/banner/med-spa/demo-med-spa?part=option&k=contact&v=d4dca73457"
+    },
+    "footer": {
+      "text": "Willowmere\nFictitious demo business. The pictures are stock photos from Pexels, shown for illustration.",
+      "links": [
+        {
+          "label": "bizplug.ai",
+          "url": "https://www.bizplug.ai"
+        }
+      ],
+      "image": "https://www.bizplug.ai/banner/med-spa/demo-med-spa?part=footer&v=a3f74bf7bf"
+    },
+    "confirmSend": true,
+    "layoutInner": true,
+    "layoutShell": true,
+    "layoutLessons": true,
+    "contact": {
+      "title": "Contact BizPlug",
+      "description": "Questions about this plugin, or one like it for your business.",
+      "whatsapp": "https://wa.me/17047372724?text=Hi%20BizPlug%2C%20I'm%20using%20the%20Demo%20Med%20Spa%20plugin%20in%20ChatGPT%20and%20would%20like%20to%20know%20more.",
+      "email": "mailto:info@bizplug.ai"
+    },
+    "layoutBook": true,
+    "book": {
+      "items": [
+        {
+          "id": "signature-facial",
+          "name": "Signature Facial",
+          "minutes": 60,
+          "amount": 120,
+          "price": "$120.00",
+          "text": "A cleanse, exfoliation, mask and moisturiser, with products chosen on the day.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Area",
+              "value": "Forehead, Around the eyes, Cheeks, Jaw and neck",
+              "label": "Area",
+              "text": "Forehead, Around the eyes, Cheeks, Jaw and neck"
+            },
+            {
+              "key": "Healing days",
+              "value": "0",
+              "label": "Healing days",
+              "text": "0"
+            },
+            {
+              "key": "Day 0",
+              "value": "A little pink for an hour or so",
+              "label": "Day 0",
+              "text": "A little pink for an hour or so"
+            },
+            {
+              "key": "Done by",
+              "value": "Licensed esthetician",
+              "label": "Done by",
+              "text": "Licensed esthetician"
+            },
+            {
+              "key": "How it feels",
+              "value": "A cleanse, a mask and moisturiser. No needles.",
+              "label": "How it feels",
+              "text": "A cleanse, a mask and moisturiser. No needles."
+            },
+            {
+              "key": "Sessions",
+              "value": "1",
+              "label": "Sessions",
+              "text": "1"
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "light-peel",
+          "name": "Light Chemical Peel",
+          "minutes": 45,
+          "amount": 150,
+          "price": "$150.00",
+          "text": "A light peel applied by a member of the team after a short skin check.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Area",
+              "value": "Forehead, Cheeks, Jaw and neck",
+              "label": "Area",
+              "text": "Forehead, Cheeks, Jaw and neck"
+            },
+            {
+              "key": "Healing days",
+              "value": "4-6",
+              "label": "Healing days",
+              "text": "4-6"
+            },
+            {
+              "key": "Day 0-1",
+              "value": "Pink and tight",
+              "label": "Day 0-1",
+              "text": "Pink and tight"
+            },
+            {
+              "key": "Day 2-5",
+              "value": "Flaking",
+              "label": "Day 2-5",
+              "text": "Flaking"
+            },
+            {
+              "key": "Day 6",
+              "value": "Settled for most of our clients",
+              "label": "Day 6",
+              "text": "Settled for most of our clients"
+            },
+            {
+              "key": "Sessions",
+              "value": "3",
+              "label": "Sessions",
+              "text": "3"
+            },
+            {
+              "key": "Done by",
+              "value": "Licensed esthetician",
+              "label": "Done by",
+              "text": "Licensed esthetician"
+            },
+            {
+              "key": "How it feels",
+              "value": "Stings or tingles for a few minutes while the peel is on",
+              "label": "How it feels",
+              "text": "Stings or tingles for a few minutes while the peel is on"
+            },
+            {
+              "key": "When to wait",
+              "value": "After recent sun. We go through a short checklist with you before every peel.",
+              "label": "When to wait",
+              "text": "After recent sun. We go through a short checklist with you before every peel."
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "laser-consult",
+          "name": "Laser Hair Removal Consult",
+          "minutes": 30,
+          "amount": 40,
+          "price": "$40.00",
+          "text": "A talk about laser hair removal here and a price for your areas; no treatment on the day.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Area",
+              "value": "Lips, Jaw and neck, Body",
+              "label": "Area",
+              "text": "Lips, Jaw and neck, Body"
+            },
+            {
+              "key": "Healing days",
+              "value": "0",
+              "label": "Healing days",
+              "text": "0"
+            },
+            {
+              "key": "Done by",
+              "value": "Certified laser technician",
+              "label": "Done by",
+              "text": "Certified laser technician"
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "relaxation-massage",
+          "name": "Relaxation Massage",
+          "minutes": 60,
+          "amount": 110,
+          "price": "$110.00",
+          "text": "A full-body massage with light to medium pressure.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Area",
+              "value": "Body",
+              "label": "Area",
+              "text": "Body"
+            },
+            {
+              "key": "Healing days",
+              "value": "0",
+              "label": "Healing days",
+              "text": "0"
+            },
+            {
+              "key": "Done by",
+              "value": "Licensed massage therapist",
+              "label": "Done by",
+              "text": "Licensed massage therapist"
+            },
+            {
+              "key": "How it feels",
+              "value": "Light to medium pressure",
+              "label": "How it feels",
+              "text": "Light to medium pressure"
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "skin-consultation",
+          "name": "Skin Consultation",
+          "minutes": 30,
+          "amount": 50,
+          "price": "$50.00",
+          "text": "A one-to-one talk about your skin and the treatments the spa offers.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Done by",
+              "value": "Registered nurse",
+              "label": "Done by",
+              "text": "Registered nurse"
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "express-facial",
+          "name": "Express Facial",
+          "minutes": 30,
+          "amount": 70,
+          "price": "$70.00",
+          "text": "A shorter facial: cleanse, mask and moisturiser.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Area",
+              "value": "Forehead, Around the eyes, Cheeks, Jaw and neck",
+              "label": "Area",
+              "text": "Forehead, Around the eyes, Cheeks, Jaw and neck"
+            },
+            {
+              "key": "Healing days",
+              "value": "0",
+              "label": "Healing days",
+              "text": "0"
+            },
+            {
+              "key": "Done by",
+              "value": "Licensed esthetician",
+              "label": "Done by",
+              "text": "Licensed esthetician"
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "microneedling",
+          "name": "Microneedling",
+          "minutes": 60,
+          "amount": 320,
+          "price": "$320.00",
+          "text": "Fine needles are passed over the skin after a numbing cream.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Area",
+              "value": "Forehead, Cheeks, Jaw and neck",
+              "label": "Area",
+              "text": "Forehead, Cheeks, Jaw and neck"
+            },
+            {
+              "key": "Healing days",
+              "value": "3-4",
+              "label": "Healing days",
+              "text": "3-4"
+            },
+            {
+              "key": "Day 0-1",
+              "value": "Red. No makeup",
+              "label": "Day 0-1",
+              "text": "Red. No makeup"
+            },
+            {
+              "key": "Day 2-3",
+              "value": "Pink and dry",
+              "label": "Day 2-3",
+              "text": "Pink and dry"
+            },
+            {
+              "key": "Day 4",
+              "value": "Settled for most of our clients",
+              "label": "Day 4",
+              "text": "Settled for most of our clients"
+            },
+            {
+              "key": "Sessions",
+              "value": "3",
+              "label": "Sessions",
+              "text": "3"
+            },
+            {
+              "key": "Done by",
+              "value": "Licensed esthetician",
+              "label": "Done by",
+              "text": "Licensed esthetician"
+            },
+            {
+              "key": "How it feels",
+              "value": "Pressure and some scratching, with numbing cream on",
+              "label": "How it feels",
+              "text": "Pressure and some scratching, with numbing cream on"
+            },
+            {
+              "key": "When to wait",
+              "value": "While you have a breakout or a cold sore",
+              "label": "When to wait",
+              "text": "While you have a breakout or a cold sore"
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "light-treatment",
+          "name": "Light Treatment for Redness and Spots",
+          "minutes": 45,
+          "amount": 350,
+          "price": "$350.00",
+          "text": "Short flashes of light on the cheeks, with a patch test first.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Area",
+              "value": "Cheeks",
+              "label": "Area",
+              "text": "Cheeks"
+            },
+            {
+              "key": "Healing days",
+              "value": "7-10",
+              "label": "Healing days",
+              "text": "7-10"
+            },
+            {
+              "key": "Day 0-1",
+              "value": "Warm and pink",
+              "label": "Day 0-1",
+              "text": "Warm and pink"
+            },
+            {
+              "key": "Day 2-9",
+              "value": "Spots look darker, then flake off",
+              "label": "Day 2-9",
+              "text": "Spots look darker, then flake off"
+            },
+            {
+              "key": "Day 10",
+              "value": "Settled for most of our clients",
+              "label": "Day 10",
+              "text": "Settled for most of our clients"
+            },
+            {
+              "key": "Sessions",
+              "value": "3",
+              "label": "Sessions",
+              "text": "3"
+            },
+            {
+              "key": "Done by",
+              "value": "Registered nurse",
+              "label": "Done by",
+              "text": "Registered nurse"
+            },
+            {
+              "key": "How it feels",
+              "value": "Quick snaps, like a rubber band",
+              "label": "How it feels",
+              "text": "Quick snaps, like a rubber band"
+            },
+            {
+              "key": "When to wait",
+              "value": "With a recent tan. A patch test comes first.",
+              "label": "When to wait",
+              "text": "With a recent tan. A patch test comes first."
+            }
+          ],
+          "link": ""
+        },
+        {
+          "id": "lip-filler",
+          "name": "Lip Filler",
+          "minutes": 45,
+          "amount": 650,
+          "price": "$650.00",
+          "text": "Filler placed in the lips by a registered nurse, after a consultation.",
+          "image": null,
+          "photos": [],
+          "facts": [
+            {
+              "key": "Area",
+              "value": "Lips",
+              "label": "Area",
+              "text": "Lips"
+            },
+            {
+              "key": "Healing days",
+              "value": "7-14",
+              "label": "Healing days",
+              "text": "7-14"
+            },
+            {
+              "key": "Day 0-3",
+              "value": "Swollen and tender",
+              "label": "Day 0-3",
+              "text": "Swollen and tender"
+            },
+            {
+              "key": "Day 4-13",
+              "value": "Swelling and any bruising fade",
+              "label": "Day 4-13",
+              "text": "Swelling and any bruising fade"
+            },
+            {
+              "key": "Day 14",
+              "value": "Settled for most of our clients",
+              "label": "Day 14",
+              "text": "Settled for most of our clients"
+            },
+            {
+              "key": "Sessions",
+              "value": "1",
+              "label": "Sessions",
+              "text": "1"
+            },
+            {
+              "key": "Done by",
+              "value": "Registered nurse, after a consultation",
+              "label": "Done by",
+              "text": "Registered nurse, after a consultation"
+            },
+            {
+              "key": "How it feels",
+              "value": "Small pinches, with numbing cream on",
+              "label": "How it feels",
+              "text": "Small pinches, with numbing cream on"
+            }
+          ],
+          "link": ""
+        }
+      ],
+      "lists": [],
+      "currency": "USD",
+      "hours": {
+        "tue": [
+          "10:00",
+          "18:00"
+        ],
+        "wed": [
+          "10:00",
+          "18:00"
+        ],
+        "thu": [
+          "10:00",
+          "18:00"
+        ],
+        "fri": [
+          "10:00",
+          "18:00"
+        ],
+        "sat": [
+          "09:00",
+          "15:00"
+        ]
+      }
+    }
+  }
+}

@@ -43,7 +43,7 @@ Prefer not to write the file? Describe the industry in the [Propose a new indust
 - In-progress indicators, what a card shows while it waits, and how to add one: [PROGRESS.md](PROGRESS.md)
 - Booking systems: how a booking page's links are written, and how to add a system: [booking-systems/README.md](booking-systems/README.md)
 - Menu layouts, with desktop and mobile pictures, and how to code one: [LAYOUTS.md](LAYOUTS.md)
-- Activities and games in the card (a poll, a scored check, clips, a timed build; games: Firefly Maze, Cargo Drop, Comet Watch, Property Ladder, Canyon Glide) and the kit to build your own. Hosted plugins run BizPlug's own; contributions are welcome: [ACTIVITIES.md](ACTIVITIES.md)
+- Activities and games in the card (a poll, a scored check, clips, a timed build; games: Firefly Maze, Cargo Drop, Comet Watch, Property Ladder, Canyon Glide; Urban Living Run opens on its own page at GamezPlug) and the kit to build your own. Hosted plugins run BizPlug's own; contributions are welcome: [ACTIVITIES.md](ACTIVITIES.md)
 - Animations for the card, each one a JSON file, and the kit to make your own and put it on a plugin in a menu layout: [ANIMATIONS.md](ANIMATIONS.md)
 - Contribute a plugin, a theme, a layout or an industry: [Contribute](#contribute-plugins-themes-layouts-and-industries)
 - Skills for AI agents, such as building a business's plugin from its website: [Skills](#skills-for-ai-agents)
@@ -173,10 +173,20 @@ By opening a pull request you agree that your contribution is published under th
 
 Not on GitHub? Use the forms instead: [Propose a card theme](https://github.com/msg2ai/bizplug-plugins/issues/new?template=card-theme.yml), [Propose a menu layout](https://github.com/msg2ai/bizplug-plugins/issues/new?template=menu-layout.yml), or https://www.bizplug.ai/marketplace#submit for a plugin. Questions: info@bizplug.ai.
 
-## Version 0.201.0
+## Version 0.211.0
 
 All 98 plugins share one version. What changed in each:
 
+- **0.211.0** (31 December 2026): New menu layouts let customers look through what you offer, pick up to three things and ask for a time, all on the first screen.
+- **0.210.0** (30 December 2026): In full screen in ChatGPT's phone app, the card starts below the phone's status bar and ChatGPT's close button.
+- **0.209.0** (30 December 2026): In full screen, tapping a month, a date or a panel no longer sends the customer back to the top of the card.
+- **0.208.0** (29 December 2026): On a phone in ChatGPT, the first tap opens what was tapped and the card keeps its place in full screen.
+- **0.207.0** (29 December 2026): Vacation rentals: nights booked elsewhere are blocked in your plugin's calendar, read from each home's booking calendar when you press Sync now.
+- **0.206.0** (28 December 2026): Choose the fonts of your card: one for headings and one for text.
+- **0.205.0** (28 December 2026): Events: your WhatsApp assistant on a green banner across the card, with what it offers, screenshots and Open WhatsApp.
+- **0.204.0** (27 December 2026): After a question is sent to the chat, the card says where the answer is on a phone or a computer.
+- **0.203.0** (27 December 2026): Plugins on BizPlug: the listed businesses' plugins in one card, where the BizPlug team switches it on.
+- **0.202.0** (27 December 2026): Our plugins: list your other plugins in your card.
 - **0.201.0** (25 December 2026): Ready questions about a watch, a diamond or a piece of jewelry, and a button that shows its question was sent.
 - **0.200.0** (25 December 2026): Customers can ask ChatGPT or Claude for a full overview of a watch.
 - **0.199.0** (25 December 2026): Prices in your lists show with your currency.
@@ -185,7 +195,7 @@ All 98 plugins share one version. What changed in each:
 - **0.196.0** (25 December 2026): Lessons: the Academy menu layout opens on the next lesson, then the stars, the favorites and big course covers.
 - **0.195.0** (25 December 2026): Diamond explorer: customers see what each grade does to a diamond, then open and compare the store's own stones.
 - **0.194.0** (24 December 2026): Lessons: learners keep their progress with their email instead of a code to write down.
-- **0.193.0** (24 December 2026): Vacation rentals: a new menu layout, Coastal Elegance, with your homes on the first screen, a page for each home and My trip.
+- **0.193.0** (24 December 2026): Vacation rentals: a new menu layout, Website View, with your homes on the first screen, a page for each home and My trip.
 - **0.192.0** (24 December 2026): Vacation rentals: a shorter menu, without the Request a stay and Which home fits buttons.
 - **0.191.0** (24 December 2026): Lessons: asking for a subject also finds the course named after it.
 - **0.190.0** (24 December 2026): Lessons: a Learners page shows the teacher how many learn and how the class gets on, in totals.
@@ -382,6 +392,7 @@ The plugins BizPlug serves besides the industry plugins, newest first, as on htt
 
 | Plugin | Kind | Added | What it does | MCP server URL |
 | --- | --- | --- | --- | --- |
+| WhatsApp Campaigns | msg2ai | 2027-01-01 | A library of 500+ WhatsApp campaign templates and 80+ conversation flows to customize and send through your own provider. | `https://mcp.bizplug.ai/plugin/saas/whatsapp-campaigns` |
 | Rethink Labs | msg2ai | 2026-11-18 | AI and blockchain consulting for businesses. Ask about the services and book an AI discovery call. | `https://mcp.bizplug.ai/plugin/consulting/rethink-labs` |
 | msg2ai | msg2ai | 2026-11-18 | AI messaging for hotels, vacation rentals and events: AI Ambassador, ChatGPT apps and WhatsApp concierges. | `https://mcp.bizplug.ai/plugin/consulting/msg2ai` |
 | AI Ambassador | msg2ai | 2026-11-18 | An AI assistant that answers guests and attendees around the clock on WhatsApp, SMS and RCS. | `https://mcp.bizplug.ai/plugin/consulting/ai-ambassador` |

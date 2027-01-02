@@ -1606,6 +1606,7 @@ const RULES: IndustryFileRules = {
     "newsletter",
     "places",
     "plans",
+    "plugins",
     "prices",
     "rates",
     "records",

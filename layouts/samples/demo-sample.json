@@ -1,0 +1,630 @@
+{
+  "view": "menu",
+  "title": "Maison Verane (sample profile)",
+  "subtitle": "Private viewings for diamonds, jewelry and watches",
+  "options": [
+    {
+      "tool": "find_viewing_times",
+      "kind": "lookup",
+      "title": "Viewing times",
+      "description": "See what can be booked and the open times on a day.",
+      "example": "What times are open this week?",
+      "defaultTitle": "Open times"
+    },
+    {
+      "tool": "book_private_viewing",
+      "kind": "request",
+      "title": "Book a private viewing",
+      "description": "Ask for an open time. The business confirms the appointment.",
+      "example": "Book the first open time on Tuesday",
+      "defaultTitle": "Request the appointment"
+    },
+    {
+      "tool": "get_business_info",
+      "kind": "question",
+      "title": "Ask a question",
+      "description": "Answers from the business's own information: private viewings, diamonds and their grades, jewelry, new and pre-owned watches, custom design, repairs, valuations and opening hours.",
+      "example": "Can I see 1.5 carat oval diamonds in person this Saturday?"
+    },
+    {
+      "tool": "get_viewing_status",
+      "kind": "status",
+      "title": "My viewing",
+      "description": "Check a request with its reference.",
+      "example": "What's the status of my request?",
+      "defaultTitle": "Request status"
+    },
+    {
+      "tool": "find_diamonds",
+      "kind": "collection",
+      "key": "diamonds",
+      "title": "Diamonds",
+      "description": "The store's loose diamonds, with shape, carat, color, clarity, cut, fluorescence, origin and the laboratory report.",
+      "example": "Which oval diamonds do you have over 1.5 carats?"
+    },
+    {
+      "tool": "find_jewelry",
+      "kind": "collection",
+      "key": "jewelry",
+      "title": "Jewelry",
+      "description": "Rings, necklaces, earrings and bracelets the store has, with metal, stones and price.",
+      "example": "Do you have white gold engagement rings?"
+    },
+    {
+      "tool": "find_watches",
+      "kind": "collection",
+      "key": "watches",
+      "title": "Watches",
+      "description": "The store's new and pre-owned watches, with brand, reference, year, condition, and box and papers.",
+      "example": "Which pre-owned dive watches do you have with box and papers?"
+    },
+    {
+      "tool": "request_valuation",
+      "kind": "customform",
+      "title": "Sell, trade in or value",
+      "description": "When someone wants to sell or trade in a watch, diamond or piece of jewelry, or needs a valuation for insurance.",
+      "example": "I'd like to send: Sell, trade in or value",
+      "key": "request_valuation",
+      "icon": "form"
+    },
+    {
+      "tool": "design_custom_piece",
+      "kind": "customform",
+      "title": "Design a custom piece",
+      "description": "When someone wants a ring or another piece made for them.",
+      "example": "I'd like to send: Design a custom piece",
+      "key": "design_custom_piece",
+      "icon": "form"
+    },
+    {
+      "tool": "get_contact",
+      "kind": "contact",
+      "title": "Contact the business",
+      "description": "Phone, email, website and opening hours.",
+      "example": "How do I contact the business?"
+    }
+  ],
+  "plugin": {
+    "title": "Maison Verane (sample profile)",
+    "subtitle": "Private viewings for diamonds, jewelry and watches",
+    "bound": true,
+    "inCard": true,
+    "nav": true,
+    "stayCal": false,
+    "countBase": "https://www.bizplug.ai/go/jewelry-watches/demo-sample",
+    "crash": "https://www.bizplug.ai/go/jewelry-watches",
+    "listing": "panel",
+    "listingGrid": true,
+    "eventPanels": true,
+    "askMore": true,
+    "askHint": true,
+    "homeFocus": true,
+    "phoneRoom": true,
+    "phoneKeep": true,
+    "screenKeep": true,
+    "phoneTop": true,
+    "progressSolid": true,
+    "hostResend": true,
+    "tabLoading": true,
+    "newsAsk": true,
+    "footerOnce": true,
+    "hostOnce": true,
+    "steadyStay": true,
+    "ratesDetails": true,
+    "monthsAhead": true,
+    "itemPicture": true,
+    "phoneFix": true,
+    "phoneFull": true,
+    "serviceTaps": true,
+    "askMoreHint": true,
+    "assistantAsk": true,
+    "itemAsks": {},
+    "askFeedback": true,
+    "askWhere": true,
+    "askedNotes": true,
+    "askPanel": true,
+    "followCards": true,
+    "menuAsk": true,
+    "layoutAsk": true,
+    "slug": "demo-sample",
+    "quick": {
+      "services": [
+        {
+          "id": "diamond-viewing-with-a-specialist",
+          "name": "Diamond viewing with a specialist"
+        }
+      ]
+    },
+    "businessName": "Maison Verane (sample profile)",
+    "sample": true,
+    "engine": "appt",
+    "span": null,
+    "noun": "viewing",
+    "needsContact": true,
+    "theme": {
+      "a1": "#fde68a",
+      "a2": "#d4a24c",
+      "ink": "#1a1406",
+      "bg": "#121110",
+      "glow": "rgba(253,230,138,.12)"
+    },
+    "fonts": {
+      "own": {},
+      "theme": {}
+    },
+    "confirmSend": true,
+    "layoutInner": true,
+    "layoutShell": true,
+    "layoutLessons": true,
+    "contact": {
+      "title": "Contact BizPlug",
+      "description": "Questions about this plugin, or one like it for your business.",
+      "whatsapp": "https://wa.me/17047372724?text=Hi%20BizPlug%2C%20I'm%20using%20the%20Maison%20Verane%20(sample%20profile)%20plugin%20in%20ChatGPT%20and%20would%20like%20to%20know%20more.",
+      "email": "mailto:info@bizplug.ai"
+    },
+    "customForms": [
+      {
+        "key": "request_valuation",
+        "title": "Sell, trade in or value",
+        "when": "When someone wants to sell or trade in a watch, diamond or piece of jewelry, or needs a valuation for insurance.",
+        "fields": [
+          {
+            "key": "piece",
+            "label": "What is it?",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "purpose",
+            "label": "What for?",
+            "type": "select",
+            "required": true,
+            "options": [
+              "Sell",
+              "Trade in",
+              "Insurance valuation"
+            ]
+          },
+          {
+            "key": "year",
+            "label": "Year, if you know it",
+            "type": "text"
+          },
+          {
+            "key": "papers",
+            "label": "Box, papers or laboratory report?",
+            "type": "boolean"
+          },
+          {
+            "key": "condition",
+            "label": "Condition and service history",
+            "type": "textarea"
+          }
+        ]
+      },
+      {
+        "key": "design_custom_piece",
+        "title": "Design a custom piece",
+        "when": "When someone wants a ring or another piece made for them.",
+        "fields": [
+          {
+            "key": "piece",
+            "label": "What would you like made?",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "stone",
+            "label": "Stone, if you have one in mind",
+            "type": "text"
+          },
+          {
+            "key": "metal",
+            "label": "Metal",
+            "type": "select",
+            "options": [
+              "Platinum",
+              "White gold",
+              "Yellow gold",
+              "Rose gold",
+              "Not sure"
+            ]
+          },
+          {
+            "key": "budget",
+            "label": "Budget",
+            "type": "text"
+          },
+          {
+            "key": "needed",
+            "label": "Needed by",
+            "type": "date"
+          },
+          {
+            "key": "ideas",
+            "label": "Your ideas",
+            "type": "textarea",
+            "required": true
+          }
+        ]
+      }
+    ],
+    "layoutBook": true,
+    "book": {
+      "items": [
+        {
+          "id": "diamond-viewing-with-a-specialist",
+          "name": "Diamond viewing with a specialist",
+          "minutes": 45,
+          "amount": null,
+          "price": "",
+          "text": "",
+          "image": null,
+          "photos": [],
+          "facts": [],
+          "link": ""
+        }
+      ],
+      "lists": [
+        {
+          "key": "diamonds",
+          "title": "Diamonds",
+          "noun": "diamond",
+          "tool": "find_diamonds",
+          "total": 3,
+          "columns": [
+            {
+              "key": "name",
+              "label": "Diamond",
+              "type": "text"
+            },
+            {
+              "key": "shape",
+              "label": "Shape",
+              "type": "choice"
+            },
+            {
+              "key": "origin",
+              "label": "Origin",
+              "type": "choice"
+            },
+            {
+              "key": "carat",
+              "label": "Carat",
+              "type": "number"
+            },
+            {
+              "key": "color",
+              "label": "Color",
+              "type": "text"
+            },
+            {
+              "key": "clarity",
+              "label": "Clarity",
+              "type": "text"
+            },
+            {
+              "key": "cut",
+              "label": "Cut or finish",
+              "type": "text"
+            },
+            {
+              "key": "fluorescence",
+              "label": "Fluorescence",
+              "type": "text"
+            },
+            {
+              "key": "price",
+              "label": "Price",
+              "type": "number"
+            },
+            {
+              "key": "about",
+              "label": "About it",
+              "type": "longtext"
+            },
+            {
+              "key": "photo",
+              "label": "Photo",
+              "type": "image"
+            },
+            {
+              "key": "report",
+              "label": "Laboratory report",
+              "type": "link"
+            }
+          ],
+          "rows": [
+            {
+              "id": "diamonds-1",
+              "name": "1.51 ct oval, F VS1",
+              "values": {
+                "name": "1.51 ct oval, F VS1",
+                "shape": "Oval",
+                "origin": "Natural",
+                "carat": "1.51",
+                "color": "F",
+                "clarity": "VS1",
+                "cut": "Excellent polish and symmetry",
+                "fluorescence": "Faint",
+                "price": "14800",
+                "about": "A slender oval, 9.0 by 6.5 mm."
+              },
+              "nums": {
+                "carat": 1.51,
+                "price": 14800
+              },
+              "asWritten": {
+                "shape": "Oval",
+                "origin": "Natural"
+              }
+            },
+            {
+              "id": "diamonds-2",
+              "name": "1.02 ct round, G VS2",
+              "values": {
+                "name": "1.02 ct round, G VS2",
+                "shape": "Round",
+                "origin": "Natural",
+                "carat": "1.02",
+                "color": "G",
+                "clarity": "VS2",
+                "cut": "Excellent",
+                "fluorescence": "None",
+                "price": "7900",
+                "about": "A round brilliant, 6.4 mm across."
+              },
+              "nums": {
+                "carat": 1.02,
+                "price": 7900
+              },
+              "asWritten": {
+                "shape": "Round",
+                "origin": "Natural"
+              }
+            },
+            {
+              "id": "diamonds-3",
+              "name": "2.03 ct emerald, lab-grown",
+              "values": {
+                "name": "2.03 ct emerald, lab-grown",
+                "shape": "Emerald",
+                "origin": "Laboratory-grown",
+                "carat": "2.03",
+                "color": "E",
+                "clarity": "VVS2",
+                "cut": "Excellent polish",
+                "fluorescence": "None",
+                "price": "2400",
+                "about": "A laboratory-grown step cut, 8.5 by 6.0 mm."
+              },
+              "nums": {
+                "carat": 2.03,
+                "price": 2400
+              },
+              "asWritten": {
+                "shape": "Emerald",
+                "origin": "Laboratory-grown"
+              }
+            }
+          ]
+        },
+        {
+          "key": "jewelry",
+          "title": "Jewelry",
+          "noun": "piece",
+          "tool": "find_jewelry",
+          "total": 2,
+          "columns": [
+            {
+              "key": "name",
+              "label": "Piece",
+              "type": "text"
+            },
+            {
+              "key": "kind",
+              "label": "Kind",
+              "type": "choice"
+            },
+            {
+              "key": "metal",
+              "label": "Metal",
+              "type": "choice"
+            },
+            {
+              "key": "stones",
+              "label": "Stones",
+              "type": "text"
+            },
+            {
+              "key": "price",
+              "label": "Price",
+              "type": "number"
+            },
+            {
+              "key": "about",
+              "label": "About it",
+              "type": "longtext"
+            },
+            {
+              "key": "photo",
+              "label": "Photo",
+              "type": "image"
+            },
+            {
+              "key": "page",
+              "label": "Product page",
+              "type": "link"
+            }
+          ],
+          "rows": [
+            {
+              "id": "jewelry-1",
+              "name": "Aurelie solitaire ring",
+              "values": {
+                "name": "Aurelie solitaire ring",
+                "kind": "Ring",
+                "metal": "Platinum",
+                "stones": "0.90 ct natural round diamond",
+                "price": "8200",
+                "about": "A six-claw solitaire."
+              },
+              "nums": {
+                "price": 8200
+              },
+              "asWritten": {
+                "kind": "Ring",
+                "metal": "Platinum"
+              }
+            },
+            {
+              "id": "jewelry-2",
+              "name": "Riviere tennis bracelet",
+              "values": {
+                "name": "Riviere tennis bracelet",
+                "kind": "Bracelet",
+                "metal": "White gold",
+                "stones": "5.00 ct total, laboratory-grown",
+                "price": "4600",
+                "about": "Fifty matched round stones."
+              },
+              "nums": {
+                "price": 4600
+              },
+              "asWritten": {
+                "kind": "Bracelet",
+                "metal": "White gold"
+              }
+            }
+          ]
+        },
+        {
+          "key": "watches",
+          "title": "Watches",
+          "noun": "watch",
+          "tool": "find_watches",
+          "total": 2,
+          "columns": [
+            {
+              "key": "name",
+              "label": "Watch",
+              "type": "text"
+            },
+            {
+              "key": "brand",
+              "label": "Brand",
+              "type": "choice"
+            },
+            {
+              "key": "condition",
+              "label": "Condition",
+              "type": "choice"
+            },
+            {
+              "key": "reference",
+              "label": "Reference",
+              "type": "text"
+            },
+            {
+              "key": "year",
+              "label": "Year",
+              "type": "text"
+            },
+            {
+              "key": "set",
+              "label": "Box and papers",
+              "type": "text"
+            },
+            {
+              "key": "price",
+              "label": "Price",
+              "type": "number"
+            },
+            {
+              "key": "about",
+              "label": "About it",
+              "type": "longtext"
+            },
+            {
+              "key": "photo",
+              "label": "Photo",
+              "type": "image"
+            },
+            {
+              "key": "page",
+              "label": "Product page",
+              "type": "link"
+            }
+          ],
+          "rows": [
+            {
+              "id": "watches-1",
+              "name": "Corvane Mariner 300",
+              "values": {
+                "name": "Corvane Mariner 300",
+                "brand": "Corvane",
+                "condition": "Pre-owned, excellent",
+                "reference": "CM-300",
+                "year": "2019",
+                "set": "Box and papers",
+                "price": "9400",
+                "about": "A 41 mm steel dive watch, serviced in 2025."
+              },
+              "nums": {
+                "price": 9400
+              },
+              "asWritten": {
+                "brand": "Corvane",
+                "condition": "Pre-owned, excellent"
+              }
+            },
+            {
+              "id": "watches-2",
+              "name": "Halden Calendar 38",
+              "values": {
+                "name": "Halden Calendar 38",
+                "brand": "Halden",
+                "condition": "New",
+                "reference": "HC-38",
+                "year": "2026",
+                "set": "Box and papers",
+                "price": "12700",
+                "about": "A 38 mm dress watch with a full calendar."
+              },
+              "nums": {
+                "price": 12700
+              },
+              "asWritten": {
+                "brand": "Halden",
+                "condition": "New"
+              }
+            }
+          ]
+        }
+      ],
+      "currency": "",
+      "hours": {
+        "tue": [
+          "09:00",
+          "17:00"
+        ],
+        "wed": [
+          "09:00",
+          "17:00"
+        ],
+        "thu": [
+          "09:00",
+          "17:00"
+        ],
+        "fri": [
+          "09:00",
+          "17:00"
+        ],
+        "sat": [
+          "10:00",
+          "15:00"
+        ]
+      }
+    }
+  }
+}

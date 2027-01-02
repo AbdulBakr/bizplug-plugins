@@ -9,6 +9,7 @@ import { capOf, type MemberWords } from "@/lib/member-words";
 import type { CollectionDef } from "@/lib/collections";
 import { industries, getIndustry } from "@/lib/industries";
 import { getFunction, type Engine } from "@/lib/industry-functions";
+import { ownPluginNotes } from "@/lib/own-plugins";
 import { exampleFor, type IndustryExample } from "@/lib/plugin-examples";
 import { siteConfig } from "@/lib/seo";
 
@@ -509,6 +510,27 @@ const socialDataset = (ex?: IndustryExample): Dataset => ({
   ],
 });
 
+// Every industry, plugin version 0.202.0 (`ownPlugins`, own-plugins.ts): Our plugins on the card. The business lists its
+// other plugins itself; nothing is filled in from its account.
+const ownPluginsDataset: Dataset = {
+  id: "plugins",
+  file: "plugins.csv",
+  title: "Our plugins",
+  why: "Your other plugins, shown under Our plugins in this plugin's card, each with what it does and a button that opens its page. Only the plugins you list here are shown.",
+  required: false,
+  maxRows: 30,
+  columns: [
+    col("name", "Name", true, "text", "Villa Azul Stays", "The plugin's name, as people know it."),
+    col("about", "What it does", false, "text", "Book a stay at our beach homes and plan the trip.", "One line."),
+    col("link", "Page", true, "url", "https://www.example.com/plugins/villa-azul", "The https page it opens: its page on BizPlug, in a directory or on your own website."),
+    col("picture", "Picture", false, "url", "https://example.com/villa-azul.png", "An https PNG, JPEG or WebP picture: its logo or a screenshot."),
+  ],
+  collect: [
+    "List only plugins the business made or runs itself, with its own words for each. Never add a plugin the business did not name.",
+    "Use each plugin's own page as its link: its page on BizPlug (https://www.bizplug.ai/plugins/<industry>/<name>), its listing in a directory, or the business's own page about it.",
+  ],
+};
+
 // Coworking (`visits` in industry-functions.ts): the locations Book a tour and Day pass work from, from plugin
 // version 0.22.0 (visits.ts). Tours run at a location unless it says no; a day pass is sold only where it says yes.
 const locationsDataset: Dataset = {
@@ -853,7 +875,7 @@ function engineDatasets(engine: Engine, noun: string, ex?: IndustryExample): Dat
             col("image", "Picture", false, "url", "", "Optional: the option's own picture, as an https address of a PNG, JPEG or WebP. From plugin version 0.106.0 a home, room or other option shows it on the booking screen once dates are chosen. From 0.103.0 an event shows it, and when your events have pictures the events calendar is one scrolling list of picture cards instead of a month at a time."),
             col("amenities", "Features", false, "text", "", "Optional, from plugin version 0.48.0 (vacation rentals): what the home has, separated by semicolons, such as Pet friendly;Pool table;Bunk room. Which home fits matches a group's wishes against them; write No pets for a home that takes no dogs."),
             col("neighbourhood", "Neighbourhood", false, "text", "", "Optional, from plugin version 0.149.0 (vacation rentals): the part of town the home is in."),
-            col("photos", "More pictures", false, "text", "", "Optional, from plugin version 0.193.0 (vacation rentals): up to 12 pictures of the home, as https addresses separated by semicolons, the best one first. The Coastal Elegance menu layout shows them on the home's own page."),
+            col("photos", "More pictures", false, "text", "", "Optional, from plugin version 0.193.0 (vacation rentals): up to 12 pictures of the home, as https addresses separated by semicolons, the best one first. The Website View menu layout shows them on the home's own page."),
             col("lat", "Latitude", false, "text", "", "Optional, from plugin version 0.149.0 (vacation rentals), such as 12.3456: Plan my stay then shows how far each pick with a latitude and longitude is from this home."),
             col("lng", "Longitude", false, "text", "", "Optional, from plugin version 0.149.0 (vacation rentals), such as -65.4321."),
           ],
@@ -1076,6 +1098,7 @@ export function dataSpec(industry: string): PluginDataSpec | null {
       // 0.62.0: the collections the industry defines in its file, one data file each.
       ...(fn.collections ?? []).map(collectionDataset),
       socialDataset(ex),
+      ownPluginsDataset,
     ],
     never: [...BASE_NEVER, ...(INDUSTRY_NOTES[industry] ?? []), ...(fn.note ? [`The plugin's own rule: ${fn.note}`] : [])],
   };
@@ -1244,5 +1267,10 @@ export function validateCsv(d: Dataset, text: string): ValidationResult {
       }
     }
   });
+  // 0.202.0 (`ownPlugins`): the rows and pictures the card leaves out, named here so they do not go missing unseen.
+  if (d.id === "plugins") {
+    const at = (r: string[], key: string) => (r[header.indexOf(key)] ?? "").trim();
+    warnings.push(...ownPluginNotes(body.slice(0, d.maxRows).map((r, i) => ({ line: i + 2, name: at(r, "name"), link: at(r, "link"), picture: at(r, "picture") }))));
+  }
   return { ok: errors.length === 0, rows: body.length, errors: errors.slice(0, 20).concat(errors.length > 20 ? [`…and ${errors.length - 20} more.`] : []), warnings };
 }

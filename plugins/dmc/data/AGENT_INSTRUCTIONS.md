@@ -190,6 +190,19 @@ How to collect it:
 3. Pin a few recent posts from LinkedIn, Instagram, X, Facebook or TikTok with their own picture and text: only posts the business published.
 4. A pinned post may also be one of the business's own YouTube videos (a watch, youtu.be or Shorts address): it plays inside the card, and needs no picture.
 
+### plugins.csv (optional, up to 30 rows)
+Your other plugins, shown under Our plugins in this plugin's card, each with what it does and a button that opens its page. Only the plugins you list here are shown.
+
+Columns (first row of the file, exactly these names):
+- `name` (required): Name, text. The plugin's name, as people know it. Example: Villa Azul Stays
+- `about`: What it does, text. One line. Example: Book a stay at our beach homes and plan the trip.
+- `link` (required): Page, url. The https page it opens: its page on BizPlug, in a directory or on your own website. Example: https://www.example.com/plugins/villa-azul
+- `picture`: Picture, url. An https PNG, JPEG or WebP picture: its logo or a screenshot. Example: https://example.com/villa-azul.png
+
+How to collect it:
+1. List only plugins the business made or runs itself, with its own words for each. Never add a plugin the business did not name.
+2. Use each plugin's own page as its link: its page on BizPlug (https://www.bizplug.ai/plugins/<industry>/<name>), its listing in a directory, or the business's own page about it.
+
 ## Where the data comes from
 - These files are how a plugin gets its data. Information kept in another system (a booking tool, a shop, a database) is exported from it into these files; BizPlug keeps a copy and serves that copy.
 - Never ask for, enter or store a password, an API key or a database key for any of the business's systems. If the owner wants its plugin to read a system directly, tell them to ask the BizPlug team from the Data tab of their plugin.
