@@ -1,0 +1,23 @@
+{
+  "schema": "bizplug-integration/1",
+  "id": "square",
+  "kind": "open",
+  "name": "Square menu, prices and paid pickup orders (DRAFT)",
+  "summary": "DRAFT, not connectable yet: your Square menu in your plug-in, exact prices with your taxes and discounts, and pickup orders your customers pay at Square.",
+  "partner": { "name": "Rethink AI", "url": "https://www.bizplug.ai", "support_email": "info@bizplug.ai", "github": ["msg2ai"] },
+  "contract": "order/1",
+  "systems": ["Square"],
+  "spans": ["orders"],
+  "capabilities": ["location", "menu", "quote", "order"],
+  "base_url": "https://adapters.bizplug.ai/square",
+  "jwks_url": "https://adapters.bizplug.ai/square/.well-known/jwks.json",
+  "checkout": ["partner_link"],
+  "booking_hosts": ["adapters.bizplug.ai"],
+  "connect": { "kind": "redirect", "url": "https://adapters.bizplug.ai/square/connect" },
+  "pricing": { "model": "free" },
+  "source": "https://github.com/msg2ai/bizplug-plugins/tree/main/community/integrations/restaurants/square",
+  "license": "MIT",
+  "docs_url": "https://github.com/msg2ai/bizplug-plugins/blob/main/community/integrations/restaurants/square/README.md",
+  "countries": ["US", "CA", "GB", "IE", "FR", "ES", "AU", "JP"],
+  "added": "2026-12-28"
+}

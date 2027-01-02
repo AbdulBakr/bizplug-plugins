@@ -1,0 +1,23 @@
+{
+  "name": "bizplug-square",
+  "version": "0.1.0",
+  "description": "DRAFT: a shop's Square menu, signed prices with its own taxes and discounts, and pickup orders paid on Square's page, for BizPlug plug-ins, by the order/1 DRAFT contract.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "node src/server.ts --dev",
+    "start": "node src/server.ts",
+    "demo": "node scripts/demo.ts",
+    "try": "node scripts/try.ts",
+    "sandbox": "node scripts/sandbox.ts",
+    "keys": "node ../../kit/bin/keys.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}
